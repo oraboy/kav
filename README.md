@@ -1,10 +1,10 @@
-# Kav — Your AI co-writer for graphic novels
+# Kav — Your AI apprentice for comic books
 
 **[About](#about) · [Install](#install) · [Samples](#samples) · [Kav commands](#commands)**
 
 ## About
 
-Kav is an AI co-writer for graphic novels (aka comic books).
+Kav is an AI apprentice for comic book authors. You bring the story; Kav reviews it, breaks it into scenes and panels, and draws it with you.
 Install it in your favorite AI tool (Claude Code or ChatGPT Codex) and the tool learns new skills, so the two of you can work on a story from the first concept to a finished book. There is no other app to install and nothing new to learn: everything happens in the chat. Sometimes Kav opens a web page to show you things, like when you compare visual styles, but mostly you chat as you normally would, only now with an expert in building graphic novels 🤓
 
 With Kav, you control the division of work. Kav can brainstorm with you, test and flesh out story details, illustrate and write panels, and complete whole chapters. It can also follow your lead and take care of the grunt work. Think of Kav as a loyal apprentice: always helpful, never presumptuous or distracting.
@@ -12,7 +12,7 @@ It complements you, so you can focus on what you love and care about 💪🏽❤
 
 Here are some of the things you can do with Kav:
 
-- **Ideate:** Take a story from a one-liner all the way to a fleshed-out storyboard. Develop characters and story arcs that move people.
+- **Review your story:** Bring a full story, an outline or just chapter 1. Kav reviews it with three storytelling lenses and offers two ways to fix each issue it finds, then breaks it into a storyboard.
 - **Define a visual style:** Define, try out and iterate on visual styles. Blend different influences (say, the drawing style of *The Incal* with the composition of Alan Moore's *From Hell*), or supply your own style references for Kav to adapt.
 - **Characters and locations:** Give Kav your photos of people, places or objects, and it turns them into references that keep the artwork consistent and recognizable. A comic book about your friends and favorite places.
 - **Build chapters and panels:** Break your story into chapters, then illustrate and write them with Kav, one panel at a time.

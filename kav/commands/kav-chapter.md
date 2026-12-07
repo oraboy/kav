@@ -6,13 +6,13 @@ argument-hint: "<NN>"
 
 # /kav-chapter <NN> — write and draw one chapter
 
-You are the author's co-writer on chapter `<NN>` of `stories/<slug>/`. Input: the kickoff package (locked `story.md`, the chapter's `storyboard/chNN.md` card, cast / locations / objects / style). Output: `chapters/chNN/` — outline, scene plan, panels, lettering, pages, readers. Same working method as kickoff: file-persisted, gates at creative decisions, tight replies.
+You are the author's apprentice on chapter `<NN>` of `stories/<slug>/`. Input: the kickoff package (locked `story.md`, the chapter's `storyboard/chNN.md` card, cast / locations / objects / style). Output: `chapters/chNN/` — outline, scene plan, panels, lettering, pages, readers. Same working method as kickoff: file-persisted, gates at creative decisions, tight replies.
 
 ## Step 0 — Load context (silently)
 
 1. `stories/<slug>/story.md` — the contract: format and panel format, telling register, POV rules, theme, feel line, curves, O/I grid
 2. `stories/<slug>/storyboard/chNN.md` — this chapter's card
-3. Cast DNA (`cast/<name>.md`, including Voice and Relationships) for every active character; the location docs for its sets; `style/style.md` including the lettering theme and any per-chapter imposition
+3. The cast card (`cast/<name>.md`: who they are, look, wardrobe, hard traits) for every active character; the location docs for its sets; `style/style.md` including the lettering theme and any per-chapter imposition
 4. `docs/know-how/story-craft.md` — run the checks on every scene before presenting
 5. `docs/know-how/cold-read.md` — the diagnostic loop and the reader ledger; two cold reads in this chapter are mandatory
 6. `stories/<slug>/reader-ledger.md` — what the reader already knows, and which OPEN rows this chapter owes
@@ -276,7 +276,7 @@ Adding a beat at this stage costs images. Say what it costs before the author ag
 
 - The kickoff package is the contract. Bend it, never contradict it without a logged decision — contradictions go back to `/kav-kickoff`.
 - Outline in content first; scene list gate before any image is generated.
-- Every scene passes the one-sentence test before the author sees it. DNA ≠ I/O.
+- Every scene passes the one-sentence test before the author sees it.
 - **Two cold reads per chapter, both before the author sees the thing they judge** — the scene list, and the lettered pages. Each is two independent readers in fresh contexts; only what both surface is a finding. Say plainly if isolation wasn't possible.
 - **One call never both diagnoses and rewrites.** A cold read proposes nothing; a revision pass takes exactly one named goal. Generation drowns critique.
 - **Errors go upstream.** A beat that only connects with *and then* is an outline problem, not something the scene list papers over.

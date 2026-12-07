@@ -1,6 +1,6 @@
 # The telling grammar — how the story reaches the reader
 
-`intention-obstacle.md` says why things happen; `cast-dna.md` says who they happen to. This document is about **how it is told** on the page: whose voice carries which text, and how the page itself characterises.
+`intention-obstacle.md` says why things happen; the author's story says who they happen to. This document is about **how it is told** on the page: whose voice carries which text, and how the page itself characterises.
 
 ## 1 · Two voices, never blurred
 
@@ -48,7 +48,7 @@ A comic's bandwidth is narrow, so exposition delivered plainly is not the sin it
 
 ## 4 · Form is characterisation
 
-The *shape* of a character's text characterises before the words do. Give each principal a Voice line in their DNA and let it govern:
+The *shape* of a character's text characterises before the words do. When the author's text gives a character a way of speaking, keep it and let it govern:
 
 | A character who… | …might speak in |
 |---|---|

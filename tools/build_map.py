@@ -27,7 +27,6 @@ from kav_env import REPO, jpeg_data_uri  # noqa: E402
 from build_ideas import COPY_ICON, cmdbox, ideas_section  # noqa: E402
 
 IMG = (".png", ".jpg", ".jpeg", ".webp")
-DNA = ["Desires", "Skills", "Tendencies", "Shadows", "Don't", "Relationships", "Voice"]
 SHOTS = ("front", "three-quarter", "smile", "full-body")
 IMAGES, DESCRIPTION, PENDING = "Reference images missing", "Description missing", "Kav processing pending"
 _thumbs, _hashes = {}, {}
@@ -67,20 +66,6 @@ def field(text, label):
     if raw.lstrip("-•*( \n").lower().startswith(("open", "omitted")) or raw.lstrip("-• ").startswith("<"):
         return ""
     return clean(raw)
-
-
-def relationships(text):
-    rows = []
-    for line in field_raw(text, "Relationships").splitlines():
-        if "|" not in line:
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if all(re.fullmatch(r":?-+:?", c) or not c for c in cells) or cells[0].lower() in ("with", "עם"):
-            continue
-        rest = [clean(c) for c in cells[1:] if clean(c)]
-        if clean(cells[0]):
-            rows.append(clean(cells[0]) + (" — " + " · ".join(rest) if rest else ""))
-    return "\n".join(rows)
 
 
 def made_from(sd, path, depth=0):
@@ -196,8 +181,8 @@ def cast_row(sd, briefs, pack):
 
 
 def cast_piece(sd, stem, text, keys, chars, pack, src):
-    principal = bool(re.search(r"class:\**\s*principal", text, re.I))
-    full = principal and not re.search(r"depth:\s*(sketch|light)", text, re.I)
+    # Kav 2.0 cards say "Role: main | recurring | background"; 1.x files said "Character class: principal".
+    principal = bool(re.search(r"class:\**\s*principal|role:\**\s*(main|recurring)", text, re.I))
     as_is = bool(re.search(r"complete as is", text, re.I))
     refs, gens = [], []
     for k in keys or [stem]:
@@ -210,11 +195,8 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
 
     name = heading(text, stem)
     one_liner = field(text, "Who they are") or field(text, "What they are") or field(text, "Bio")
-    look = next((chars[k] for k in keys if k in chars), "") or field(text, "Appearance")
-    dna = [(s, relationships(text) if s == "Relationships" else field(text, s)) for s in DNA]
-    dna = [(s, v) for s, v in dna if v]
-    about = [("", one_liner)] + dna if (one_liner or dna) else [("", clean(look))]
-    drafted = bool(re.search(r"\(draft", text, re.I))
+    look = next((chars[k] for k in keys if k in chars), "") or field(text, "Look (ref canon)") or field(text, "Appearance")
+    about = [("", one_liner)] if one_liner else [("", clean(look))]
 
     c = f"/kav-character {name}"
     skip = ("To skip this step", f"{c} complete as is")
@@ -225,9 +207,6 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
         if not one_liner and (text or not look):
             needs.append(need(DESCRIPTION, "To complete this character, add a line on who they are",
                               f"{c} <who they are, in one line>", skip))
-        elif full and not dna:
-            needs.append(need(DESCRIPTION, "To complete this character, tell Kav what they want and what trips them up",
-                              f"{c} build a dna", skip))
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
     elif principal and pack and keys and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
@@ -237,13 +216,10 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
         needs.append(need(PENDING, "Kav draws their portraits once the story has a visual style. Choose the style next",
                           "/kav-style <name>"))
     extras = []
-    if principal and not full and not dna:
-        extras.append(("You can also build their full DNA for a complete personality. It helps Kav come up with better "
-                       "story and dialogue ideas for them.", f"{c} build a dna"))
     face = next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
         next((g for g in gens if g.name == "front.png"), None)
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
-                 about=about, extras=extras, draft_cmd=f"{c} build a dna" if drafted else None)
+                 about=about, extras=extras, draft_cmd=None)
 
 
 # --- locations and objects -------------------------------------------------------
@@ -773,8 +749,6 @@ def detail(p):
     if p["about"]:
         rows = "".join(f'<p dir="auto">{f"<b>{esc(k)}:</b> " if k else ""}{esc(v)}</p>' for k, v in p["about"])
         parts.append(f'<h4>What we know</h4><div class="about">{rows}</div><button class="more" type="button">Read more</button>')
-        if p["draft_cmd"]:
-            parts.append(f'<p class="note">The DNA is a draft. To revise it:</p>{cmdbox(p["draft_cmd"])}')
     if p["needs"] or p["extras"]:
         todo = []
         for n in p["needs"]:
