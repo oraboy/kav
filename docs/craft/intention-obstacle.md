@@ -10,13 +10,13 @@ This document defines **why anything happens** in a story: what each character i
 
 > *[Character] intends to [X], but [Y] stands in the way.*
 
-**Intent and obstacle are specific and storyboardable**, never an aspiration or a mood. "Wants to be loved" is DNA. "Intends to ask her to the harvest dance before her family moves away" is an intent.
+**Intent and obstacle are specific and storyboardable**, never an aspiration or a mood. "Wants to be loved" is a mood. "Intends to ask her to the harvest dance before her family moves away" is an intent.
 
-**I/O is not DNA.** Desires, Tendencies and Shadows are *who the character is*. Intent/Obstacle is *what moves the story*. DNA is the main source for what the intent and obstacle may be, but the two layers are never conflated.
+**Kav reads the intention and obstacle out of the author's story; it does not invent them.** Where the story has none, or a weak one, that is a review issue with two fixes for the author to pick from (`docs/know-how/story-craft.md`).
 
-**Don'ts are not obstacles.** A Don't is never overcome; it constrains tactics.
+**Two levels.** One pair for the story, one pair per chapter (`story-hierarchy.md`).
 
-**The press test applies to intents too.** Not just "is the obstacle formidable" but "why would this character want this?" An intent unmotivated by DNA is a writer's flourish. (Example: a grieving poet *burning* his manuscript at a monument is dramatic but unmotivated if he craves recognition; *reading it aloud* there is dramatic, and his.)
+**The press test applies to intents too.** Not just "is the obstacle formidable" but "why would this character want this?" An intent the story gives no reason for is a writer's flourish. (Example: a grieving poet *burning* his manuscript at a monument is dramatic but unmotivated if the story has shown him craving recognition; *reading it aloud* there is dramatic, and his.)
 
 ---
 

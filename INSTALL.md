@@ -48,7 +48,7 @@ Create the env file: `cp .env.example .env` (skip if `.env` exists). `.env` is g
 - Never put keys in any other file, a commit, a command line argument or a URL.
 - To verify, check the variables are non-empty without printing them.
 
-The author can start writing (kickoff, characters' DNA, pitch, storyboard) without keys; images need them.
+The author can start writing (the story, its review, the storyboard) without keys; images need them.
 
 ## 6 · Wire up the commands
 

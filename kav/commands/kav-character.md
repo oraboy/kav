@@ -61,7 +61,6 @@ The Story Tool's to-do lines give the author these ready to copy. `<name>` is th
 
 - `/kav-character <name> <one line>` — write the line into the sheet's **Who they are**, verbatim. Nothing else changes.
 - `/kav-character <name> complete as is` — the author's decision that this character is deep enough. Write `*Complete as is — the author's call, <date>.*` under the heading; the Story Tool stops asking for more. Never argue it.
-- `/kav-character <name> build a dna` — run the full DNA interview (kickoff CAST, full DNA) one section at a time, keeping every line the author already gave. It helps Kav come up with better story and dialogue ideas for them.
 
 ## No reference at all
 

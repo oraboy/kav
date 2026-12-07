@@ -12,11 +12,11 @@ This command orients a new author in a few short messages. Keep it light: a tour
 
 Show this, verbatim, as the first thing the author reads:
 
-> **Kav is a co-writer for graphic novels.** You bring the story and the visual style, and you make every call. Kav brings the structure, pushes back on weak spots, draws and letters the panels, and puts together the finished book.
+> **Kav is your apprentice for comic books.** You bring the story, and you make every call. Kav reviews it honestly, breaks it into scenes and panels, keeps every face and place consistent, offers you options, draws and letters the panels, and puts together the finished book.
 >
 > Stories can come from real life or from your imagination. Use your own photos for the cast and the places, or let Kav draw a world that does not exist. You choose the visual style: anime, film noir, watercolor, or any style that you can show.
 >
-> **How it works:** kick off with a one-line pitch, then collect the cast, the places and the look. Lock the visual style and build the reference art. Storyboard the arc, then write and draw one chapter at a time. Kav suggests options; you pick, refine, overrule and direct.
+> **How it works:** give Kav your story (the whole thing, an outline, or just chapter 1). Kav reviews it and suggests fixes, two for each issue. Then it builds the storyboard, sets up the look, the cast and the places, and draws the panels with two options each. You pick, refine, overrule and direct.
 >
 > **What you get:** a phone reader for each chapter, full pages, Instagram carousels and a trailer to share.
 >
@@ -115,7 +115,7 @@ Suggest the default for the host you are running in, take their answer, and don'
 ## Step 4 — The process
 
 1. **Kickoff** — a slug and a one-line pitch. `/kav-kickoff <slug>`
-2. **Collect** — characters (a quick sketch or a full DNA, your pick), locations and the key events. Ideas that come up any time get jotted down with `/kav-note`, or pinned on the Story Tool's Ideas tab.
+2. **Collect** — characters (a 1–2 line summary and a look), locations and the key events. Ideas that come up any time get jotted down with `/kav-note`, or pinned on the Story Tool's Ideas tab.
 3. **Visual style** — pick or build a style pack, then lock the look on cheap samples before spending on production references. `/kav-style`, `/kav-visual-style-lock`
 4. **Storyboard & brief** — the story's shape, what each character wants and what stands in the way, then a card per chapter and a one-page brief.
 5. **Chapter by chapter** — outline, scene list, a cold read before any image money is spent, panel images reviewed on a local page, lettering, a second cold read, assembled pages. `/kav-chapter <NN>`

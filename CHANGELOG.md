@@ -4,6 +4,12 @@ Kav's version is in `VERSION`, and `/kav-start` prints it. Tell us which version
 
 ## Unreleased
 
+**Kav 2.0, in progress (the `v2` branch).** The author brings the story; Kav reviews it, breaks it down and draws it. Foundation so far:
+- **The apprentice.** Kav does the technical work, gives honest feedback, keeps things consistent and offers options. It takes no credit and no longer calls itself a co-writer.
+- **Story > Chapter > Scene > Panel** (`docs/craft/story-hierarchy.md`): the fortune curve at story level with chapters as points on it, intention and obstacle for the story and each chapter, three ways to start (full story, outline then chapter 1, chapter 1 only), a playground and a "write me a story" side door.
+- **The process follows the story page's tabs:** Story, Storyboard, Style, Cast & Places, Panels, Produce, plus Notes (`docs/process.md`).
+- **No more character DNA.** A character card is a 1–2 line summary, a look, wardrobe, hard traits and references. `docs/craft/cast-dna.md` is gone; old DNA sections in existing stories are ignored.
+
 **Instagram, both ways** (`tools/instagram.py`, `docs/know-how/instagram.md`).
 - **`/kav-post`** posts a single panel or a carousel of up to 10 to the author's own account, with a drafted caption, mentions, optional photo tags and a configurable Kav credit.
 - **`/kav-readers`** reads likes, comments, views, reach, saves and shares for recorded posts.

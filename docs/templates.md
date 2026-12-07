@@ -65,81 +65,22 @@ Next gate: <the decision the author owes>
 
 ---
 
-## cast/<name>.md — background class (short DNA)
+## cast/<name>.md — a character
 
-For characters who recur visually but drive nothing: a chorus, the regulars, a fixture. **A complete artifact, not a stub.**
+One template for every character, main or background. The summary is for the author: who this person is in the story, in a line or two. Kav does not model a personality to drive the plot; the story already says who they are. Old files with DNA sections (Desires, Shadows and so on) are ignored, not migrated.
 
 ```markdown
-# <NAME> — background
+# <NAME>
 *Status: <draft | locked> <date>.*
-**Character class: background.** Short DNA by design — no Desires / Skills / Shadows / Tendencies / Relationships / Story state / Voice.
 
-**What they are:** *(the author's own line, verbatim)*
-> <one line>
-
-**Appearance (ref canon):** <what they look like; list the distinct types if it's a group> · reference set: `cast/images/<...>`
-
-**Where they appear:** <a standing instruction for panels — where they turn up and how often — not an event>
-```
-
----
-
-## cast/<name>.md — principal class
-
-```markdown
-# <NAME> — <story-slug> DNA
-Seeded from: <author's file / photos / interview> on <date>
-**Character class: principal.**
-
-**Bio:** <two lines, narrator voice>
-**Bio (self-written):** <two lines, their own voice — how they'd introduce themselves>
-**Appearance (ref canon):** <1–2 sentences> · reference set: `cast/<name>/`
-**Hard traits:** <the few things that carry identity and must never drift — eye colour, a scar, an ear shape, **apparent age**. Canon: also in briefs.json, and fixed across the whole approved set when one changes. At least one must survive a costume change: a signature garment is not an identity>
+**Who they are:** <1–2 lines, in the story's language: who this person is in the story. The author's own words where they gave them, verbatim>
+**Role:** <main | recurring | background>
+**Look (ref canon):** <1–2 sentences on what the images show> · reference set: `cast/<name>/` <or: images still to come — needed before Panels>
+**Hard traits:** <the few things that carry identity and must never drift — eye colour, a scar, an ear shape, **apparent age in years**. Mirrored in briefs.json, and fixed across the whole approved set when one changes. At least one must survive a costume change: a signature garment is not an identity>
 **Named on the page as:** <what the reader will call them — a name, or a role like "Mom" — and the scene that first says it>
-**Wardrobe:** <what they wear by default, named in panel lines> · per-chapter overrides: `| ch | what changed | why |`
+**Wardrobe:** <what they wear by default, in the words a panel line will use> · per-chapter overrides: `| ch | what changed | why |`
 **References:** active `cast/<name>/source*` · excluded `cast/<name>/_excluded/<file>` — <why it was parked> · <target age when a reference is from another age>
-**Identity:** <Passion/True Calling | Profession | Character>
-
-**Desires:** · **Skills:** · **Tendencies:** · **Shadows:** · **Don't:** (hard constraints)
-<bulleted — this governs behaviour; the drama formula pushes them out of Tendencies toward Desires through a Shadow, never across a Don't>
-
-**Relationships:**
-| With | History (one line) | Current charge | Carried unsaid | Who knows what |
-|---|---|---|---|---|
-
-**Story state** — *the ONLY home for story-specific facts (situation entering the story, active secrets).*
-- <fact>
-
-**Voice:** <how they speak in balloons — register, tics, what they never say>
-**Background:** <fixed facts>
-```
-
----
-
-## cast/<name>.md — principal class, sketch depth
-
-For principals the author wants to breeze through: a one-liner, a look, 2–3 answers. Lines Kav drafted from those answers carry `(draft)`; PITCH presses them first. Deepens into the full principal template on request.
-
-```markdown
-# <NAME> — <story-slug> sketch
-*Status: <draft | locked> <date>.*
-**Character class: principal · depth: sketch.** Drafted lines are marked (draft); deepen to full DNA any time.
-
-**Who they are:** *(the author's one-liner, verbatim)*
-> <one line>
-
-**Appearance (ref canon):** <the author's written look, or what the images show> · reference set: `cast/<name>/` <or: images still to come — needed before VISUAL LOCK>
-**Hard traits:** <anything that must never drift, including apparent age; at least one that survives a costume change>
-**Named on the page as:** <a name, or a role like "Mom", and where it's first said>
-**Wardrobe:** <what they wear by default, named in panel lines>
-
-**Desires:** <1–2 bullets>
-**Tendencies:** <1–2 bullets>
-**Shadows:** <1 bullet>
-**Don't:** <1 bullet>
-**Voice:** <one line>
-
-**Story state:** <only if the author gave one>
+**Where they appear:** <background characters only: a standing instruction for panels — where they turn up and how often>
 ```
 
 ---
@@ -190,7 +131,7 @@ Same `<name>` as the photo folder `locations/<name>/` and the `briefs.json` entr
 9. **Feel line** — what happens · what we feel · what we learn
 10. **Topology** — which structure and why; braid mechanisms and cast roles for ensembles
 11. **Key story events** — the few load-bearing events; each a set where intents collide
-12. **O/I grid** — Intent | Obstacle | Curve | Relationship line per character
+12. **O/I grid** — Intent | Obstacle | Curve per character who carries a strand
 13. **Core drama** — the collisions, which levers fire
 14. **Open forks** — decisions deferred to the writing
 ```
@@ -319,7 +260,7 @@ updated: <date>
 
 ## package/brief.md
 
-Human-readable, co-author framing. The story in a page: theme, feel line, the cast and what each wants, the key events (gestured at, not spoiled), the look. Assembled last, from locked artifacts only. `package/` also holds the concept visuals, a storyboard index and `trailer.json`.
+Human-readable, written for readers; the author is the author. The story in a page: theme, feel line, the cast and what each wants, the key events (gestured at, not spoiled), the look. Assembled last, from locked artifacts only. `package/` also holds the concept visuals, a storyboard index and `trailer.json`.
 
 ---
 

@@ -158,7 +158,7 @@ Once declared, cold reads stop reporting it. Undeclared, a rung-3 question is ra
 | **causal chaining** | Every beat connects to the last with *therefore* or *but*, never *and then*. | the reconstruction retells it with therefores |
 | **stakes** | The want and the cost are visible in what characters do, in this chapter, without a caption carrying either. | a cold reader can say what she loses if she fails |
 | **pacing** | No two scenes run the same loop. Cut or merge the second. | the reconstruction doesn't repeat itself |
-| **voice** | Each principal's balloons match their DNA Voice line with the tails cropped off. | a cold reader can attribute unlabelled lines |
+| **voice** | Each main character's balloons keep the voice the author's text gives them, with the tails cropped off. | a cold reader can attribute unlabelled lines |
 
 **Therefore/but is sharp and narrow.** It catches a chapter that repeats a loop or drifts, and it will happily pass a chapter whose causality is perfect and whose nouns mean nothing to the reader. Run it alongside the antecedent check, never instead of it.
 

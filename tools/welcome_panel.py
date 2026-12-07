@@ -4,7 +4,7 @@
 Proves the whole chain works before a story exists: an API key, an image lane, Chrome
 and the lettering tool. Generates a cartoon panel of an author and a robot working over
 a notepad in a workshop (no text in the image), then letters the robot saying
-"Welcome to Kav, your AI co-writer for graphic novels". No story and no references.
+"Welcome to Kav, your AI apprentice for comic books". No story and no references.
 
   python3 tools/welcome_panel.py                   generate + letter (costs one image)
   python3 tools/welcome_panel.py --letter-only     re-letter the existing panel after
@@ -45,7 +45,7 @@ BALLOON = {
     "overlays": [{
         "type": "balloon", "kind": "speech",
         "cx": 1450, "cy": 520, "rx": 700, "ry": 300, "lang": "en",
-        "lines": ["Welcome to Kav,", "your AI co-writer", "for graphic novels"],
+        "lines": ["Welcome to Kav,", "your AI apprentice", "for comic books"],
         "tail": [1700, 1250],
     }],
 }

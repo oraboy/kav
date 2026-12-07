@@ -12,13 +12,12 @@ Every unit, every altitude:
 
 > *[Character] intends to [X], but [Y] stands in the way.*
 
-Specific and storyboardable, with a clock where possible. "Wants to be loved" is DNA, not an intent.
+Specific and storyboardable, with a clock where possible. "Wants to be loved" is a mood, not an intent.
 
 ## Check 2 — press it
 
-- **The intent:** why would *this* character want this? It traces to a Desire, through a Shadow.
+- **The intent:** why would *this* character want this? The author's text has to show the reason.
 - **The obstacle:** why don't they just…? List the easy exits and plug them.
-- **Don'ts are never obstacles.**
 
 ## Check 3 — curve placement
 

@@ -1,82 +1,105 @@
 # The Kav process
 
-Six steps from a one-line idea to a published graphic novel. The steps are ordered but the work is not linear: you can jump back to add a character in chapter 4, and the state files track what that makes stale. Every step writes a file immediately, so a session can end anywhere.
+The author brings a story. Kav reviews it, breaks it down and draws it, step by step, until there is a finished comic. The steps follow the tabs of the story page: **Story → Storyboard → Style → Cast & Places → Panels → Produce**, with **Notes** open the whole time. The steps are ordered but the work is not linear: the author can jump back to add a character in chapter 4, and the state files track what that makes stale. Every step writes a file immediately, so a session can end anywhere.
 
-**Who carries the weight shifts as you go.** Early on, the author feeds in the story and the agent structures and presses it. By chapter production the agent generates, letters and assembles, and the author directs and selects. The author picks every image and has the last word on every line of text.
+**Kav is the apprentice** (`AGENTS.md`, *Who Kav is*). The author writes the story and makes every creative call. Kav does the technical work, gives honest feedback, keeps everything consistent and offers options. The author picks every image and has the last word on every line of text.
+
+The hierarchy is **Story > Chapter > Scene > Panel** (`docs/craft/story-hierarchy.md`).
 
 ---
 
-## 1 · Kickoff — slug and one-line pitch
+## 1 · Story — the author's text, reviewed
 
-**Command:** `/kav-kickoff <slug>`
+The author gives the story in one of three ways: a **full story**, an **outline then chapter 1**, or **chapter 1 only**. Kav records which in `story.md`.
 
-The agent explains the meeting, proposes a flight plan (the block order), and asks for four things: the name and slug, the story (a one-liner plus whatever outline exists), the format (chapter count, pages, panel format, story language, telling register), and the world and era with its clock.
+1. **Save the text untouched** as `source-story.md`. It is the canon.
+2. **Read it back.** Kav writes the summary, names the main character, places the story on a fortune curve (with each chapter as a point on it), and finds the story's intention and obstacle. For "chapter 1 only", Kav asks which part of a bigger curve this chapter is; "don't know yet" is a fine answer.
+3. **Review it with three lenses** (`docs/know-how/story-craft.md`):
+   - **Sorkin** — is there an intention and an obstacle, and does the obstacle bite?
+   - **Vonnegut** — does the fortune curve have a shape, and does each chapter sit where the shape needs it?
+   - **South Park** — does each scene follow the last with *therefore* or *but*, not *and then*?
+4. **Show the review:** a short list of what holds, then the open issues. **Each issue comes with two fixes.** The author picks one, edits one, or dismisses the issue. Kav changes the story only after the author picks.
 
-**Gate:** the author agrees the flight plan and answers the frame questions.
-**Produces:** `stories/<slug>/` scaffold · `kickoff-state.md` · the Concept section of `story.md` · empty `briefs.json`
+**Gate:** the author accepts the review (with or without fixes).
+**Produces:** `source-story.md` · `story.md` (summary, start style, curve, story intention and obstacle, review log) · `pitch-inbox.md`
 
-## 2 · Collect — characters, locations, key events
+### Side doors
 
-**Commands:** `/kav-kickoff` (CAST, LOCATIONS, OBJECTS blocks) · `/kav-character <name>` · `/kav-location <name>` · `/kav-object <name>` · `/kav-note`
+- **"Write me a story."** For demos and experiments. The author gives a few lines; Kav drafts a short story; the author edits it. The draft then enters the review above, run by a fresh reader that did not write it, so Kav never grades its own work.
+- **Playground.** A story with no plot: a list of characters and places to experiment with. It has Style, Cast & Places and Panels, and no Storyboard. Single panels are made freely.
 
-One character at a time: a one-liner and a look (the author's photos, a generated face the author picks, or a written description until images come), then the author picks the depth: a quick sketch (2–3 questions, the rest drafted and marked), the full DNA interview, or background (see `docs/craft/cast-dna.md`). Images and mug shots must be in place before the visual lock. Then the locations, each with photos that show every surface panels will need. Objects that must never change get registered like locations.
+## 2 · Storyboard — scenes, and how each opens into panels
 
-This step is **collection, not story**. Ideas that come up get jotted into `pitch-inbox.md` with `/kav-note` (or pinned on the Story Tool's Ideas tab), picked up when they fit, and all raised at the pitch.
+One board per chapter. A "storyboard" in Kav 2.0 is a chapter's scene list.
 
-**Gates:** each character confirmed before the next · the location set confirmed
-**Produces:** `cast/<name>.md` + `cast/<name>/` mug shots · `locations/<name>.md` + photos · `objects/` · `briefs.json` entries · `pitch-inbox.md`
+1. **Break the chapter into scenes** from the author's text: one event in one place each. Take the events, people and words from the story. Add a bridging scene only where the plot breaks without it, and flag it with one line on why.
+2. **Name the chapter's point on the curve** and its own intention and obstacle.
+3. **Link the scenes.** Each scene after the first is *therefore*, *but*, *then* or *cut*. *Then* and *cut* are budgeted (`docs/know-how/story-craft.md`).
+4. **Suggest the panels.** In comics a scene often takes several panels ("dinner → argument → fight → she leaves and slams the door"). Kav suggests the split. It explains the split in one line **only when a scene gets more than one panel**.
+5. **Cold read before the board is shown.** A context-starved reader gets the scenes and their text and nothing else. What confused it comes back as review issues, each with two fixes (`docs/know-how/cold-read.md`). The reader ledger absorbs the unpaid facts.
+6. **The author approves, edits, or says "Run with it"** (§5).
 
-## 3 · Visual style — pick, test, lock
+**Gate:** the board, per chapter.
+**Produces:** `storyboard/chNN.md` · `chapters/chNN/cold-reads/<date>-scenes.md` · `reader-ledger.md`
+
+## 3 · Style — pick, test, choose the lettering
 
 **Commands:** `/kav-style <pack>` · `/kav-visual-style-lock <pack>`
 
-Register or choose a style pack (reference images + one `medium.txt` line) and a lettering theme. Then lock it: a summary sheet of everything collected, economical lettered samples (iterate here until it's a yes), styled mug shots and concept scenes on the intended production lane, an optional author-approved lane comparison, a saved gallery and a style sheet. “Production” is a lifecycle stage, not a model tier; the locked lane carries through every panel and reroll unless the author explicitly reopens the decision.
+Register or choose a style pack (reference images + one `medium.txt` line). Test it on a few cheap lettered samples, iterate until it's a yes, then build the production reference shots. Choose the lettering look on the same samples. The locked lane carries through every panel and reroll unless the author reopens it.
 
-**Gates:** style choice · each lock stage (summary, samples, draft mugs, production mugs)
-**Produces:** `styles/<pack>/` · `style/style.md` · `cast/<name>/<pack>/` styled mugs · `style/samples/` · `style/worksheets/` · `style/style-sheet.html`
+**Gates:** style choice · samples · production reference shots
+**Produces:** `styles/<pack>/` · `style/style.md` · `cast/<name>/<pack>/` styled reference shots · `style/samples/`
 
-## 4 · Storyboard & brief — shape, intention/obstacle, chapters
+## 4 · Cast & Places — the references that keep panels consistent
 
-**Command:** `/kav-kickoff` (PITCH, STORYBOARD, PACKAGE blocks) · `/kav-trailer`
+**Commands:** `/kav-character <name>` · `/kav-location <name>` · `/kav-object <name>`
 
-**Story shape and I/O first.** The agent proposes 1–3 readings: the main character's fortune curve (man in a hole, Cinderella…) and a pressed intention/obstacle line for each character who carries weight. The author locks one. Then the full pitch: O/I grid, topology and braid for ensembles, key events, core drama, feel line. The inbox is raised and each note adopted, kept or dropped.
+Kav reads the characters, places and objects out of the story and confirms them one at a time. Each gets a card:
 
-**Then the storyboard:** the whole arc chapter by chapter with a writer's note each (gate), then a card per chapter — chapter question, chapter I/O, synopsis, beats, gun ledger, a concept image. The arc also seeds `reader-ledger.md`: every name, pre-story event and world rule the book leans on, as an OPEN row, with the chapter meant to pay it.
+- **A character:** a 1–2 line summary for the author (who they are in this story), the look, wardrobe, hard traits that must never drift (apparent age among them), how the page names them, and reference images. No personality model: the story already says who they are.
+- **A place:** what it is, the visual notes, and photos of every surface panels will need.
+- **An object** that must never change: its photo and trigger words.
 
-**Then the package:** a one-page brief in reader-facing language. Optionally the trailer deck.
+Styled reference shots are built once the style is locked. Cast & Places and Style can run in either order; both must be done before Panels.
 
-**Gates:** the reading · the full pitch · the arc · each chapter card · the package
-**Produces:** `story.md` (the contract) · `reader-ledger.md` · `storyboard/chNN.md` + concept images · `package/brief.md` · `package/trailer.json` + `trailer.html`
+**Gates:** each character, the place set
+**Produces:** `cast/<name>.md` + `cast/<name>/` · `locations/<name>.md` + photos · `objects/` · `briefs.json`
 
-## 5 · Chapter by chapter — outline, scenes, cold read, images, lettering, cold read, pages
+## 5 · Panels — two options, picks, lettering
 
-**Commands:** `/kav-chapter <NN>` · `/kav-coldread [NN]` · `/kav-review <batch.json>` · `/kav-panel`
+**Commands:** `/kav-chapter <NN>` · `/kav-panel` · `/kav-review <batch.json>`
 
-1. **Outline in content.** "In the last chapter X; in this one Y happens; the suggested plot is 1…n" — concrete scenes. The author redirects. *(gate)*
-2. **Scene list.** One scene = one strip, with panels, shapes, scene state, the expression each panel needs, and proposed text. The author cuts and rewrites. *(gate)* → `panels/plan.md`
-3. **Cold read, before a cent is spent.** A context-starved reader gets the scenes and their text and nothing else, and says what it could reconstruct and what confused it. The ledger absorbs the unpaid facts; the author decides which gaps are deliberate. The cheapest gate in the process. → `cold-reads/<date>-scenes.md`
-4. **Images.** Batches of 2–4 takes per panel → a local review page showing the whole chapter in reading order, full image and phone crop side by side → the author picks, rerolls with a reason, edits text → "picks in": the agent applies the saved review. Repeat until every panel is picked. *(gate per round)* → `panels/candidates/`, `panels/reviews/`, `panels/manifest.md`
-5. **Lettering.** Specs written by looking at each picked image; rendered; every render checked by eye for faces, collisions and the phone-safe zone. → `panels/lettering/*.json`, `panels/pNN-panelK.png`
-6. **Cold read the finished chapter**, on the rendered panels, before the author reads it. The gate opens with the diff between what a reader got and what the card intended. Chapter 1 gets a second read alone once it locks. → `cold-reads/<date>-pages.md`
-7. **Pages and readers.** Layout in reading order (RTL for RTL languages) → assembled pages + Instagram carousel images → the Story reader (panel per screen) and Comic reader (full pages), linked to the next chapter in the same mode and back home. *(gate: the author reads it end to end)* → `pages/`
+1. **Two options per panel, before drawing.** For each scene Kav shows every panel's two lines: **A**, the plain reading, and **B**, a bolder reading that differs from A in at least three of six things (whose panel, what's in frame, distance, point of view, instant, light). Each option has a short name in the story's language. The author can tweak a line. *(gate per scene)*
+2. **Draw both.** The review page shows A and B side by side in reading order. The author picks one, asks for another try with a note, or edits the text. *(gate per round)*
+3. **Lettering** as post-process, specs written by looking at each picked image, every render checked by eye.
+4. **Cold read the finished chapter** on the rendered panels, before the author reads it.
+5. **Pages** in reading order (RTL for RTL languages).
 
-On lock: state files updated, locations' history and cast story state appended, unpaid guns logged, ledger rows closed.
+**Run with it.** From an approved storyboard the author can say "run with it". Kav skips the option stop: one image per panel (option A only) for the whole chapter, lettered and laid out. The author reviews the result and asks for alternatives only where they want them.
 
-## 6 · Final draft & publish
+**Produces:** `chapters/chNN/panels/` (plan, batches, candidates, reviews, lettering, finished panels) · `chapters/chNN/cold-reads/<date>-pages.md` · `chapters/chNN/pages/`
 
-**Commands:** `/kav-publish` · `/kav-trailer`
+## 6 · Produce — readers, brief, trailer, Instagram
 
-Readers rebuilt for every finished chapter and linked in order; the trailer's chapter slides point at them. The folder is plain HTML and images for any static host (Netlify, GitHub Pages); carousel JPEGs and slide PNGs go to Instagram as-is; page PNGs are print-shaped for a future PDF. Nothing is published without the author's explicit yes.
+**Commands:** `/kav-publish` · `/kav-trailer` · `/kav-post` · `/kav-readers`
+
+The Story reader (panel per screen) and Comic reader (full pages) for each finished chapter, linked in order and back home. The one-page brief. The trailer deck. Instagram posts and how they did. Nothing is published without the author's explicit yes.
+
+## Notes — any time
+
+**Command:** `/kav-note`
+
+The author drops a note any time, in the chat or on the Story Tool. Kav reads the notes at every step and raises a note, as a question, when it fits the work in hand. An instruction in a note ("add a Coke can as an object") gets done.
 
 ---
 
 ## Standing rules
 
-- Interactive always. Gates at every creative decision; nothing generated past one.
-- **Each stage diagnoses its own output before the author sees it.** The agent can see the brief; the reader can't, so the check has to come from something context-starved. Diagnosis and repair are never the same call.
-- **Errors escalate upstream.** No lettering pass saves a weak outline, and a nicer scene never fixes a missing beat.
-- Every step persists to a file immediately.
-- Staleness is tracked and logged, never silently absorbed.
-- The author picks every image. The agent prepares, generates candidates and may suggest.
+- Interactive always. Gates at every creative decision; nothing generated past one. "Run with it" skips the option stop for one chapter, never the author's review.
+- **The story is the author's.** Kav reviews and suggests. Every issue comes with two fixes, and nothing changes until the author picks.
+- **Each stage diagnoses its own output before the author sees it.** The agent can see the story; the reader can't, so the check has to come from something context-starved. Diagnosis and repair are never the same call.
+- **Errors escalate upstream.** No lettering pass saves a weak storyboard, and a nicer panel never fixes a missing scene.
+- Every step persists to a file immediately. Staleness is tracked and logged, never silently absorbed.
+- The author picks every image. Kav prepares, generates options and may suggest.
 - Story-local: every reference and output lives under `stories/<slug>/` (style packs may be shared).
-- Co-authors at different altitudes.
