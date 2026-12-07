@@ -22,11 +22,11 @@ The registry exists: `tools/lanes/models.json` holds every provider and model wi
 
 ## Per-story model choice at visual lock
 
-Setup records a default provider and model order (recommended: fal.ai, Seedream first, Nano Banana Pro second). During `/kav-visual-style-lock` the author may compare models on their own look and lock a different one for this story ("Nano Banana holds this style better, worth the extra cost"). Kav recommends and warns about cost or quality; the author decides. The lock lives in the story (e.g. `style/style.md` backend block, read by the tools) and overrides the setup default.
+Setup records a default provider and model order (recommended: fal.ai, Seedream first, Nano Banana Pro second). During `/kav-style lock` the author may compare models on their own look and lock a different one for this story ("Nano Banana holds this style better, worth the extra cost"). Kav recommends and warns about cost or quality; the author decides. The lock lives in the story (e.g. `style/style.md` backend block, read by the tools) and overrides the setup default.
 
 ## Cost ledger per story
 
-Built: `tools/ledger.py` writes a row per request to `stories/<slug>/ledger.jsonl` (time, stage, tool, provider, model, aspect, seed, outcome, price, file), including failures, and reports totals by model and stage as a documented minimum. `/kav-chapter` quotes the running total; `/kav-publish` reports it when the book closes.
+Built: `tools/ledger.py` writes a row per request to `stories/<slug>/ledger.jsonl` (time, stage, tool, provider, model, aspect, seed, outcome, price, file), including failures, and reports totals by model and stage as a documented minimum. `/kav-panels` quotes the running total; `/kav-publish` reports it when the book closes.
 
 Still open: marking which generations actually reached the published pages, so the report can separate spent from used, and a rough per-chapter forecast before a batch runs.
 

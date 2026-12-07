@@ -116,17 +116,11 @@ Details: [docs/process.md](docs/process.md).
 |---|---|---|
 | `/kav-start` | `/prompts:kav-start` | welcome, install health check, image setup with a test panel |
 | `/kav-story [slug]` | `/prompts:kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground or "write me a story" |
-| `/kav-character <name>` | `/prompts:kav-character <name>` | build a character's reference mug shots |
-| `/kav-style <pack>` | `/prompts:kav-style <pack>` | register reference images as a named style |
-| `/kav-visual-style-lock <pack>` | `/prompts:kav-visual-style-lock <pack>` | test the style on cheap samples, then bake production references |
+| `/kav-style [pack]` | `/prompts:kav-style [pack]` | pick or register a look, test it on cheap samples, then build the reference shots |
+| `/kav-cast [name]` | `/prompts:kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
+| `/kav-panels [NN]` | `/prompts:kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel, and a cold read |
 | `/kav-note <note>` | `/prompts:kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
 | `/kav-view [ideas]` | `/prompts:kav-view [ideas]` | pull up the Story Tool, fresh |
-| `/kav-chapter <NN>` | `/prompts:kav-chapter <NN>` | write and draw one chapter |
-| `/kav-location <name>` | `/prompts:kav-location <name>` | bring a place into the story from its photos |
-| `/kav-object <name>` | `/prompts:kav-object <name>` | bring a thing that must always look the same (a can, a car, a dress) into the story |
-| `/kav-coldread [NN]` | `/prompts:kav-coldread [NN]` | read it back the way a first-time reader does, and say what isn't landing |
-| `/kav-panel` | `/prompts:kav-panel` | one scene plus its text into a lettered panel |
-| `/kav-review <batch.json>` | `/prompts:kav-review <batch.json>` | open the image review page and apply your picks |
 | `/kav-trailer` | `/prompts:kav-trailer` | build the story's swipeable trailer deck |
 | `/kav-publish` | `/prompts:kav-publish` | build and link readers for every chapter; where to post them |
 | `/kav-post` | `/prompts:kav-post` | post a panel or a carousel to your Instagram, caption drafted from the panels' text |

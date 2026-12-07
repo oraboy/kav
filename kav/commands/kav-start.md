@@ -79,7 +79,7 @@ Ask which they want, and what to use first and second (the default is Seedream f
 KAV_PROVIDER=fal      # or magnific / higgsfield / gemini
 ```
 
-**Warn once, then respect the choice.** If they pick a model with a known cost (price, a reference cap, a style that resists style packs), say it in one line and move on. The author decides. The choice is not permanent: during `/kav-visual-style-lock` they can compare models on their own look and lock a different one for that story.
+**Warn once, then respect the choice.** If they pick a model with a known cost (price, a reference cap, a style that resists style packs), say it in one line and move on. The author decides. The choice is not permanent: during `/kav-style lock` they can compare models on their own look and lock a different one for that story.
 
 **(c) Getting the key.** `cp .env.example .env` if it doesn't exist, then point at the right page and ask the author to paste the key into `.env` themselves. Offer to open the file. If they paste a key into the chat anyway, follow `INSTALL.md` §5. Re-run `check_setup.py` to confirm.
 
@@ -118,14 +118,14 @@ The story page has one tab per step. Show it as a short list:
 
 1. **Story** — you give Kav your story (the whole thing, an outline, or chapter 1). Kav reads it back and reviews it, with two fixes for every issue. `/kav-story <slug>`
 2. **Storyboard** — each chapter broken into scenes, and each scene into panels. A first-time reader checks it before any image money is spent.
-3. **Style** — pick or build a look, test it on cheap samples. `/kav-style`, `/kav-visual-style-lock`
-4. **Cast & Places** — the characters, places and objects, each with reference images that keep the panels consistent. `/kav-character`, `/kav-location`, `/kav-object`
-5. **Panels** — two options for every panel, A and B; you pick, then Kav letters and lays out the pages. Or "run with it": one image per panel, alternatives where you ask. `/kav-chapter <NN>`
+3. **Style** — pick or build a look, test it on cheap samples. `/kav-style`, `/kav-style lock`
+4. **Cast & Places** — the characters, places and objects, each with reference images that keep the panels consistent. `/kav-cast`
+5. **Panels** — two options for every panel, A and B; you pick, then Kav letters and lays out the pages. Or "run with it": one image per panel, alternatives where you ask. `/kav-panels <NN>`
 6. **Produce** — readers per chapter, the brief, a trailer, Instagram posts. `/kav-publish`, `/kav-trailer`, `/kav-post`
 
 Then, in two lines, the thing they'll use every day: **the Story Tool opens beside the chat as soon as the first piece of a story is in** — every character, place, object, style and chapter as a square, green when ready, grey with the next step when not. Its **Notes** tab takes any thought at any time — a scene, a visual, an object — and so does `/kav-note` in the chat. `/kav-view` brings the Story Tool back up whenever they want it.
 
-The order above is a suggestion, not a track. Someone with a finished story starts on the Story tab; someone with only a character can start by drawing that character in one place (`/kav-character`, `/kav-location`, `/kav-panel`) and find the story later.
+The order above is a suggestion, not a track. Someone with a finished story starts on the Story tab; someone with only a character can start by drawing that character in one place (`/kav-story <slug> playground`, then `/kav-cast` and `/kav-panels panel`) and find the story later.
 
 ## Step 5 — The commands
 
@@ -133,17 +133,11 @@ The order above is a suggestion, not a track. Someone with a finished story star
 |---|---|
 | `/kav-start` | this welcome, health check and image setup |
 | `/kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground, or "write me a story" |
-| `/kav-character <name>` | build a character's reference mug shots |
-| `/kav-style <pack>` | register reference images as a named visual style |
-| `/kav-visual-style-lock <pack>` | test the style cheaply, then bake production references |
+| `/kav-style [pack]` | pick or register a look, test it on cheap samples, then build the reference shots |
+| `/kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
+| `/kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel on its own, and a cold read |
 | `/kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
 | `/kav-view [ideas]` | pull up the Story Tool, fresh |
-| `/kav-chapter <NN>` | write and draw one chapter |
-| `/kav-location <name>` | bring a place into the story from its photos |
-| `/kav-object <name>` | bring a thing that must always look the same (a can, a car, a dress) into the story |
-| `/kav-coldread [NN]` | read it back the way a first-time reader does, and say what isn't landing |
-| `/kav-panel` | one scene plus its text into one lettered panel |
-| `/kav-review <batch.json>` | open the local image review page and apply the author's picks |
 | `/kav-trailer` | build the story's swipeable trailer deck |
 | `/kav-publish` | build readers for every drawn chapter and explain where to post them |
 | `/kav-post` | post a panel or a carousel to the author's Instagram, on their yes |
@@ -183,7 +177,7 @@ When the author finishes a book, `/kav-publish` offers a proper feedback pass �
   | They chose | What happens |
   |---|---|
   | 1 · a finished story | `/kav-story <slug>`: ask them to paste or attach it (the whole story, an outline then chapter 1, or chapter 1 alone). The text is saved untouched and Kav reviews it |
-  | 2 · photos | A **playground** (`/kav-story <slug> playground`): a character's photos and one line (`/kav-character`), a place if they want one (`/kav-location`, optional), then the look (`/kav-style`). Only then are the character's reference shots drawn, in that look, and after them a single panel (`/kav-panel`). A story can grow from it later |
+  | 2 · photos | A **playground** (`/kav-story <slug> playground`): a character's photos and one line (`/kav-cast`), a place if they want one (`/kav-cast`, optional), then the look (`/kav-style`). Only then are the character's reference shots drawn, in that look, and after them a single panel (`/kav-panels panel`). A story can grow from it later |
   | 3 · an idea | Ask them to write it down, even roughly, as chapter 1 or an outline: `/kav-story <slug>`. For a quick demo, offer **"write me a story"** from a few lines (`/kav-story <slug> write me a story`): Kav drafts, the author edits, and a fresh reader reviews it |
   | 4 · a look around | First post **one** picture, `docs/media/tour/sample-outputs.jpg`: four finished stories, each marked as a sample output image. Do not post the stories' images one by one, and do not describe the picture. Then give the tour (`docs/tour.md`): the Story Tool and how the work is organised. Links to read the sample stories are in the README. Then ask again |
 

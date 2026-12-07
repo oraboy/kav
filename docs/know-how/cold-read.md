@@ -203,7 +203,7 @@ Two are mandatory per chapter, placed where the cost of being wrong changes by a
 | **After lettering, before the author's read-through** | the assembled lettered pages | catches what survived contact with images and picks |
 | After chapter 1 locks *(also mandatory)* | ch01's pages alone | ch01 owes almost every antecedent in the book — above all, who the principals are. If it's opaque, nothing downstream recovers. |
 | When the book is finished | every chapter, one continuous pass | the only read that sees the arc: curve turns, questions carried for five chapters, what the ending pays |
-| On request, `/kav-coldread` | whatever the author points at | |
+| On request, `/kav-panels coldread` | whatever the author points at | |
 
 ---
 

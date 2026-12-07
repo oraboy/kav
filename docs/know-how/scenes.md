@@ -4,7 +4,7 @@ The drawing loop every command uses: a scene line goes in, candidate images come
 
 ## Story scope
 
-A scene may only draw on its own story's cast, locations, objects and style. Before running, check every name in the line belongs to `stories/<slug>/cast/*.md`. A name the story doesn't have is a missing character to create (`/kav-character`), not a lookup to satisfy elsewhere.
+A scene may only draw on its own story's cast, locations, objects and style. Before running, check every name in the line belongs to `stories/<slug>/cast/*.md`. A name the story doesn't have is a missing character to create (`/kav-cast`), not a lookup to satisfy elsewhere.
 
 ## One scene
 
@@ -22,7 +22,7 @@ Run 2–4 takes with different seeds when the author will choose.
 
 ## Many scenes
 
-Write a batch (see `/kav-chapter` Stage C for the shape) and run `python3 tools/panel_batch.py <batch.json>`; review with `/kav-review`.
+Write a batch (see `/kav-panels` Stage C for the shape) and run `python3 tools/panel_batch.py <batch.json>`; review with `/kav-panels`.
 
 ## Keep the author's words
 

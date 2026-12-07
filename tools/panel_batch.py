@@ -2,8 +2,13 @@
 """Generate candidate images for a batch of panels, concurrently, into a chapter folder.
 
 A batch JSON names a story, a chapter, a lane and a candidate count, plus a list of panels
-({id, ar, line, text?, n?, seed?, picked?}); see tools/examples/batch.example.json. Each
-panel gets `n` candidates written to
+({id, ar, line, line_b?, idea_a?, idea_b?, text?, n?, seed?, picked?}); see
+tools/examples/batch.example.json.
+
+Two options (Kav 2.0): a panel with "line_b" draws option A from "line" (the plain reading) and
+option B from "line_b" (the bolder reading), so its takes are A, B (and A, B, ... when n > 2).
+Such a panel defaults to n = 2. "Run with it": set "mode": "run" on the batch, and every panel
+draws one take from "line" only. Each panel gets its candidates written to
   stories/<story>/chapters/<chapter>/panels/candidates/<id>-<k>.png  (+ <id>-<k>.json)
 and a contact sheet of the batch to .../candidates/<batch-stem>_sheet.png.
 Panels with "picked" set are settled and skipped; "only": [ids] reruns a subset.
@@ -40,9 +45,10 @@ def run_one(story, lane, panel, k, out_dir):
     # the default seed is the wall clock: candidates started in the same second would be
     # identical images, so every candidate gets its own seed
     seed = panel.get("seed", random.randrange(1, 100000)) + (k - 1) * 7919
+    line = line_for(panel, k)
     res = {}
     for _ in range(3):
-        res = G.generate(panel["line"], lane=lane, ar=panel.get("ar", "9:16"), seed=seed,
+        res = G.generate(line, lane=lane, ar=panel.get("ar", "9:16"), seed=seed,
                          style=panel.get("style"), stage=f"{chapter_of(out_dir)}:{panel['id']}")
         if res.get("ok"):
             break
@@ -56,12 +62,33 @@ def run_one(story, lane, panel, k, out_dir):
     dst.write_bytes(src.read_bytes())
     (out_dir / f"{panel['id']}-{k}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
     out = {"id": panel["id"], "k": k, "ok": True, "file": dst.name, "seed": res["seed"],
-           "style": res.get("style")}
+           "style": res.get("style"), "option": option_of(panel, k)}
     if not res.get("style"):
         out["unstyled"] = True          # a stylised book never wants these in the picks
     if res.get("warning"):
         out["warning"] = res["warning"]
     return out
+
+
+def option_of(panel, k):
+    """'A' or 'B' for a two-option panel, None for plain takes."""
+    if not panel.get("line_b"):
+        return None
+    return "B" if k % 2 == 0 else "A"
+
+
+def line_for(panel, k):
+    """The prompt line for take k: option B's line on even takes of a two-option panel."""
+    return panel["line_b"] if option_of(panel, k) == "B" else panel["line"]
+
+
+def takes(panel, n, mode=None):
+    """How many takes a panel gets: one on "run with it", two for a two-option panel by default."""
+    if mode == "run":
+        return 1
+    if "n" in panel:
+        return int(panel["n"])
+    return n if n is not None else 2
 
 
 def load_font(size):
@@ -115,7 +142,7 @@ def preflight(story, panel):
 LETTERS = "ABCDEFGH"
 
 
-def contact_sheet(out_dir, panels, n, name):
+def contact_sheet(out_dir, panels, n, name, mode=None):
     """One sheet per batch, every take labelled <id> A / B / C, burned into the image.
 
     The label has to survive being screenshotted, forwarded and read on a phone: the
@@ -124,7 +151,7 @@ def contact_sheet(out_dir, panels, n, name):
     """
     from PIL import Image, ImageDraw
     cell, pad = 440, 12
-    cols = max([n] + [int(p.get("n", n)) for p in panels])
+    cols = max([takes(p, n, mode) for p in panels] or [1])
     W = pad + cols * (cell + pad)
     H = pad + len(panels) * (cell + 36 + pad)
     im = Image.new("RGB", (W, H), (28, 30, 34))
@@ -133,7 +160,9 @@ def contact_sheet(out_dir, panels, n, name):
     big = load_font(38)
     y = pad
     for p in panels:
-        d.text((pad, y), f"{p['id']} · {p.get('ar', '9:16')} · {p['line'][:110]}", fill=(240, 235, 220), font=font)
+        head = (f"A: {p.get('idea_a') or p['line'][:50]}  ·  B: {p.get('idea_b') or p['line_b'][:50]}"
+                if p.get("line_b") and mode != "run" else p["line"][:110])
+        d.text((pad, y), f"{p['id']} · {p.get('ar', '9:16')} · {head}", fill=(240, 235, 220), font=font)
         y += 32
         x = pad
         for k in range(1, cols + 1):
@@ -144,6 +173,8 @@ def contact_sheet(out_dir, panels, n, name):
                 px, py = x + (cell - t.width) // 2, y + (cell - t.height) // 2
                 im.paste(t, (px, py))
                 tag = f"{p['id']} {LETTERS[k - 1] if k <= len(LETTERS) else k}"
+                if option_of(p, k) and cols > 2:
+                    tag += f" ({option_of(p, k)})"
                 tw = d.textlength(tag, font=big) + 18
                 d.rectangle([px, py, px + tw, py + 52], fill=(16, 17, 20))
                 d.text((px + 9, py + 6), tag, fill=(255, 208, 92), font=big)
@@ -167,7 +198,8 @@ def main():
     story, chapter = spec["story"], spec["chapter"]
     set_story(story)
     lane = spec.get("lane", "seedream")
-    n = int(spec.get("n", 2))
+    n = int(spec["n"]) if "n" in spec else None
+    mode = spec.get("mode")
     out_dir = REPO / "stories" / story / "chapters" / chapter / "panels" / "candidates"
     out_dir.mkdir(parents=True, exist_ok=True)
     only = set(spec.get("only", []))
@@ -178,6 +210,8 @@ def main():
     if not panels:
         sys.exit("Nothing to generate: every panel in this batch is marked picked.")
     problem = preflight(story, panels[0])
+    if not problem and panels[0].get("line_b") and mode != "run":
+        problem = preflight(story, {**panels[0], "id": panels[0]["id"] + " B", "line": panels[0]["line_b"]})
     if problem:
         print(f"PROBLEM    {problem}")
     if a.preflight:
@@ -188,7 +222,7 @@ def main():
 
     ok = True
     if not a.sheet_only:
-        jobs = [(p, k) for p in panels for k in range(1, int(p.get("n", n)) + 1)]
+        jobs = [(p, k) for p in panels for k in range(1, takes(p, n, mode) + 1)]
         print(f"[{story}/{chapter}] {len(jobs)} generations on {lane} ...")
         with ThreadPoolExecutor(max_workers=int(spec.get("workers", 4))) as ex:
             results = list(ex.map(lambda j: run_one(story, lane, j[0], j[1], out_dir), jobs))
@@ -202,7 +236,7 @@ def main():
                   f"{', '.join(sorted(set(unstyled)))}.\n"
                   f"   In a stylised book that is a failed batch — don't show these for picking. "
                   f"Set defaults.style_pack in briefs.json and regenerate.")
-    sheet = contact_sheet(out_dir, spec["panels"], n, batch_path.stem)
+    sheet = contact_sheet(out_dir, spec["panels"], n, batch_path.stem, mode)
     print("sheet:", sheet)
     sys.exit(0 if ok else 1)
 

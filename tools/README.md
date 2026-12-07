@@ -14,7 +14,7 @@ API keys come from the environment or `<repo>/.env` (see `.env.example`). Every 
 
 Today: `fal` (`seedream` recommended, `nanobanana` tested) · `magnific` (`seedream` tested, 5 refs max, no 4:5) · `higgsfield` (`popcorn`, `soul` — wired up but untested) · `gemini` (`nanobanana` tested).
 
-**The reference budget is the quality limit.** Characters, then the location photo, then objects, then the style pack. On a capped provider, a panel with four subjects leaves the style pack nothing and the look drifts — keep panels to three named subjects (see `/kav-panel`). `generate.py` and `panel_batch.py` report this as a `warning` in their output.
+**The reference budget is the quality limit.** Characters, then the location photo, then objects, then the style pack. On a capped provider, a panel with four subjects leaves the style pack nothing and the look drifts — keep panels to three named subjects (see `/kav-panels panel`). `generate.py` and `panel_batch.py` report this as a `warning` in their output.
 
 Browser renders use Chrome, Chromium or Edge, found automatically or set with `KAV_CHROME`. No tool calls an image API unless it says so below.
 
