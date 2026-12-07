@@ -71,7 +71,7 @@ Only after that yes:
 python3 tools/instagram.py post stories/<slug>/instagram/drafts/<name>.json --yes
 ```
 
-Give the author the link it prints. The post is recorded in `stories/<slug>/instagram/posts.jsonl`, which is what `/kav-readers` reads. Add the link to the chapter's `chapter-state.md` (or `kickoff-state.md`) as `instagram <url>` and rebuild the story board.
+Give the author the link it prints. The post is recorded in `stories/<slug>/instagram/posts.jsonl`, which is what `/kav-readers` reads. Add the link to `story-state.md` (Links, the chapter's line) as `instagram <url>` and rebuild the story board.
 
 If it fails, read the message to the author as it is. **Do not retry a refusal that has no reason**: see `docs/know-how/instagram.md` section 6. Offer the manual route instead: the JPEGs are in `stories/<slug>/instagram/media/` and the caption is in the plan.
 

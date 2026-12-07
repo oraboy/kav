@@ -332,6 +332,11 @@ def style_row(sd, repo, briefs, principals, playground=False):
 
 # --- story and chapters ------------------------------------------------------------
 
+def state_text(sd):
+    """story-state.md (Kav 2.0), else a 1.x kickoff-state.md."""
+    return read(sd / "story-state.md") or read(sd / "kickoff-state.md")
+
+
 def chapter_face(sd, ch):
     for pat in (f"style/samples/brief-{ch}.*", f"storyboard/{ch}-concept*", f"style/samples/{ch}-concept*"):
         hits = [p for p in sorted(sd.glob(pat)) if p.suffix.lower() in IMG and "old" not in p.stem]
@@ -360,8 +365,9 @@ def storyboard_html(sd, story, ch_ids):
         title = m.group(1).strip() if m else ""
         art = chapter_face(sd, ch)
         src = thumb(art, 480) if art else None
-        rows = [("Question", field(card, "Chapter question")), ("Intention and obstacle", field(card, "Chapter I/O")),
-                ("Synopsis", field(card, "Synopsis"))]
+        rows = [("Point on the curve", field(card, "Point on the curve")) if "Point on the curve" in card else
+                ("Question", field(card, "Chapter question")),
+                ("Intention and obstacle", field(card, "Chapter I/O")), ("Synopsis", field(card, "Synopsis"))]
         body = "".join(f'<p dir="auto"><b>{k}:</b> {esc(v)}</p>' if v else f'<p class="missing">{k}: not written yet</p>'
                        for k, v in rows)
         img = f'<img alt="" loading="lazy" src="{src}">' if src else '<p class="missing">No concept art yet</p>'
@@ -373,11 +379,11 @@ def storyboard_html(sd, story, ch_ids):
 
 def story_row(sd, slug, ch_ids, playground=False, cast_names=(), pack=""):
     story = read(sd / "story.md")
-    state_md = read(sd / "kickoff-state.md")
+    state_md = state_text(sd)
     concept_text = story.split("## Pitch")[0]
     line = pitch_line(story)
     synopsis = section(concept_text, "Synopsis") or field(concept_text, "Synopsis")
-    k = f"/kav-kickoff {slug}"
+    k = f"/kav-story {slug}"
     if playground:
         # A playground has no pitch, storyboard or chapters: say what it is, and nothing is missing.
         who = ", ".join(cast_names) or "your photos"
@@ -388,7 +394,8 @@ def story_row(sd, slug, ch_ids, playground=False, cast_names=(), pack=""):
     needs = []
     if not line and not synopsis:
         needs.append(need(DESCRIPTION, "Tell Kav the story in a line, and roughly what happens", k))
-    elif not re.search(r"locked", story.split("## Pitch", 1)[1][:600] if "## Pitch" in story else "", re.I):
+    elif not (re.search(r"\*\*Status:\*\*\s*accepted", story, re.I) or
+              re.search(r"locked", story.split("## Pitch", 1)[1][:600] if "## Pitch" in story else "", re.I)):
         needs.append(need("In progress", "The story's shape isn't settled yet", k))
     brief = [("brief", u) for _, u in links_in(state_md, r"brief")][-1:]
     cover = sd / "package" / "cover.png"
@@ -444,9 +451,10 @@ def chapter_row(sd, n_hint):
         elif card:
             needs = [need("Not started", "Planned on the storyboard; not written yet", c)]
         else:
-            needs = [need("Not started", "Not planned yet", f"/kav-kickoff {sd.name}")]
+            needs = [need("Not started", "Not planned yet", f"/kav-story {sd.name} {ch}")]
         m = re.search(r"^#\s*Ch\s*\d+\s*[—–-]\s*(.+)$", card, re.M)
-        links = links_in(read(d / "chapter-state.md")) if d else []
+        links = (links_in(read(d / "chapter-state.md")) if d else []) + \
+            links_in(read(sd / "story-state.md"), rf"\b{ch}\b")
         links = [(lbl, u) for lbl, u in links if lbl in ("classic", "carousel", "story", "comic", "reader", "published", "site")]
         if readers and not any(lbl in ("story", "carousel") for lbl, _ in links) and linked_from_prev.get(ch):
             links.insert(0, ("story", linked_from_prev[ch]))
@@ -513,7 +521,7 @@ def hints(slug):
             "location": ("To add a place", "/kav-location <name>"),
             "object": ("To add an object", "/kav-object <name>"),
             "style": ("To add a look, with 2–5 images", "/kav-style <name>"),
-            "story": ("To change the story", f"/kav-kickoff {slug}"),
+            "story": ("To change the story", f"/kav-story {slug}"),
             "chapter": ("To write the next chapter", "/kav-chapter <NN>"),
             "play": ("To make another panel", "/kav-panel")}
 
@@ -788,7 +796,7 @@ def main():
     story_md = read(sd / "story.md")
     title = meta.get("title") or heading(story_md, slug).split("(")[0].strip()
     pack = (briefs.get("defaults", {}) or {}).get("style_pack", "")
-    m = re.search(r"(\d+)\s*chapters", story_md + read(sd / "kickoff-state.md"))
+    m = re.search(r"(\d+)\s*chapters", story_md + state_text(sd))
     n_hint = int(m.group(1)) if m else 0
 
     cast = cast_row(sd, briefs, pack)
@@ -797,7 +805,7 @@ def main():
     chapters, ch_ids = chapter_row(sd, n_hint)
     # A playground is photos-first play with no story planned: no storyboard, no chapters, a row of panels.
     playground = meta.get("kind") == "playground" or bool(
-        re.search(r"format:[^\n]*\bplay", read(sd / "kickoff-state.md")[:400], re.I))
+        re.search(r"(format|start):[^\n]*\bplay", state_text(sd)[:400], re.I))
     play = play_row(sd)
     rows = {"cast": cast, "location": place_row(sd, briefs, "locations", "locations"),
             "object": place_row(sd, briefs, "objects", "objects"),
@@ -810,7 +818,7 @@ def main():
 
     hint = hints(slug)
     if playground:
-        hint["story"] = ("To turn this into a story", f"/kav-kickoff {slug}")
+        hint["story"] = ("To turn this into a story", f"/kav-story {slug}")
     sections = "".join(
         f'<section><h2>{label}</h2><div class="hint"><span>{esc(hint[k][0])}</span>{cmdbox(hint[k][1])}</div>'
         + (f'<div class="grid">{"".join(tile(p) for p in rows[k])}</div>' if rows[k] else '<p class="none">None yet</p>')

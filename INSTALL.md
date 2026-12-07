@@ -52,7 +52,7 @@ The author can start writing (the story, its review, the storyboard) without key
 
 ## 6 · Wire up the commands
 
-**Claude Code:** nothing to copy. The commands are already in `.claude/skills/kav-*/`. Tell the author to restart Claude Code in this folder (exit, then run `claude` here) so the skills load. Commands: `/kav-start`, `/kav-kickoff <slug>`, …
+**Claude Code:** nothing to copy. The commands are already in `.claude/skills/kav-*/`. Tell the author to restart Claude Code in this folder (exit, then run `claude` here) so the skills load. Commands: `/kav-start`, `/kav-story <slug>`, …
 
 **Codex CLI:** custom prompts are read from `~/.codex/prompts/` (top-level `.md` files only):
 
@@ -61,7 +61,7 @@ mkdir -p ~/.codex/prompts
 cp adapters/codex/prompts/kav-*.md ~/.codex/prompts/
 ```
 
-Tell the author to restart Codex in the Kav folder. Commands are invoked as **`/prompts:kav-start`**, **`/prompts:kav-kickoff <slug>`**, etc. (type `/prompts:` to see the list). Each prompt tells Codex to read the canonical command file in `kav/commands/`, so Codex must be started from the Kav folder.
+Tell the author to restart Codex in the Kav folder. Commands are invoked as **`/prompts:kav-start`**, **`/prompts:kav-story <slug>`**, etc. (type `/prompts:` to see the list). Each prompt tells Codex to read the canonical command file in `kav/commands/`, so Codex must be started from the Kav folder.
 
 Codex also supports skills (OpenAI now recommends skills over custom prompts). They ship ready in `.agents/skills/`, so inside the Kav folder the commands are also available as `$kav-start` etc., and via `/skills` — no copy needed.
 

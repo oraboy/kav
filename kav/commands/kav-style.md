@@ -47,7 +47,7 @@ If the author has no GitHub account, or the push is refused, say so in one line 
 **The author's clear approval is the lock.** "Yes", "go ahead", "good enough", "keep this one", or a choice between two renderings, said about the look or about a set of portraits drawn in it, all count. So does `/kav-style <pack> approved`, which the Story Tool hands out. When you have it:
 
 1. Write `**Locked:** <date> · approved by the author` as the second line of `style/style.md`.
-2. Set the style block in `kickoff-state.md` to `locked`.
+2. Set the Style tab in `story-state.md` to `locked`.
 3. Rebuild the Story Tool. The style turns green when the pack is in use and each principal has portraits in it.
 
 In a playground, that is the whole lock. In a full story it is also the lock; say once, in one line, that `/kav-visual-style-lock` can test the look on sample scenes before a long book, and let the author decide.

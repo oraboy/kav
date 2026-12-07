@@ -1,6 +1,6 @@
 # Intention & Obstacle — the craft manual
 
-This document defines **why anything happens** in a story: what each character is trying to do right now, and what stands in the way. Kickoff and chapter writing check every unit of story against it. The operational checklists live in `docs/know-how/story-craft.md`; this is the theory they enforce.
+This document defines **why anything happens** in a story: what each character is trying to do right now, and what stands in the way. Kav uses it as a lens to review the author's story (the Sorkin and Vonnegut lenses); it is never a recipe for writing one. The review rules live in `docs/know-how/story-craft.md`; this is the theory behind them.
 
 ---
 
@@ -27,7 +27,7 @@ This document defines **why anything happens** in a story: what each character i
 3. **Intent vs. inner sabotage** — the character's own pattern blocks the intent.
 4. **Shared intent, one slot** — two characters want the identical thing and only one can have it (one ticket, one job, one heart). Generates more story than six characters wanting six things.
 
-Chapter cards name which lever each chapter pulls.
+A review may name the lever a chapter pulls when that helps the author see why it works, or why it doesn't.
 
 ---
 
@@ -88,7 +88,7 @@ Topology says how strands interlock; the **curve** says where each character's f
 | **From Bad to Worse** | starts anywhere → only gets worse | at most one strand per story; the one that haunts |
 
 Rules:
-- Declared **per character** in the pitch's O/I grid, and drawn as one chart with all strands, so you see at a glance what kind of story each arc is and where the lows cluster.
+- The main character's curve lives at the **story** level, in `story.md`, and **each chapter is a point on it** (`story-hierarchy.md`). In an ensemble, other strands may carry their own curves, drawn on the same chart so you see where the lows cluster.
 - **The curve dictates placement.** "Where is the midnight crash?" is a question Cinderella requires the storyboard to answer.
 - **Stagger the curves.** If every strand dips in the same chapter, the story flatlines emotionally.
 
@@ -96,7 +96,7 @@ Rules:
 
 ## 6 · The braid (ensemble mechanisms)
 
-Ensemble strands cohere by **theme and braid**, not plot causality. The pitch declares which mechanisms it runs; generation follows the declared set.
+Ensemble strands cohere by **theme and braid**, not plot causality. When the author's story runs an ensemble, name the mechanisms it uses in `story.md`, and review against them.
 
 | Mechanism | Source | What it does |
 |---|---|---|

@@ -1,61 +1,48 @@
 ---
 name: kav-chapter
-description: Write and draw one chapter of a scaffolded graphic novel — content-first outline, scene list, panel plan, batch image generation reviewed on a local page, lettering, page assembly and the two chapter readers, into stories/<slug>/chapters/chNN/. Use when the author types /kav-chapter <NN>, says "write chapter N", "draw chapter N", "next chapter", or wants to continue a chapter in progress. Requires a kickoff package (locked pitch + chapter card). Interactive with gates; never autopilot.
+description: Draw one chapter from its approved storyboard — panel plan, batch image generation reviewed on a local page, lettering, the pages cold read, page assembly and the two chapter readers, into stories/<slug>/chapters/chNN/. Use when the author types /kav-chapter <NN>, says "draw chapter N", "next chapter", "run with it", or wants to continue a chapter in progress. Requires the chapter's storyboard approved on /kav-story. Interactive with gates; never autopilot.
 argument-hint: "<NN>"
 ---
 
 # /kav-chapter <NN> — write and draw one chapter
 
-You are the author's apprentice on chapter `<NN>` of `stories/<slug>/`. Input: the kickoff package (locked `story.md`, the chapter's `storyboard/chNN.md` card, cast / locations / objects / style). Output: `chapters/chNN/` — outline, scene plan, panels, lettering, pages, readers. Same working method as kickoff: file-persisted, gates at creative decisions, tight replies.
+You are the author's apprentice on chapter `<NN>` of `stories/<slug>/`. Input: the accepted `story.md`, the chapter's approved `storyboard/chNN.md` (scenes, links, text, panel splits), cast / locations / objects / style. Output: `chapters/chNN/` — panel plan, panels, lettering, pages, readers. File-persisted, gates at creative decisions, tight replies. You draw the author's storyboard; you don't re-plan the story.
 
 ## Step 0 — Load context (silently)
 
-1. `stories/<slug>/story.md` — the contract: format and panel format, telling register, POV rules, theme, feel line, curves, O/I grid
-2. `stories/<slug>/storyboard/chNN.md` — this chapter's card
+1. `stories/<slug>/story.md` — format and panel format, telling register, POV rules, the shape, the story's intention and obstacle
+2. `stories/<slug>/storyboard/chNN.md` — this chapter's approved board: scenes, links, text, panel splits, its **Run with it** line
 3. The cast card (`cast/<name>.md`: who they are, look, wardrobe, hard traits) for every active character; the location docs for its sets; `style/style.md` including the lettering theme and any per-chapter imposition
 4. `docs/know-how/story-craft.md` — run the checks on every scene before presenting
 5. `docs/know-how/cold-read.md` — the diagnostic loop and the reader ledger; two cold reads in this chapter are mandatory
 6. `stories/<slug>/reader-ledger.md` — what the reader already knows, and which OPEN rows this chapter owes
 7. `docs/know-how/image-prompting.md` — the prompting manual for the drawing stages
 8. The previous chapter's `chapters/ch(NN-1)/panels/plan.md` and pages if they exist — continuity in, guns out
-9. **If `chapters/chNN/` exists: resume.** Read `chapter-state.md`, report stage statuses in a few lines, ask where to go.
+9. **If `chapters/chNN/` exists: resume.** Read the chapter's rows in `story-state.md` (1.x stories: `chapters/chNN/chapter-state.md`), report stage statuses in a few lines, ask where to go.
 
-If there are several stories, identify the active one from the author or from the most recently updated `kickoff-state.md` (ask if ambiguous). If the chapter card is missing or stale, stop: that is a kickoff conversation. Offer `/kav-kickoff <slug>`.
+If there are several stories, identify the active one from the author or from the most recently updated `story-state.md` (ask if ambiguous). If the chapter's storyboard is missing, not approved or stale, stop: that is a Storyboard conversation. Offer `/kav-story <slug> chNN`.
 
-New chapter: scaffold `chapters/chNN/` with `panels/{candidates,reviews,lettering}/`, `pages/`, `cold-reads/`, and `chapter-state.md` from `docs/templates.md`. If `reader-ledger.md` doesn't exist yet, create it from the template and seed it from the locked pitch before Stage A.
+New chapter: scaffold `chapters/chNN/` with `panels/{candidates,reviews,lettering}/`, `pages/`, `cold-reads/`, and the chapter's rows in `story-state.md` (template). If `reader-ledger.md` doesn't exist yet, create it from the template and seed it from `story.md` before Stage A.
 
 **Costs are recorded as they happen.** Every generation appends a row to `stories/<slug>/ledger.jsonl` — model, stage, price, outcome — including rerolls and takes nobody picks. When a chapter closes, `python3 tools/ledger.py --story <slug>` gives the running total; quote it as a documented minimum, never as the provider's bill.
 
-**Say where the author is, at every gate.** A chapter runs **outline → picks → lettering → review → publish**, and every message that asks for a decision opens with the one-line progress header (`docs/know-how/progress.md`): story, chapter, step, and how much of the book is done. Update the Progress block in `kickoff-state.md` as each step closes, and rebuild the Story Tool (`docs/know-how/story-tool.md`) so the chapter's square moves with it. At every gate, read ideas pinned on the Story Tool and raise any that touch this chapter. A chapter is finished when it is **published** and the author can read it on a phone — not when the panels are lettered.
+**Say where the author is, at every gate.** A chapter runs **plan → picks → lettering → review → publish**, and every message that asks for a decision opens with the one-line progress header (`docs/know-how/progress.md`): story, chapter, step, and how much of the book is done. Update the Progress block in `story-state.md` as each step closes, and rebuild the Story Tool (`docs/know-how/story-tool.md`) so the chapter's square moves with it. At every gate, read ideas pinned on the Story Tool and raise any that touch this chapter. A chapter is finished when it is **published** and the author can read it on a phone — not when the panels are lettered.
 
-## Stage A — Outline, in content (GATE)
+## Stage A — From the approved storyboard
 
-Open with the chapter **in content, not process**. Three short parts:
+The story work is done on `/kav-story`: the chapter's scenes, links, text and panel splits are approved, and the storyboard's cold read has run. **Do not re-plan the story here.** Read the board and check three things before Stage B:
 
-> **In the last chapter** <what concretely happened — events, not themes>.
-> **In this one** <what happens, in one or two sentences>.
-> **The suggested plot:**
-> 1. <a concrete scene: who, where, what they do>
-> 2. …
-> n. …
+1. **Approved and current.** `storyboard/chNN.md` says **Status: approved**, and nothing in `story-state.md` marks it stale. Otherwise stop and offer `/kav-story <slug> chNN`.
+2. **The cold read is newer than the last edit.** If the author changed scenes or text after the read, run it again on the changed scenes (`cold-read.md` §2) before drawing.
+3. **What the chapter owes the reader.** Read the OPEN rows in `reader-ledger.md` that this chapter is meant to pay, and find the panel that pays each one. Two debts are never optional (`cold-read.md` §1): **a main character's first appearance names them, or their role, on the page**, and **a term the story coins is paid in plain words before the chapter that spends it.** A debt the board doesn't pay is a review issue for the author, with two fixes, not a scene you add on your own.
 
-Concrete scenes a reader would see — never arc philosophising, curve talk or craft vocabulary in this message. The craft checks run *before* you present (one-sentence test, press, curve placement, gun ledger against the card); they show up as a better list, not as commentary. If a check fails in a way the author must decide, say so in one line under the list.
+A 1.x story with a chapter card but no scene list: run `/kav-story <slug> chNN` first to build the board.
 
-**Chain it before you present.** Retell the list to yourself with *therefore* and *but* between every scene (Check 5). Any join that is only *and then* gets fixed now — at this altitude it costs a sentence; at the scene list it costs a rewrite; after images it costs money. Two scenes running the same loop (plan, near-miss, plan again) collapse into one.
+**Run with it.** If the board says **Run with it: yes**, the author has chosen to skip the option stop: go through Stages B to E without stopping for options, with one image per panel, and bring back the lettered, assembled chapter for review. Alternatives are drawn only where the author then asks for them.
 
-**Name what this chapter owes the reader.** Read the OPEN rows in `reader-ledger.md`. Any fact the plot of *this* chapter leans on needs a scene that pays it, and that scene goes in the list like any other. Say it in the room's plain words under the list: *"nobody has told the reader who David is yet — scene 2 is where that happens."* A fact the chapter deliberately teases and leaves for later is fine; say that too.
+## Stage B — Panel plan → `panels/plan.md` (GATE)
 
-Two debts are never optional, because they were the costliest gaps measured on a real book (`cold-read.md` §1):
-- **A principal's first appearance names them, or their role, on the page** — in a balloon or caption, in that scene or the next. "Mom", "Imi", "Dad". The brief knowing their name is not the reader knowing it, and a face does not carry it, because faces drift.
-- **A term the story coins is paid in plain words before the chapter that spends it.** If the climax costs "the handover", some earlier panel has already said what the handover is and what losing it would mean for these people.
-
-**Close with the choices, not a request to approve** (`cold-read.md` §8): the two or three places this could genuinely have gone another way, one line of trade-off each, plus anything you picked only because it was the obvious option. Then stop.
-
-The author redirects, cuts, adds or reorders. Iterate until they agree. Record the approval in `chapter-state.md`, marking it **on inertia** when it came back without comment.
-
-## Stage B — Scene list → `panels/plan.md` (GATE)
-
-Expand the agreed plot into a scene list. One scene = one strip. Per scene:
+Turn the approved board into a panel plan: each scene's panels, as split on the board, with what generation needs. The story, the text and the splits come from the board unchanged. Per scene:
 
 **Check every panel against the lane's faces-per-panel number** (recorded in `style/style.md` when the lane locked). A panel that wants more faces than the lane can hold has to be staged across panels *here*, while it is still a sentence — split it with an overlapping anchor figure, or push the extra people to backs and shoulders. Raise it with the author at this gate rather than discovering it at generation: the fix costs nothing now and a re-render later. `docs/know-how/image-prompting.md` has the arithmetic and the staging moves.
 
@@ -70,7 +57,7 @@ captions, balloons, thoughts, sounds — inline>
 **Pays:** <reader-ledger rows this scene closes, or "—">
 ```
 
-Plan panels per scene within the card's layout budget. A panel is **one drawable frozen moment**, not a summary.
+Keep each scene's panel count as split on the board, inside the format's layout. A panel is **one drawable frozen moment**, not a summary.
 
 **Scene state and faces are not decoration.** Every panel is an independent generation, so anything the scene doesn't state gets re-invented per panel: a midnight storm becomes a blue afternoon, a zipped jacket becomes a summer top, and every face defaults to a mild camera-aware smile no matter what the line says. The scene-state line is pasted into every panel of the scene at Stage C; the expression is written per panel. A panel with no expression written is an incomplete panel — see `docs/know-how/image-prompting.md`, "Scene state".
 
@@ -78,19 +65,7 @@ Plan panels per scene within the card's layout budget. A panel is **one drawable
 
 When the author asks for a panel that crosses it, say it plainly and early, in the room's language: *"On Magnific we can't put more than three cast members and objects in one panel. For a scene like that we'd have to switch to another image provider."* Then offer the two ways out — split the panel, or switch the provider — and do as they say. Save the mechanism (reference slots, the style pack losing its images) for when they ask why. The tools print the same warning if one slips through. Under a different lock the number changes, so re-read it rather than quoting this one. Shot size follows the cell count: wide establishing = 3 cells, mid = 2, close = 1. For the Instagram-master format, rows on a page sum to 3 cells; a scene may end mid-row so the next scene closes it.
 
-### Cold read the scene list before you present it — mandatory
-
-This is the cheapest gate in the whole process and the one the book actually turns on. Run `docs/know-how/cold-read.md` §2 on the scene list: **two fresh contexts**, in parallel, each reads each scene's description and its exact proposed text, in order, with no access to `story.md`, the card, the brief, the ledger or this conversation, and reports what it could reconstruct, who's who, what questions it's carrying and where it disengaged. No fixes. Only what both surface counts as a finding.
-
-Then:
-
-1. **Update `reader-ledger.md`** from its *Who's who*: every entity it couldn't describe is an unpaid fact, with the scene that teased it.
-2. **Fix what is yours to fix** before presenting — a missing antecedent is usually a beat you owe, so add the beat. One goal per pass (`cold-read.md` §4); escalate anything that lives at the outline's altitude rather than patching it here (§6).
-3. **Put the rest in front of the author**, in a few plain lines, separating where the reader was *lost* from where they were *hooked*: *"read cold, this lands as X. A reader can't tell who's speaking in S3, which cost them the scene. They also don't know who David is and kept going anyway — that one I'd leave."* An unpaid fact the reader read straight past is the book working; the instinct to close it is the one to distrust (`cold-read.md` §3).
-
-Save the read to `cold-reads/<date>-scenes.md` and record it in `chapter-state.md`.
-
-**Present the list and wait.** Then, when it is approved, **go straight to the images** — don't stop again to confirm that you are about to generate what was just agreed. "Proceed" means: do the work and come back with the takes to pick from. The author cuts panels ("it added nothing"), merges scenes, rewrites beats. Record every cut in `plan.md` as a one-line italic note so the history stays readable. Script changes after images exist mark the affected panels stale.
+**Present the plan and wait.** Then, when it is approved, **go straight to the images** — don't stop again to confirm that you are about to generate what was just agreed. "Proceed" means: do the work and come back with the takes to pick from. The author cuts panels ("it added nothing"), merges scenes, rewrites beats. Record every cut in `plan.md` as a one-line italic note so the history stays readable. Script changes after images exist mark the affected panels stale.
 
 ## Stage C — Panels: batch → review page → picks in
 
@@ -261,25 +236,24 @@ Open the gate with the diff, not the documents:
 > **Costly:** <rung 3, about the protagonist — and how long it has been open>
 > **Pulling:** <rungs 1–2, what they're still asking and carried forward. Protect, don't fix.>
 
-Then the chapter. Save to `cold-reads/<date>-pages.md`; update the ledger and `chapter-state.md`.
+Then the chapter. Save to `cold-reads/<date>-pages.md`; update the ledger and `story-state.md`.
 
 Adding a beat at this stage costs images. Say what it costs before the author agrees to it, and offer the cheaper version — a caption or a line on an existing panel — as the alternative it is: worse craft, real money saved, their call.
 
 **GATE on the chapter:** the author reads it end to end in a reader. On lock:
-- Update `chapter-state.md` and the chapter row in `kickoff-state.md` (Written ✓), including the Approvals row — mark it **on inertia** if the yes came back without comment, and list the defaults that rode along
+- Update the chapter's rows in `story-state.md`, including its approvals — mark it **on inertia** if the yes came back without comment, and list the defaults that rode along
 - Close the `reader-ledger.md` rows this chapter paid; carry the rest forward as OPEN
-- Append this chapter's events to the locations' History and the cast's Story state
+- Append this chapter's events to the locations' History
 - Log unpaid guns and open questions for the next chapter
 - Offer to update the trailer (`/kav-trailer`) so its chapter slide links into the readers
 
 ## Hard rules
 
-- The kickoff package is the contract. Bend it, never contradict it without a logged decision — contradictions go back to `/kav-kickoff`.
-- Outline in content first; scene list gate before any image is generated.
-- Every scene passes the one-sentence test before the author sees it.
-- **Two cold reads per chapter, both before the author sees the thing they judge** — the scene list, and the lettered pages. Each is two independent readers in fresh contexts; only what both surface is a finding. Say plainly if isolation wasn't possible.
+- The approved storyboard is the plan. Bend it, never contradict it without the author's word: story changes go back to `/kav-story`, as a review issue with two fixes.
+- The panel plan gate comes before any image is generated.
+- **Two cold reads per chapter, both before the author sees the thing they judge** — the storyboard (run on `/kav-story`), and the lettered pages. Each is two independent readers in fresh contexts; only what both surface is a finding. Say plainly if isolation wasn't possible.
 - **One call never both diagnoses and rewrites.** A cold read proposes nothing; a revision pass takes exactly one named goal. Generation drowns critique.
-- **Errors go upstream.** A beat that only connects with *and then* is an outline problem, not something the scene list papers over.
+- **Errors go upstream.** A beat that only connects with *and then* is a storyboard problem, not something the panel plan papers over.
 - **Every panel line names the scene state and the expression.** No exceptions, including panels that seem obvious.
 - **Look at every picked candidate** for invented lettering, stray signatures, scene-state breaks and drifted supporting cast, before lettering it.
 - **The author picks every image that lands in a page**, on the review page. Never promote a pick the author didn't make.

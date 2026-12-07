@@ -13,7 +13,7 @@ Notes are for anything: a scene, a situation, a look, an object, a line of dialo
 
 ## Taking a note
 
-1. Identify the active story (from context or the most recent `stories/<slug>/kickoff-state.md`; ask if ambiguous).
+1. Identify the active story (from context or the most recent `stories/<slug>/story-state.md`; ask if ambiguous).
 2. Classify in one word from the note's own shape, unless the author says otherwise: **chapter-concept** (a scene or sequence) · **visual** (a look, an object, a prop, a recurring image) · **gimmick** (a running bit) · **concept** (structural or premise-level) · **twist** (a reveal) · **beat** (a character or relationship moment) · **other**.
 3. Mint the next id: highest `N00N` in the file plus one, zero-padded (first is `N001`).
 4. Append one bullet, **verbatim, in the language the author wrote it**:

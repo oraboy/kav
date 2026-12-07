@@ -29,7 +29,7 @@ For a range or the book, read every chapter's pages in order, in one pass, with 
 
 Run the read in a **fresh context** that gets the file paths above and nothing else. Claude Code: the Agent tool, with the allow-list in the prompt. Codex and others: a sub-agent where the tool has one.
 
-The reader **must not** see `story.md`, `storyboard/`, `package/brief.md`, `reader-ledger.md`, `chapter-state.md`, the writer's notes in `plan.md`, or this conversation. Not summarised, not quoted, not "for context".
+The reader **must not** see `story.md`, `storyboard/`, `package/brief.md`, `reader-ledger.md`, `story-state.md`, the writer's notes in `plan.md`, or this conversation. Not summarised, not quoted, not "for context".
 
 **Verify it held.** Pick a canary before the results come back: one fact that is in the brief and not on the page (a name the page never says, a relationship only the pitch states). If a reader knows it, that read saw something it shouldn't — discard it and say so. Record the canary and the outcome at the top of the saved read.
 
@@ -56,7 +56,7 @@ Two things about that third section. **Ask what they are still asking, not what 
 
 **Language.** Tell the cold reader which language to answer in. It is the one thing about the project it may be told, because it is a fact about the room and not about the story. The reconstruction and the confusions are meta commentary, so they come back in the language the author is talking to you in; every quotation from the book stays **verbatim in the story's language**, never translated — a translated line is a line nobody can check. The four section headers stay English; they are schema labels the rest of Kav reads.
 
-Save a single-chapter read to `chapters/chNN/cold-reads/<date>-<stage>.md` (`stage` = `scenes` or `pages`). A range or `book` read is one continuous pass across chapters and belongs to the story, not to any chapter: save it to `stories/<slug>/cold-reads/<date>-<range>.md` (`ch02-ch04`, `book`) and link it from each covered chapter's `chapter-state.md`.
+Save a single-chapter read to `chapters/chNN/cold-reads/<date>-<stage>.md` (`stage` = `scenes` or `pages`). A range or `book` read is one continuous pass across chapters and belongs to the story, not to any chapter: save it to `stories/<slug>/cold-reads/<date>-<range>.md` (`ch02-ch04`, `book`) and link it from each covered chapter's row in `story-state.md`.
 
 Record how isolation was achieved at the top of the file, and what the reader could see without being told — the story slug sits in every path and is part of the book's presentation, not a leak, but say what it gave away so the result can be read honestly.
 
@@ -112,5 +112,5 @@ If the pass didn't land, say so plainly and propose either a second attempt at t
 - **The rung is set by whose understanding is missing.** Confusion the reader shares with the protagonist is the book working. Confusion *about* the protagonist is the expensive kind, and it has to be declared in `story.md` to stop being reported.
 - **The diff against the card is an author question, not a defect.** Items no reader noticed get reported, never repaired on your initiative.
 - No craft vocabulary in the report. "A reader can't tell who David is" — not "the antecedent is unresolved".
-- Persist every read — both readers verbatim, the canary, the synthesis — under `chapters/chNN/cold-reads/` (or `stories/<slug>/cold-reads/` for a range); update the ledger and `chapter-state.md` immediately.
+- Persist every read — both readers verbatim, the canary, the synthesis — under `chapters/chNN/cold-reads/` (or `stories/<slug>/cold-reads/` for a range); update the ledger and `story-state.md` immediately.
 - When a run confirms or breaks something the method claims, update `cold-read.md` §9. The method is measured, not assumed.

@@ -1,5 +1,5 @@
 ---
-description: "Write and draw one chapter of a scaffolded graphic novel — content-first outline, scene list, panel plan, batch image generation reviewed on a local page, lettering, page assembly and the two chapter readers, into stories/<slug>/chapters/chNN/. Use when the author types /kav-chapter <NN>, says \"write chapter N\", \"draw chapter N\", \"next chapter\", or wants to continue a chapter in progress. Requires a kickoff package (locked pitch + chapter card). Interactive with gates; never autopilot."
+description: "Draw one chapter from its approved storyboard — panel plan, batch image generation reviewed on a local page, lettering, the pages cold read, page assembly and the two chapter readers, into stories/<slug>/chapters/chNN/. Use when the author types /kav-chapter <NN>, says \"draw chapter N\", \"next chapter\", \"run with it\", or wants to continue a chapter in progress. Requires the chapter's storyboard approved on /kav-story. Interactive with gates; never autopilot."
 argument-hint: "<NN>"
 ---
 

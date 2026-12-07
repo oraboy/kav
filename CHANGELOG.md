@@ -9,6 +9,9 @@ Kav's version is in `VERSION`, and `/kav-start` prints it. Tell us which version
 - **Story > Chapter > Scene > Panel** (`docs/craft/story-hierarchy.md`): the fortune curve at story level with chapters as points on it, intention and obstacle for the story and each chapter, three ways to start (full story, outline then chapter 1, chapter 1 only), a playground and a "write me a story" side door.
 - **The process follows the story page's tabs:** Story, Storyboard, Style, Cast & Places, Panels, Produce, plus Notes (`docs/process.md`).
 - **No more character DNA.** A character card is a 1–2 line summary, a look, wardrobe, hard traits and references. `docs/craft/cast-dna.md` is gone; old DNA sections in existing stories are ignored.
+- **`/kav-story` replaces `/kav-kickoff`.** The author brings the story (full, outline then chapter 1, or chapter 1 only); Kav saves it untouched as `source-story.md`, reads it back into `story.md`, and reviews it with Sorkin, Vonnegut and South Park lenses. Every issue comes with two fixes; nothing changes until the author picks. Then one storyboard per chapter: scenes with therefore/but/then/cut links and hinges, added scenes flagged, panel splits explained only when a scene gets more than one panel, a cold read before the author sees it, and "Run with it". Side doors: a playground, and "write me a story" reviewed by a fresh reader.
+- **`story-state.md`** replaces `kickoff-state.md` and `chapter-state.md` for new stories (tools still read the old files). `/kav-chapter` now draws from the approved storyboard instead of writing its own outline.
+- **Cold-read findings become review issues** with two fixes each.
 
 **Instagram, both ways** (`tools/instagram.py`, `docs/know-how/instagram.md`).
 - **`/kav-post`** posts a single panel or a carousel of up to 10 to the author's own account, with a drafted caption, mentions, optional photo tags and a configurable Kav credit.

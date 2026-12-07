@@ -45,7 +45,7 @@ For anything missing other than keys, offer to fix it now following `INSTALL.md`
 
 ## Step 3 — Image generation (GATE)
 
-Writing (concept, cast, pitch, storyboard) needs no image tool. Drawing needs one: either a provider Kav has tested (a key), or the image generator the author's AI tool already has (no key). Ask explicitly:
+The story work (your story, its review, the storyboard) needs no image tool. Drawing needs one: either a provider Kav has tested (a key), or the image generator the author's AI tool already has (no key). Ask explicitly:
 
 > **Set up image generation now, or later?**
 
@@ -114,23 +114,25 @@ Suggest the default for the host you are running in, take their answer, and don'
 
 ## Step 4 — The process
 
-1. **Kickoff** — a slug and a one-line pitch. `/kav-kickoff <slug>`
-2. **Collect** — characters (a 1–2 line summary and a look), locations and the key events. Ideas that come up any time get jotted down with `/kav-note`, or pinned on the Story Tool's Ideas tab.
-3. **Visual style** — pick or build a style pack, then lock the look on cheap samples before spending on production references. `/kav-style`, `/kav-visual-style-lock`
-4. **Storyboard & brief** — the story's shape, what each character wants and what stands in the way, then a card per chapter and a one-page brief.
-5. **Chapter by chapter** — outline, scene list, a cold read before any image money is spent, panel images reviewed on a local page, lettering, a second cold read, assembled pages. `/kav-chapter <NN>`
-6. **Publish** — readers per chapter, Instagram-ready carousel images, a trailer deck. `/kav-publish`, `/kav-trailer`
+The story page has one tab per step. Show it as a short list:
 
-Then, in two lines, the thing they'll use every day: **the Story Tool opens beside the chat as soon as the first piece of a story is in** — every character, place, object, style and chapter as a square, green when ready, grey with the next step when not. Its **Ideas** tab takes any thought at any time — a scene, a visual, an object — and so does `/kav-note` in the chat. `/kav-view` brings the Story Tool back up whenever they want it.
+1. **Story** — you give Kav your story (the whole thing, an outline, or chapter 1). Kav reads it back and reviews it, with two fixes for every issue. `/kav-story <slug>`
+2. **Storyboard** — each chapter broken into scenes, and each scene into panels. A first-time reader checks it before any image money is spent.
+3. **Style** — pick or build a look, test it on cheap samples. `/kav-style`, `/kav-visual-style-lock`
+4. **Cast & Places** — the characters, places and objects, each with reference images that keep the panels consistent. `/kav-character`, `/kav-location`, `/kav-object`
+5. **Panels** — two options for every panel, A and B; you pick, then Kav letters and lays out the pages. Or "run with it": one image per panel, alternatives where you ask. `/kav-chapter <NN>`
+6. **Produce** — readers per chapter, the brief, a trailer, Instagram posts. `/kav-publish`, `/kav-trailer`, `/kav-post`
 
-The order above is a suggestion, not a track. Someone with a finished story starts at kickoff; someone with only a character can start by drawing that character in one place (`/kav-character`, `/kav-location`, `/kav-panel`) and find the story later.
+Then, in two lines, the thing they'll use every day: **the Story Tool opens beside the chat as soon as the first piece of a story is in** — every character, place, object, style and chapter as a square, green when ready, grey with the next step when not. Its **Notes** tab takes any thought at any time — a scene, a visual, an object — and so does `/kav-note` in the chat. `/kav-view` brings the Story Tool back up whenever they want it.
+
+The order above is a suggestion, not a track. Someone with a finished story starts on the Story tab; someone with only a character can start by drawing that character in one place (`/kav-character`, `/kav-location`, `/kav-panel`) and find the story later.
 
 ## Step 5 — The commands
 
 | Command | What it does |
 |---|---|
 | `/kav-start` | this welcome, health check and image setup |
-| `/kav-kickoff <slug>` | scaffold a story: concept, cast, locations, style, pitch, storyboard, brief |
+| `/kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground, or "write me a story" |
 | `/kav-character <name>` | build a character's reference mug shots |
 | `/kav-style <pack>` | register reference images as a named visual style |
 | `/kav-visual-style-lock <pack>` | test the style cheaply, then bake production references |
@@ -167,8 +169,8 @@ When the author finishes a book, `/kav-publish` offers a proper feedback pass �
 
 ## Step 6 — Offer the next move
 
-- If `stories/` holds a story folder (anything besides `.gitkeep`): list them with their `kickoff-state.md` status line and offer to resume one — `/kav-kickoff <slug>` resumes kickoff, `/kav-chapter <NN>` resumes a chapter. If a finished chapter has `pages/reader-story.html`, offer to open it so the author sees what the end product looks like.
-- Otherwise, **ask where they are starting from.** Don't open with a pitch question: many authors arrive with the story already written. Show the choices as a short numbered list (use the host's own choice control if it has one):
+- If `stories/` holds a story folder (anything besides `.gitkeep`): list them with their `story-state.md` (or 1.x `kickoff-state.md`) progress line and offer to resume one with `/kav-story <slug>`. If a finished chapter has `pages/reader-story.html`, offer to open it so the author sees what the end product looks like.
+- Otherwise, **ask where they are starting from.** Don't open with a pitch question: the main road is a story the author already has. Show the choices as a short numbered list (use the host's own choice control if it has one):
 
   > **Where would you like to start?**
   > 1. **I have a story already written**, and I want to turn it into a comic.
@@ -180,14 +182,14 @@ When the author finishes a book, `/kav-publish` offers a proper feedback pass �
 
   | They chose | What happens |
   |---|---|
-  | 1 · a finished story | Ask them to paste or attach it. Then `/kav-kickoff <slug>`, *adapting a finished story*: the text is saved untouched, and Kav asks how to adapt it, not what it is about |
-  | 2 · photos | Collect first, draw after: a character's photos and one line (`/kav-character`), a place from photos or a description if they want one (`/kav-location`, optional), then the look (`/kav-style`: reference images or a description). Only then are the character's reference shots drawn, in that look, and after them a single panel (`/kav-panel`). This is a **playground**: scaffold `stories/<slug>/` with `"kind": "playground"` in `story.json`, and a `kickoff-state.md` from the template. A playground has no pitch, storyboard or chapters, and the Story Tool shows a Playground row with every panel made. A story can grow from it later (`/kav-kickoff <slug>`, which removes the `kind`) |
-  | 3 · an idea | `/kav-kickoff <slug>` from a one-line pitch. No idea yet? Offer three one-liners, then stop and let them pick |
+  | 1 · a finished story | `/kav-story <slug>`: ask them to paste or attach it (the whole story, an outline then chapter 1, or chapter 1 alone). The text is saved untouched and Kav reviews it |
+  | 2 · photos | A **playground** (`/kav-story <slug> playground`): a character's photos and one line (`/kav-character`), a place if they want one (`/kav-location`, optional), then the look (`/kav-style`). Only then are the character's reference shots drawn, in that look, and after them a single panel (`/kav-panel`). A story can grow from it later |
+  | 3 · an idea | Ask them to write it down, even roughly, as chapter 1 or an outline: `/kav-story <slug>`. For a quick demo, offer **"write me a story"** from a few lines (`/kav-story <slug> write me a story`): Kav drafts, the author edits, and a fresh reader reviews it |
   | 4 · a look around | First post **one** picture, `docs/media/tour/sample-outputs.jpg`: four finished stories, each marked as a sample output image. Do not post the stories' images one by one, and do not describe the picture. Then give the tour (`docs/tour.md`): the Story Tool and how the work is organised. Links to read the sample stories are in the README. Then ask again |
 
   An author who wants something else entirely is followed, inside the frame in `AGENTS.md` ("However the author works, these hold").
 
-Wait for the author. Do not start a kickoff unasked.
+Wait for the author. Do not start a story unasked.
 
 ## Hard rules
 

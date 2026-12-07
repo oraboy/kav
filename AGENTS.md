@@ -95,7 +95,7 @@ When the author types `/kav-<name>` (in Codex: `/prompts:kav-<name>`), or asks f
 | The author types or asks for… | Read and follow |
 |---|---|
 | `/kav-start` · "get started", "how does this work" | `kav/commands/kav-start.md` |
-| `/kav-kickoff <slug>` · "new story", "kickoff", resume a kickoff | `kav/commands/kav-kickoff.md` |
+| `/kav-story [slug]` · "new story", "here's my story", "review my story", "storyboard chapter N", a playground, "write me a story", resume a story | `kav/commands/kav-story.md` |
 | `/kav-character <name>` · add or fix a character's look | `kav/commands/kav-character.md` |
 | `/kav-location <name>` · "add a location", photos of a place | `kav/commands/kav-location.md` |
 | `/kav-object <name>` · "add an object / a prop", a photo of a thing | `kav/commands/kav-object.md` |
@@ -148,13 +148,13 @@ python3 tools/chrome.py
 
 ```
 stories/<slug>/
-  story.json (title, lang, dir, kind: "playground" for photos-first play)  briefs.json  story.md  kickoff-state.md  pitch-inbox.md
+  story.json (title, lang, dir, kind: "playground" for photos-first play)  briefs.json  source-story.md  story.md  story-state.md  pitch-inbox.md
   reader-ledger.md (what the reader has been told, and where)
   cast/<name>.md  cast/<name>/            locations/<loc>.md  locations/<loc>/   objects/
   styles/<pack> -> ../../styles/<pack>    style/{style.md, moodboard/, samples/, worksheets/}
   storyboard/chNN.md                      package/{brief.md, trailer.json}
   chapters/play/panels/                   panels made outside a chapter (a playground, or a one-off): same layout as a chapter's panels/
-  chapters/chNN/{chapter-state.md, cold-reads/*.md, panels/{plan.md, batch-*.json, candidates/, reviews/, lettering/*.json, pNN-panelK.png}, pages/{layout.json, pNN.png, carousel/, reader-story.html, reader-comic.html}}
+  chapters/chNN/{cold-reads/*.md, panels/{plan.md, batch-*.json, candidates/, reviews/, lettering/*.json, pNN-panelK.png}, pages/{layout.json, pNN.png, carousel/, reader-story.html, reader-comic.html}}
 styles/<pack>/   shared style packs (images + medium.txt)
 ```
 

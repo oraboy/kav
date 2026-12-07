@@ -44,7 +44,7 @@ Ideas arrive out of order: a scene for the last chapter while you are still desc
 
 ![The Ideas tab: a corkboard of colour-coded notes for scenes, visuals, gimmicks, concepts, twists and beats](media/tour/story-tool-ideas.jpg)
 
-Kav reads the notes when it writes the pitch, the storyboard and each chapter, and brings up the ones that touch what you are working on. A note that made it into the story is greyed out and tagged with where it went, like the two here marked *used · ch01* and *used · ch03*. (The notes in this screenshot are English versions written for this tour.)
+Kav reads the notes at every step: the story review, the storyboard and each chapter, and brings up the ones that touch what you are working on. A note that made it into the story is greyed out and tagged with where it went, like the two here marked *used · ch01* and *used · ch03*. (The notes in this screenshot are English versions written for this tour.)
 
 ### Storyboard
 
