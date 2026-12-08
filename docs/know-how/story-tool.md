@@ -13,11 +13,11 @@ python3 tools/build_map.py --story <slug>        →  stories/<slug>/package/sto
 
 ## When it opens
 
-**The moment the first piece of a story lands** — a one-liner, a cast photo, a location, a style, whichever comes first in kickoff. Build it and put it in front of the author right then, without being asked:
+**The moment the first piece of a story lands** — a one-liner, a cast photo, a location, a style, whichever comes first. Build it and put it in front of the author right then, without being asked:
 
 > Your Story Tool is open beside the chat. It fills in as we go: grey squares still need something, green ones are ready. The **Ideas** tab is yours: drop any thought there, any time, and I'll pick it up.
 
-Say that once per story. Record the Story Tool's link in `kickoff-state.md` under **Links**, and reuse the same link for the life of the story.
+Say that once per story. Record the Story Tool's link in `story-state.md` under **Links**, and reuse the same link for the life of the story.
 
 ## When it rebuilds
 

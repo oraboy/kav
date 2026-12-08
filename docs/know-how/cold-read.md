@@ -44,7 +44,7 @@ The last two rows are the same ledger state and opposite verdicts, so the ledger
 
 **Paid means on the page.** A panel, a line, a flashback the reader can read with no other document open. The blurb is not payment. The chapter card is not payment. "It's clear from context" is not payment — if it were, the cold read would have got it.
 
-Seeded at STORYBOARD from the locked pitch (every name and pre-story fact the arc depends on, all rows OPEN), then filled chapter by chapter. Every chapter's scene-list gate updates it. A chapter never locks with an OPEN row the author hasn't seen.
+Seeded when the story review is accepted on `/kav-story` (every name and pre-story fact the story depends on, all rows OPEN), then filled chapter by chapter. Every storyboard's cold read updates it. A chapter never locks with an OPEN row the author hasn't seen.
 
 ---
 
@@ -58,7 +58,7 @@ Seeded at STORYBOARD from the locked pitch (every name and pre-story fact the ar
 - Before images exist: the scene list's per-scene description and its exact proposed text, and nothing from the writer's notes.
 - Every earlier chapter's pages, when the read covers more than one chapter.
 
-**Must not read:** `story.md`, `storyboard/`, `package/brief.md`, the index-page logline or trailer copy, `reader-ledger.md`, `chapter-state.md`, the writer's notes in `plan.md`, or this conversation. The logline is excluded on purpose even though a reader arriving through the index sees it: the book has to stand without its blurb, and a read that includes it can't tell you whether it does.
+**Must not read:** `story.md`, `storyboard/`, `package/brief.md`, the index-page logline or trailer copy, `reader-ledger.md`, `story-state.md`, the writer's notes in `plan.md`, or this conversation. The logline is excluded on purpose even though a reader arriving through the index sees it: the book has to stand without its blurb, and a read that includes it can't tell you whether it does.
 
 **Check that isolation held, with a canary.** Before reading the results, pick one fact that is in the brief and *not* on the page — a name the page never says, a relationship only the pitch states — and see whether the reader knows it. On *Last Light* both readers called the father "never named" and couldn't place the mother, while the brief names both: isolation held. A reader who knows the canary has seen something it shouldn't; discard the read and say so.
 
@@ -162,6 +162,12 @@ Once declared, cold reads stop reporting it. Undeclared, a rung-3 question is ra
 
 **Therefore/but is sharp and narrow.** It catches a chapter that repeats a loop or drifts, and it will happily pass a chapter whose causality is perfect and whose nouns mean nothing to the reader. Run it alongside the antecedent check, never instead of it.
 
+### Findings become review issues, with two fixes
+
+The readers report; they never fix. After you have classified what came back (§3), each finding the author needs to see becomes a **review issue** in the same format as the story review (`docs/know-how/story-craft.md`, *The shape of a review*): one line on what the reader didn't get and where, then **Fix A** (the smallest change) and **Fix B** (another way). Tag the lens as `cold read` and name the goal from the table above. The author picks, edits or dismisses, exactly as on the Story tab, and a picked fix is then made as one pass with one goal.
+
+Which findings become issues: every **rung 4** finding; every **rung 3** finding still open; any **both-reader** finding that cost the reader the page. Rungs 1–2 and one-reader findings are reported in a line as what's pulling the reader forward, not as issues. Never turn a deliberate withhold into an issue.
+
 ---
 
 ## 5 · Verification is a second cold read
@@ -180,8 +186,8 @@ Fixing a structural problem at the wrong altitude is how a chapter gets nicer an
 |---|---|---|
 | lettering | the balloon can't be written without explaining | the scene list — the beat is missing |
 | scene list | a beat only connects with *and then* | the outline |
-| outline | the chapter question doesn't follow from the last chapter | `/kav-kickoff` STORYBOARD |
-| any stage | a contradiction with `story.md` | `/kav-kickoff` PITCH, logged |
+| storyboard | the chapter's intention doesn't follow from the last chapter | `/kav-story` Storyboard |
+| any stage | a contradiction with `story.md` | `/kav-story` Story review, logged |
 
 Kick it up. Never paper over it at the stage that found it.
 
@@ -207,7 +213,7 @@ Assume the author will say yes without reading. Design the gate so that a yes is
 
 - **Present decisions, not documents.** Under the content, name the two or three places where it could genuinely have gone another way, each with its trade-off in one line. A tired reviewer can react to a choice; nobody reacts to six pages.
 - **Name what is a default.** Anything you chose because it was the obvious option gets marked. *"Ch3 opens on the radio room because ch2 closed there — no other reason."*
-- **A silent yes is recorded as a silent yes.** When the author approves with no comment, write it into `chapter-state.md` as passed-on-inertia, listing which parts were defaults. It stays approved; the note just means a later cold read knows where to look first.
+- **A silent yes is recorded as a silent yes.** When the author approves with no comment, write it into the chapter's approvals in `story-state.md` as passed-on-inertia, listing which parts were defaults. It stays approved; the note just means a later cold read knows where to look first.
 - **Lead with the diff.** One decision-free item at every gate: the cold read's reconstruction. If it doesn't match what the author meant, they'll know in ten seconds, and being diligent is not a prerequisite.
 
 ---

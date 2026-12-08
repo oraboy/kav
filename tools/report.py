@@ -25,8 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kav_env import REPO  # noqa: E402
 import ledger  # noqa: E402
 
-BLOCKS = ("concept", "cast", "locations", "objects", "style", "visual lock", "pitch", "storyboard", "package")
-DONE = ("locked", "done", "complete", "sufficient", "registered")
+# 1.x kickoff-state.md blocks, then the Kav 2.0 story-state.md tabs
+BLOCKS = ("concept", "cast", "locations", "objects", "style", "visual lock", "pitch", "storyboard", "package",
+          "story", "cast & places", "panels", "produce")
+DONE = ("locked", "done", "complete", "sufficient", "registered", "accepted")
 
 
 def run(cmd):
@@ -59,7 +61,7 @@ def setup():
 
 
 def blocks(state):
-    """{block: status} from the flight-plan table in kickoff-state.md."""
+    """{block: status} from the tab table in story-state.md (or a 1.x kickoff-state.md flight plan)."""
     out = {}
     for line in state.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -76,7 +78,7 @@ def blocks(state):
 def status(cell):
     """One word for a status cell. Authors and agents write these freely, so read generously."""
     text = cell.replace("*", "").strip().lower()
-    m = re.match(r"(locked|done|complete|sufficient|registered|empty|in[- ]progress)", text)
+    m = re.match(r"(locked|done|complete|sufficient|registered|accepted|empty|in[- ]progress)", text)
     if m:
         return m.group(1).replace(" ", "-")
     if re.search(r"\blocked\b", text[:80]):
@@ -85,7 +87,8 @@ def status(cell):
 
 
 def story(sd):
-    state = (sd / "kickoff-state.md").read_text(encoding="utf-8") if (sd / "kickoff-state.md").is_file() else ""
+    f = next((sd / n for n in ("story-state.md", "kickoff-state.md") if (sd / n).is_file()), None)
+    state = f.read_text(encoding="utf-8") if f else ""
     count = lambda folder: len(list((sd / folder).glob("*.md"))) if (sd / folder).is_dir() else 0  # noqa: E731
     chapters = sorted(p for p in (sd / "chapters").glob("ch*") if p.is_dir()) if (sd / "chapters").is_dir() else []
     cost = ledger.summarise(sd.name)
@@ -105,7 +108,7 @@ def milestones(setup_info, stories, welcome):
             ("image key set", bool(setup_info["image_lane"])),
             ("test panel drawn", welcome),
             ("story started", bool(stories)),
-            ("concept", bool(best) and (done(best, "concept") or done(best, "pitch"))),
+            ("concept", bool(best) and (done(best, "concept") or done(best, "pitch") or done(best, "story"))),
             ("2+ cast", bool(best) and best["cast"] >= 2),
             ("1+ location", bool(best) and best["locations"] >= 1),
             ("style", bool(best) and (done(best, "style") or done(best, "visual lock"))),

@@ -1,21 +1,47 @@
 # Kav — artifact templates
 
-One template per story artifact. `/kav-kickoff` and `/kav-chapter` instantiate these under `stories/<slug>/`. Placeholders are in `<angle brackets>`; cut any section that is genuinely not applicable rather than leaving it empty.
+One template per story artifact. Kav's commands instantiate these under `stories/<slug>/`. Placeholders are in `<angle brackets>`; cut any section that is genuinely not applicable rather than leaving it empty.
 
 ---
 
-## kickoff-state.md
+## story-state.md
+
+One state file per story: where every tab stands, every chapter's progress, and the bookkeeping a new session needs. Read first, written last. (Kav 1.x stories had `kickoff-state.md` and `chapters/chNN/chapter-state.md`; tools still read those, but new stories write this file only.)
 
 ```markdown
-# <Story name> — Kickoff State
-slug: <slug> · format: <N> chapters × ~<P> pages · panel format: <instagram-master | ...> · story language: <he/en/...> · updated: <date>
+# <Story name> — Story State
+slug: <slug> · start: <full story | outline then chapter 1 | chapter 1 only | playground> · story language: <he/en/...> · panel format: <instagram-master | ...> · updated: <date>
 
 ## Progress
 *(docs/know-how/progress.md — read first, written last)*
-Stage: <Planning | ChN · outline|picks|lettering|review|publish | Done> · <n> of <N> chapters published
-Planning: <in progress | locked <date> · brief published <url>>
-Chapters: <ch01 published · ch02 picks · ch03–06 not started>
+Tab: <Story | Storyboard | Style | Cast & Places | Panels | Produce> · <where inside it, e.g. "Panels · ch02 · picks">
+Chapters: <ch01 published · ch02 picks · ch03 storyboard approved · ch04–06 not written yet>
 Next gate: <the decision the author owes>
+
+## Tabs
+| Tab | Status | Notes / open questions |
+|---|---|---|
+| Story | empty · reading · in review · accepted <date> · stale | <n> issues open |
+| Storyboard | see Chapters | |
+| Style | empty · samples · locked <date> · stale | |
+| Cast & Places | <n> of <m> characters ready · <n> places | |
+| Panels | see Chapters | |
+| Produce | <brief published · trailer · readers ch01–02> | |
+
+## Chapters
+| Ch | Storyboard | Cold read · scenes | Panels | Lettering | Cold read · pages | Pages + readers | Run with it | Stale — why |
+|---|---|---|---|---|---|---|---|---|
+| 01 | draft · approved <date> · stale | not run · <n> issues · clean | <n>/<m> picked | | | | no · yes <date> | |
+
+### ch01 · batches
+| Batch | Scenes | Review status |
+|---|---|---|
+
+### ch01 · approvals
+*A silent yes is still a yes. This is only so a later cold read knows where to look first.*
+| Gate | Approved | How | Defaults that rode along |
+|---|---|---|---|
+| <storyboard / options / picks> | <date> | considered · **on inertia** (no comment) | <what was chosen because it was the obvious option> |
 
 ## Publishing
 - WIP surface: <ChatGPT Sites | Claude artifact | static host | none yet>
@@ -23,31 +49,11 @@ Next gate: <the decision the author owes>
 - Included chapters: <ch01–chNN> · Package: `stories/<slug>/site/dist/`
 - Stale when a reader, the brief, a chapter title, chapter art or a nav link changes
 
-## Flight plan
-<the block order the author agreed to>
-
-| Block | Status | Notes / open questions |
-|---|---|---|
-| concept | empty · in-progress · locked · stale | |
-| cast | | |
-| locations | | |
-| objects | | |
-| style | | |
-| visual lock | | |
-| pitch (story.md) | | |
-| storyboard | see per-chapter table | |
-| package | | |
-
-## Chapters
-| Ch | Card (storyboard) | Written (chapters/) | Stale — why |
-|---|---|---|---|
-| 01 | empty | — | |
-
 ## Links
 - Story Tool: <URL — opened at the first piece, same link for the life of the story>
 - Book brief: <URL>
 - Trailer deck: <path or URL>
-- Readers: <per chapter, when published — also in each chapter-state.md as `classic <url>` / `carousel <url>`>
+- Readers: <per chapter: `ch01 classic <url>` / `ch01 carousel <url>`>
 
 ## Consent
 - <date> · personal photos supplied for <characters>, for this story, generated through <provider>. Re-ask only on a scope change: publishing outside the story, a new provider, reuse in another story.
@@ -62,6 +68,12 @@ Next gate: <the decision the author owes>
 *What this story taught us about working in Kav — not story canon. Candidates for the repo's commands and docs.*
 - <date> · <what went wrong or worked> · <the rule it suggests>
 ```
+
+---
+
+## source-story.md
+
+The author's text, exactly as given: pasted, uploaded or typed. **Never edited by Kav.** When the author picks a fix, the change is made here by the author's choice and logged in `story.md` under the issue. An outline and the chapters written later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
 
 ---
 
@@ -112,35 +124,55 @@ Same `<name>` as the photo folder `locations/<name>/` and the `briefs.json` entr
 
 ---
 
-## story.md (concept + pitch → the contract)
+## story.md (the Story tab)
 
 ```markdown
 # <Story name> (<slug>)
+**Start:** <full story | outline then chapter 1 | chapter 1 only> · **Drafted by:** <the author | Kav, from the author's lines (side door)>
+**Status:** <reading | in review | accepted <date>>
 
-## Concept
-1. **Pitch line** — one sentence
-2. **Synopsis** — a paragraph or two
-3. **Format** — chapters × pages · panel format · story language · telling register · POV rules
-4. **Declared unknowns** — what the reader is deliberately never told, and why. Each one says whose understanding is missing: shared with the protagonist (free), or withheld about the protagonist (expensive, and only ever on purpose). Undeclared, a cold read raises it every time.
-5. **World & era** — where/when · the clock
+## Summary
+**Pitch line:** <one sentence>
+**Synopsis:** <a paragraph, from the author's text>
+**Main character:** <name — who they are, one line>
+**Format:** <chapters × pages · panel format · story language · telling register · POV rules>
+**World & era:** <where/when · the clock>
+**Declared unknowns:** <what the reader is deliberately never told, and whose understanding is missing: shared with the main character (free), or withheld about them (expensive, only on purpose). Undeclared, a cold read raises it every time.>
 
-## Pitch  <!-- the locked reading -->
-6. **Shapes** — the main character's fortune curve, plus per-strand curves where earned, staggered
-7. **Story I/O** — Intent | Obstacle for the main character and every load-bearing strand, pressed
-8. **Theme** — the one question every chapter gets checked against
-9. **Feel line** — what happens · what we feel · what we learn
-10. **Topology** — which structure and why; braid mechanisms and cast roles for ensembles
-11. **Key story events** — the few load-bearing events; each a set where intents collide
-12. **O/I grid** — Intent | Obstacle | Curve per character who carries a strand
-13. **Core drama** — the collisions, which levers fire
-14. **Open forks** — decisions deferred to the writing
+## Shape
+The story uses <Man in a Hole | Boy Meets Girl | Cinderella | From Bad to Worse | no named shape> as its fortune curve. Down: <event>. Up: <event>.
+**Bigger curve:** <none — this story is the whole arc | this story is <the fall> of a larger <Man in a Hole> | don't know yet>
+
+| Ch | Point (0–100) | The turn, in a line |
+|---|---|---|
+| 01 | <score> | <what happens to the main character's fortune, and why> |
+
+## I/O
+**Intention:** <one back-cover sentence: the main character and the want underneath>
+**Obstacle:** The obstacle is: <what blocks it and how, ≤20 words>
+**Strands:** <ensembles only: other characters' intention | obstacle | curve; braid mechanisms the story uses>
+
+## Chapters
+| Ch | Title | In a line | Written by the author? |
+|---|---|---|---|
+| 01 | <title> | <one line> | yes · outline only · not yet |
+
+## Review
+### What holds
+- <specific, 2–4 lines>
+
+### Issues
+#### R001 · <Sorkin | Vonnegut | South Park | cold read> · <the issue in a line>   `[open | fixed: A | fixed: B | fixed: edited | dismissed] <date>`
+<one or two sentences, pointing at the place in the author's text>
+- **Fix A:** <the smallest change that solves it>
+- **Fix B:** <a different way to solve it>
 ```
 
 ---
 
 ## reader-ledger.md
 
-What the reader has actually been told, and where. Seeded at STORYBOARD from the locked pitch (every name and pre-story fact the arc leans on, all rows OPEN), filled chapter by chapter, checked by every cold read. Rules: `docs/know-how/cold-read.md`.
+What the reader has actually been told, and where. Seeded when the story review is accepted (every name and pre-story fact the story leans on, all rows OPEN), filled chapter by chapter, checked by every cold read. Rules: `docs/know-how/cold-read.md`.
 
 **OPEN is a neutral state, not a defect.** The ledger is a composition tool: one table showing what the reader is carrying unresolved. A book with no OPEN rows has no questions in it. Only a cold read can say whether a given gap is pulling the reader forward or pushing them out.
 
@@ -177,29 +209,37 @@ updated: <date>
 
 ---
 
-## storyboard/chNN.md (the chapter card)
+## storyboard/chNN.md (the chapter's storyboard)
 
 ```markdown
 # Ch <NN> — <title>
-**Position:** <N of M> · **Status:** <draft | locked | stale>
-**Chapter question:** <the central question this chapter answers>
-**Chapter I/O:** <as a unit: X intends to Y, but Z> — <which lever fires>
+**Status:** <draft | approved <date> | stale> · **Run with it:** <no | yes <date>>
+**Point on the curve:** <0–100> · <the turn: where fortune moves inside this chapter>
+**Chapter I/O:** <Main character> intends to <X>, but <Y>.
+**Synopsis:** <1–3 lines>
 
-**Synopsis:** <one paragraph — what happens, whose chapter it is>
-**Writer's note:** <how the machinery moves here — which curve dives or climbs, which story I/O advances, what it sets up>
-**Layout:** <pages / strips per the declared format · any override + why>
+## Scenes
 
-## Beats (per active character)
-### <CHARACTER>
-- **I/O this chapter:** <intends to X, but Y>
-- Beats: <each passes the one-sentence test>
+### S1 · <short title>
+**Where / who:** <place, time> · <who is there>
+**What happens:** <the event, in the story's language>
+**Text:** <captions, balloons, thoughts, sounds, as they will be lettered; the author's words, proposed wording marked (proposed)>
+**Panels:** 1
+
+### S2 · <short title>
+**Link:** <therefore | but | then | cut> · **Hinge:** "<exact words of S1 this follows from or goes against; therefore/but only>"
+**Where / who:** …
+**What happens:** …
+**Text:** …
+**Added:** <only for a scene not in the author's text: which gap it closes, in one line>
+**Panels:** 3 — <instant> → <instant> → <instant>. *Why:* <one line, only when more than one panel>
 
 ## Guns
 | Planted here | Pays off (ch) | · | Paid off here | Planted (ch) |
 |---|---|---|---|---|
 
-**Concept visual:** `storyboard/chNN-concept.png` — <one line>
-**Checks:** theme ✓/✗ · feel line ✓/✗ · curve placement ✓/✗
+## Review
+<storyboard and cold-read issues for this chapter, same format as story.md, numbered in the story's sequence>
 ```
 
 ---
@@ -226,38 +266,6 @@ updated: <date>
 
 ---
 
-## chapters/chNN/chapter-state.md
-
-```markdown
-# Ch <NN> — Chapter State
-updated: <date>
-
-| Stage | Status | Notes |
-|---|---|---|
-| outline | empty · in-progress · locked · stale | |
-| scenes | | |
-| cold read · scenes | not run · clean · <n> confusions · passed <goal> | `cold-reads/<date>-scenes.md` |
-| panels (images) | | |
-| lettering | | |
-| cold read · pages | not run · clean · <n> confusions · passed <goal> | `cold-reads/<date>-pages.md` |
-| pages + readers | | |
-
-## Batches
-| Batch | Scenes | Review status |
-|---|---|---|
-
-## Approvals
-*A silent yes is still a yes. This is only so a later cold read knows where to look first.*
-| Gate | Approved | How | Defaults that rode along |
-|---|---|---|---|
-| <stage> | <date> | considered · **on inertia** (no comment) | <what was chosen because it was the obvious option> |
-
-## Open questions
-## Change log
-```
-
----
-
 ## package/brief.md
 
 Human-readable, written for readers; the author is the author. The story in a page: theme, feel line, the cast and what each wants, the key events (gestured at, not spoiled), the look. Assembled last, from locked artifacts only. `package/` also holds the concept visuals, a storyboard index and `trailer.json`.
@@ -268,7 +276,7 @@ Human-readable, written for readers; the author is the author. The story in a pa
 
 ```markdown
 # <Story name> — Pitch Inbox
-Notes on anything — scenes, visuals, objects, what-ifs — not yet agreed. Shown on the Story Tool's Ideas tab, picked up when they fit, all raised at PITCH. Remove one with `/kav-note remove N00N`.
+Notes on anything — scenes, visuals, objects, what-ifs — not yet agreed. Shown on the Story Tool's Notes tab, read at every step, raised when they fit. Remove one with `/kav-note remove N00N`.
 
 - **<id> · <type>** (<date>): <note> `[not-yet-agreed]`
 ```

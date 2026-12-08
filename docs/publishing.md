@@ -28,4 +28,4 @@ Chapter by chapter works well: each chapter is small, links forward to the next,
 - For a site: where it's hosted, which repo and folder, whether a push deploys.
 - For Instagram: the account, whether captions are written per chapter, and whether people and places are tagged on the image.
 
-Record the answers under Links in `kickoff-state.md`. **Never publish, push or post without an explicit yes for that action.**
+Record the answers under Links in `story-state.md`. **Never publish, push or post without an explicit yes for that action.**

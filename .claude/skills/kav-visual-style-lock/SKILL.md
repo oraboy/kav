@@ -8,13 +8,13 @@ argument-hint: "<pack> [--story <slug>]"
 
 # /kav-visual-style-lock <pack> — bake and lock the look
 
-Runs **after** kickoff has collected cast references, location references and a chosen style pack with a lettering theme. Output: production styled mug sets in `stories/<slug>/cast/<name>/<pack>/` — the references every panel binds automatically — plus an approved sample gallery proving the look works *with text on it*.
+Runs once the story has cast references, location references and a chosen style pack with a lettering theme. Output: production styled mug sets in `stories/<slug>/cast/<name>/<pack>/` — the references every panel binds automatically — plus an approved sample gallery proving the look works *with text on it*.
 
 **Explore cheaply; production uses the author-approved lane.** Price, model name and nominal quality tier never promote a lane automatically. The author gates every stage and may iterate the style at any gate (swap reference images, reword `medium.txt`, retune the lettering theme). Iterating restarts from step 2, which is the point of doing it cheaply.
 
 ## Lane preflight — before any generation
 
-Read `style/style.md`, `kickoff-state.md`, `briefs.json`, and the latest approved image metadata before choosing a lane.
+Read `style/style.md`, `story-state.md`, `briefs.json`, and the latest approved image metadata before choosing a lane.
 
 - If the author has named or approved a production lane, inherit it for mugs, scenes, rerolls and replacements.
 - Existing approved work on one lane is evidence of a lane decision even if a state field is missing. Reconcile the files; do not silently switch models.
@@ -29,7 +29,7 @@ Before step 1, `stories/<slug>/` must hold:
 - `locations/<name>/` photos
 - `styles/<pack>/` (linked) with `medium.txt`
 
-The roster is `stories/<slug>/cast/*.md` — use that explicit list for every step. Background characters get mug sets only if the author wants them drawn consistently; ask. If something is missing, that's a kickoff block to finish, not a lookup elsewhere.
+The roster is `stories/<slug>/cast/*.md` — use that explicit list for every step. Background characters get mug sets only if the author wants them drawn consistently; ask. If something is missing, that's a Cast & Places block to finish, not a lookup elsewhere.
 
 **Worksheets are the paper trail.** Every board or contact sheet you show is also saved as `stories/<slug>/style/worksheets/step<N>-<name>_iter<M>.png` the moment it's shown. Every board carries a **`Visual Style: <pack>`** marker in its header. Boards are self-contained: images embedded (or rendered to a PNG), never `file://` links that break when the file moves.
 
@@ -106,7 +106,7 @@ Work the technical causes yourself, in a loop, keeping every superseded take in 
 | The style keeps drifting | swap the pack · change the register · simplify the palette |
 | A combination fails (these two together, this place at night) | stage it differently · split across panels · avoid the combination in the storyboard |
 
-This is a **story** decision, not a technical one, so it belongs to the author — including the option to accept the flaw and carry on. Log whichever they choose in `kickoff-state.md`, and mark the storyboard stale if a place or a character left the book.
+This is a **story** decision, not a technical one, so it belongs to the author — including the option to accept the flaw and carry on. Log whichever they choose in `story-state.md`, and mark the storyboard stale if a place or a character left the book.
 
 **6 · The author confirms, and only then does anything expensive get baked.** Confirmation sets `confirmed` in `style/calibration-state.json`, which is what turns Concept art green on the Story Tool.
 
@@ -154,7 +154,7 @@ Verify every roster character has four production shots in `cast/<name>/<pack>/`
 
 **Lock the lane as a production decision.** Record in `style/style.md`: the lane and provider, **the faces-per-panel number it implies**, the evidence (which samples, which comparison board), and the date. **Switching lanes later re-renders the whole book** — two models never agree on a face — so this is a book-level decision, never a per-panel one. A model that wins on one image can still lose a book — identity drift across scenes is what matters, and that only shows in a multi-scene comparison. Once locked, the lane is not switched panel by panel; reopening it is a gate of this command, not a passing choice. Keep the bake-off boards in `style/worksheets/`, and keep the losing model's images out of the story brief: the brief carries the chosen look as concept art, not an argument about models.
 
-Append to `style/style.md`'s lock log: date, lanes tested, samples path. Update `kickoff-state.md` (visual lock: locked).
+Append to `style/style.md`'s lock log: date, lanes tested, samples path. Update `story-state.md` (Style: locked).
 
 ## Step 8 — The style sheet
 

@@ -32,7 +32,7 @@ Please read github.com/oraboy/kav, install it and help me get started.
 
 This installs the skills and instruction files your AI needs to work as Kav. It also sets up image generation, so Kav can draw panels for you. Kav works with fal.ai (recommended), Google Gemini and Magnific; Higgsfield is supported but untested. If you already have an account with one of them, Kav uses it. If you don't, it walks you through getting one. You can also draw with the image generator your AI tool already has, with nothing to set up.
 
-To start your first story, type `/kav-kickoff <code-name>`. For ideas on what to make, see the [samples](#samples).
+To start your first story, type `/kav-story <code-name>` and give Kav your story. For ideas on what to make, see the [samples](#samples).
 
 Kav changes often. To get the latest version, type `/kav-update`: it updates Kav and leaves your stories alone. To tell us how it's going, type `/kav-report` and send us what it gives you.
 
@@ -115,7 +115,7 @@ Details: [docs/process.md](docs/process.md).
 | Claude Code | Codex CLI | What it does |
 |---|---|---|
 | `/kav-start` | `/prompts:kav-start` | welcome, install health check, image setup with a test panel |
-| `/kav-kickoff <slug>` | `/prompts:kav-kickoff <slug>` | scaffold a story: concept, cast, locations, style, pitch, storyboard, brief |
+| `/kav-story [slug]` | `/prompts:kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground or "write me a story" |
 | `/kav-character <name>` | `/prompts:kav-character <name>` | build a character's reference mug shots |
 | `/kav-style <pack>` | `/prompts:kav-style <pack>` | register reference images as a named style |
 | `/kav-visual-style-lock <pack>` | `/prompts:kav-visual-style-lock <pack>` | test the style on cheap samples, then bake production references |
@@ -134,7 +134,7 @@ Details: [docs/process.md](docs/process.md).
 | `/kav-update` | `/prompts:kav-update` | get the latest version of Kav; your stories are not touched |
 | `/kav-report` | `/prompts:kav-report` | a short report of how it's going, for you to send; no story content |
 
-In Codex, custom prompts are invoked with the `/prompts:` prefix. In any other agent, ask for the step in plain words ("start a kickoff for my story") — the agent routes it through `AGENTS.md`.
+In Codex, custom prompts are invoked with the `/prompts:` prefix. In any other agent, ask for the step in plain words ("here is my story, review it") — the agent routes it through `AGENTS.md`.
 
 ## Requirements
 

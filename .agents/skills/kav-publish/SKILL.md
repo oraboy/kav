@@ -9,7 +9,11 @@ description: "Build the readers for every drawn chapter of a story, link them ch
 
 ## 1 · Inventory
 
-List `stories/<slug>/chapters/ch*/`. A chapter is **publishable** when `pages/layout.json` exists and every panel in it has a lettered `panels/pNN-panelK.png` (chapter row Written ✓ in `kickoff-state.md`). Show the author the list: publishable, in progress, not started. Only publishable chapters get readers.
+List `stories/<slug>/chapters/ch*/`. A chapter is **publishable** when `pages/layout.json` exists and every panel in it has a lettered `panels/pNN-panelK.png` (the chapter's Panels and Lettering done in `story-state.md`). Show the author the list: publishable, in progress, not started. Only publishable chapters get readers.
+
+## 1b · The brief → `package/brief.md`
+
+If the story has no brief yet, write one before building: the story in a page, for readers. The pitch line, a short synopsis that gestures and withholds (never the ending), the main characters with their one-line summaries, and the look. Take it from `story.md`, the cast cards and `style/style.md`; quote the author's own words where they fit. Show it to the author and take their edits. It becomes `brief.html` on the site.
 
 ## 2 · Build and link
 
@@ -62,7 +66,7 @@ Every path relative, every font, image, stylesheet and script inside the package
 4. **Mobile is the point:** single column, no horizontal overflow, tappable controls, type that doesn't clip, lazy-loaded art after the first chapter, alt text on every image. **Check at phone width and click through**: home → brief, home → swipe, home → comic, reader → next and previous chapter, reader → home. A build that only works on a desktop is not done.
 5. **Deploy** with the `sites-building` and `sites-hosting` skills: register the Site once, keep the `project_id`, deploy **owner-only**, wait for success, and give back the URL as the deliverable. Later updates deploy a new version of the same Site — never a new Site per chapter.
 6. **Access is a separate decision, every time.** Deploying privately is not sharing. Sharing with named people, and making it public, are each their own explicit yes. Say so rather than assuming an owner-only deployment is visible to a friend.
-7. **Record it** in `kickoff-state.md`:
+7. **Record it** in `story-state.md`:
 
 ```
 ## Publishing
@@ -93,11 +97,11 @@ Every surface is fed by what chapters already produce; none needs new art.
 | **Instagram** | `pages/carousel/NN-*.jpg` per chapter (1080×1350, reading order) and `package/slides/*.png` for the trailer (1080×1920) | `/kav-post` posts a panel or a carousel to the author's account on their yes (10 images per carousel through the API), and `/kav-readers` reads the numbers back. Posting by hand works too (20 per carousel in the app) |
 | **PDF / print** | `pages/pNN.png` | not built in yet; the page PNGs are print-shaped. Right-to-left books need reversed page order |
 
-Ask the author, once per story: which surfaces; for a site, where it's hosted and whether it should be a separate repo. Record the answers under Links in `kickoff-state.md`.
+Ask the author, once per story: which surfaces; for a site, where it's hosted and whether it should be a separate repo. Record the answers under Links in `story-state.md`.
 
 ## 5 · Closing the book
 
-When the last chapter is published, say so plainly — the book is finished, here is the whole thing in one link — and update `kickoff-state.md`'s Progress to **Done**.
+When the last chapter is published, say so plainly — the book is finished, here is the whole thing in one link — and update `story-state.md`'s Progress to **Done**.
 
 **Offer the whole-book cold read** (`/kav-coldread book`): two fresh readers, every chapter in one pass, nothing but the title, chapter titles and pages. It is the only read that sees the arc — whether the curve's turns reached the page, which questions the reader carried for five chapters, what the ending pays. It costs a few minutes and no images, and it tells the author how the finished book actually reads to someone who never saw the brief. Offer it once; it's theirs to take.
 
@@ -130,7 +134,7 @@ Then offer every delivery route and let them choose:
 
 Nothing is sent anywhere by Kav. The file is theirs; they send it.
 
-Record every published link (each chapter's readers, the brief) in the chapter's `chapter-state.md` or `kickoff-state.md` as `classic <url>` / `carousel <url>` / `Book brief: <url>`, then rebuild the Story Tool (`docs/know-how/story-tool.md`) — its chapter and concept squares link straight to them.
+Record every published link (each chapter's readers, the brief) in `story-state.md` (Links) as `classic <url>` / `carousel <url>` / `Book brief: <url>`, then rebuild the Story Tool (`docs/know-how/story-tool.md`) — its chapter and concept squares link straight to them.
 
 ## Hard rules
 

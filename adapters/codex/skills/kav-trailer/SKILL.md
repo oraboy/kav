@@ -40,7 +40,7 @@ Swipe, or tap a side (left third back, the rest forward). Every line is visible 
 1. Edit `trailer.json` — the author's lines **verbatim** (fix obvious typos, never rephrase). Swapping an image is a storyboard decision; the author picks.
 2. `python3 tools/build_trailer.py --story <slug> --statics` → the deck plus one PNG per slide, rendered from the same page so statics always match the live deck.
 3. **Verify.** Look at every `slides/*.png`: text over faces, clipped titles, wrong images. Open `trailer.html` in a browser and actually swipe/tap/arrow through it with real input — synthetic events miss scroll-snap bugs. Phones: check at ≥500px wide renders, since headless Chrome clamps narrower windows.
-4. Log the rebuild in `kickoff-state.md` (what changed, why) and record the trailer path under Links.
+4. Log the rebuild in `story-state.md` (what changed, why) and record the trailer path under Links.
 
 ## Sharing
 
