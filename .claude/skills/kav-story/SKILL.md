@@ -37,9 +37,9 @@ One short message, then wait:
 >
 > And a name for it.
 
-Take the name as the slug (lowercase-kebab; confirm it). Ask for nothing else yet: format, language and length are read out of the text first.
+Take the name as the slug (lowercase-kebab; confirm it). If the author already gave a slug with the command, use it and do not ask for a name. If a story with the same or a very similar slug already exists, say so in one line and ask: open that one, or start a new one? Ask for nothing else yet: format, language and length are read out of the text first.
 
-**Scaffold** on the answer: `stories/<slug>/` with `cast/images/`, `locations/images/`, `objects/`, `storyboard/`, `style/moodboard/`, `chapters/`, `package/`, `story.json` (`{"title": …, "lang": …, "dir": "ltr" | "rtl"}`), an empty `briefs.json` (`{"characters": {}, "mugshot_direction": {}, "locations": {}, "location_words": {}, "objects": {}, "object_words": {}, "briefs": []}`), `pitch-inbox.md` and `story-state.md` from the templates. Build the Story Tool and tell the author once that its **Notes** tab (or `/kav-note`) takes any thought, any time.
+**Scaffold** on the answer: `stories/<slug>/` with `cast/`, `locations/`, `objects/`, `storyboard/`, `style/moodboard/`, `chapters/`, `package/`, `story.json` (`{"title": …, "lang": …, "dir": "ltr" | "rtl"}`), an empty `briefs.json` (`{"characters": {}, "mugshot_direction": {}, "locations": {}, "location_words": {}, "objects": {}, "object_words": {}, "briefs": []}`), `pitch-inbox.md` and `story-state.md` from the templates. Build the Story Tool and tell the author once that its **Notes** tab (or `/kav-note`) takes any thought, any time.
 
 ## Step 2 — Story tab: save and read back
 
@@ -47,7 +47,7 @@ Take the name as the slug (lowercase-kebab; confirm it). Ask for nothing else ye
 2. **Read it back** into `story.md` (template): the summary, the main character, the format as far as the text tells it, the split into chapters (the author's own chapters if they have them; otherwise propose a split at the story's natural turns), the shape with each chapter's point on the curve, and the story's intention and obstacle (`story-craft.md` Lens 1).
 3. **Record the start style** (`full story`, `outline then chapter 1`, `chapter 1 only`).
 4. **For "chapter 1 only"**, ask one question: *"Is this chapter part of a bigger arc you already have in mind, for example the fall in a Man in a Hole? 'Don't know yet' is fine."* Write the answer as **Bigger curve**. With "don't know yet", the review judges only the chapter's own turn.
-5. **Ask what the text can't tell you**, in one message, only the questions still open: story language (if unclear), rough length in pages, who it's for, and the page format. The default is the **Instagram master** (below); a book meant for print or a PDF wants a page size such as A4.
+5. **Show the read-back and ask what the text can't tell you**, in one message: the pitch line, the main character, the chapters with one line each, then "Did I read it right?" and only the questions still open: story language (if unclear), rough length in pages, who it's for, and the page format. The default is the **Instagram master** (below); a book meant for print or a PDF wants a page size such as A4. A question the author doesn't answer takes its default; say which defaults you used in one line, and go on to the review.
 
 ### The default panel format — Instagram master
 
@@ -57,12 +57,12 @@ Every panel is 1, 2 or 3 **cells** of 4:5. A page is a 3-column grid; each row s
 
 Review the story with the three lenses (`story-craft.md`): **Sorkin** (intention and obstacle), **Vonnegut** (the curve, each chapter's point on it, the bigger curve) and **South Park** (therefore and but, at chapter level for a full story or outline, at scene level for a single chapter). Write the review into `story.md` under **Review**, then show it:
 
-> **Your story ▸ Story ▸ review**
+> **Kav · <slug> · Story · review**
 > *(the Story Tool link)*
 > **What holds:** <2–4 specific lines>
 >
 > **R001 · Sorkin** — <the issue in a line>
-> A: <fix> · B: <fix>
+> A: <fix> · B: <fix> · *my pick: A*
 > **R002 · Vonnegut** — …
 >
 > Pick A or B for each, edit one, or dismiss it.
@@ -70,14 +70,15 @@ Review the story with the three lenses (`story-craft.md`): **Sorkin** (intention
 > 2. Show me the curve.
 > 3. Go on to the storyboard as it is.
 
+- **Give your pick** for every issue (A or B) with no reason unless asked; "Take my picks" applies them all.
 - **At most five issues at a time**, most important first. More can follow once these are settled.
 - **Show the curve as a picture** when the author asks, or when a Vonnegut issue is about it: one small chart with each chapter as a point, the shape named in a sentence beside it.
-- **Apply only what the author picks.** A picked fix changes `source-story.md` (the author's choice, logged under the issue) and whatever in `story.md` it touches. A dismissed issue is marked and never raised again.
+- **Apply only what the author picks.** A picked fix changes `source-story.md` (the author's choice, logged under the issue; keep the first version as `source-story.original.md` before the first change) and whatever in `story.md` it touches. Show the author the changed sentences in the next message, in one or two lines. A dismissed issue is marked and never raised again.
 - **Accepting with issues open is fine.** The story is the author's. Record the gate in `story-state.md` (Tabs → Story: accepted) and move on.
 
 When the review is accepted:
 - **Seed `reader-ledger.md`** (template): one OPEN row for every name, pre-story event, world rule and relationship the story leans on, starting with every main character's name and relationship to the main character, and every term the story coins.
-- **List the cast, places and objects** you read out of the story, each with a one-line summary, and say what comes next: their looks and reference images (`/kav-cast`) and a style (`/kav-style`). These can wait until after the storyboard; the author chooses the order.
+- **List the cast, places and objects** you read out of the story, each with a one-line summary, and say what comes next: their looks and reference images (`/kav-cast`) and a style (`/kav-style`). These can wait until after the storyboard. Do not stop here: in the same message, go on to the chapter 1 board (Step 4), unless the author asks for looks or a style first.
 - **Raise the notes** in `pitch-inbox.md` that touch the story, as questions.
 
 ## Step 4 — Storyboard tab: one board per chapter (GATE per chapter)
@@ -85,13 +86,14 @@ When the review is accepted:
 Which chapters get a board: **full story** — every chapter, one at a time, chapter 1 first (the author may ask for all at once); **outline then chapter 1** — chapter 1, then each chapter when the author writes it; **chapter 1 only** — chapter 1. Write each board to `storyboard/chNN.md` (template).
 
 1. **Break the chapter into scenes** from the author's text (`story-craft.md`, *Breaking a chapter into scenes*). One event in one place each. Take the events, people and words from the story. An added scene is marked **Added** with one line on the gap it closes.
-2. **Name the chapter's point on the curve** (it must agree with `story.md` **Shape**) and its intention and obstacle.
-3. **Link every scene** (therefore · but · then · cut) and copy the **hinge** for every therefore and but. Fix a broken hinge by proposing the missing action as a review issue, not by relabelling the link.
-4. **Suggest the panels for each scene.** One panel needs no comment. More than one panel gets the chain of instants and one line on why ("dinner → argument → fight → the door slams. *Why:* the slam is the point; the dinner sets up what she walks out on").
-5. **Cold read the board before the author sees it** (`cold-read.md` §2). Two fresh contexts, in parallel, read each scene's *what happens* and its exact **Text**, in order, with no access to `story.md`, `source-story.md`, the review, the ledger or this conversation. Claude Code: the Agent tool, with the board's scene text pasted into the prompt and nothing else. Save the read to `chapters/chNN/cold-reads/<date>-scenes.md`. Then, on your side, classify what came back (`cold-read.md` §3), update `reader-ledger.md`, and turn each real finding (both readers, or rung 3–4) into a **review issue with two fixes** on the board. The readers never write fixes; you do, after.
-6. **Show the board** on the author's surface (the Story Tool's Storyboard view, or inline as a compact list):
+2. **Title the chapter.** Use the author's title. If there is none, propose a short working title from the chapter's own words, marked *(working title)*; the author can change it at any time.
+3. **Name the chapter's point on the curve** (it must agree with `story.md` **Shape**) and its intention and obstacle.
+4. **Link every scene** (therefore · but · then · cut) and copy the **hinge** for every therefore and but. Fix a broken hinge by proposing the missing action as a review issue, not by relabelling the link.
+5. **Suggest the panels for each scene.** One panel needs no comment. More than one panel gets the chain of instants and one line on why ("dinner → argument → fight → the door slams. *Why:* the slam is the point; the dinner sets up what she walks out on").
+6. **Cold read the board before the author sees it** (`cold-read.md` §2). Two fresh contexts, in parallel, read each scene's *what happens* and its exact **Text**, in order, with no access to `story.md`, `source-story.md`, the review, the ledger or this conversation. Claude Code: the Agent tool, with the board's scene text pasted into the prompt and nothing else. The full loop is in `docs/know-how/cold-read-run.md`. If no fresh context is available, do one self-read before you look at anything else, mark it *self-read, weaker* in the file and in the board's Cold read line, and still show the board. Save the read to `chapters/chNN/cold-reads/<date>-scenes.md`. Then, on your side, classify what came back (`cold-read.md` §3), update `reader-ledger.md`, and turn each real finding (both readers, or rung 3–4) into a **review issue with two fixes** on the board. The readers never write fixes; you do, after.
+7. **Show the board** on the author's surface (the Story Tool's Storyboard view, or inline as a compact list):
 
-> **Your story ▸ Storyboard ▸ ch01**
+> **Kav · <slug> · Storyboard · ch01**
 > *(the board: scene titles, links, panel counts; splits with their why)*
 > Cold read: <one line: what a first-time reader got>. <n> issues, two fixes each.
 > What would you like?
@@ -99,7 +101,7 @@ Which chapters get a board: **full story** — every chapter, one at a time, cha
 > 2. Change something (a scene, a split, a line).
 > 3. **Run with it**: one image per panel for the whole chapter, then you ask for alternatives where you want them.
 
-Record the outcome in `storyboard/chNN.md` (**Status**, **Run with it**) and in `story-state.md` (Chapters). "Run with it" is a decision for this chapter only; it needs Style and Cast & Places done, so if they aren't, say what's missing in one line and take the author there first.
+Approving a board with issues still open is fine: the author has seen them. Record the outcome in `storyboard/chNN.md` (**Status**, **Run with it**) and in `story-state.md` (Chapters). "Run with it" is a decision for this chapter only; it needs Style and Cast & Places done, so if they aren't, say what's missing in one line and take the author there first.
 
 **After approval** the chapter goes to Panels: `/kav-panels <NN>` draws it from this board (two options per panel, or one per panel on Run with it).
 

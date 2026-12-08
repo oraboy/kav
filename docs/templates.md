@@ -73,7 +73,7 @@ Next gate: <the decision the author owes>
 
 ## source-story.md
 
-The author's text, exactly as given: pasted, uploaded or typed. **Never edited by Kav.** When the author picks a fix, the change is made here by the author's choice and logged in `story.md` under the issue. An outline and the chapters written later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
+The author's text, exactly as given: pasted, uploaded or typed. **Kav never edits it on its own.** When the author picks a fix, the change is made here by the author's choice and logged in `story.md` under the issue. Before the first change, copy the file once to `source-story.original.md`, so the author's first version is always kept. Work the fix into the author's sentences: change as few words as possible, and do not leave a repeat or a seam. A story pasted whole is saved as given. An outline and chapters that arrive later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
 
 ---
 

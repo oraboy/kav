@@ -23,7 +23,7 @@ A review is short. The author reads it in a minute.
 Rules for issues and fixes:
 - **Two fixes, always.** A is the smallest change that solves it. B solves it another way. Both are concrete ("Jen already packed a bag in scene 2"), never advice ("raise the stakes").
 - **Fixes keep the author's story.** They change as little as they can, keep the author's events, people and words, and are written in the story's language when they quote or propose text. Never solve an issue by inventing a deadline, a stake or a character unless that is exactly what the fix offers, said plainly.
-- **The author picks.** Fix A, Fix B, an edit of either, or **dismiss**. Record the outcome on the issue (`[fixed: A]`, `[fixed: edited]`, `[dismissed]`) with the date. Only then change the story files. A dismissed issue is never raised again unless the author reopens it.
+- **The author picks.** Fix A, Fix B, an edit of either, or **dismiss**. Record the outcome on the issue (`[fixed: A]`, `[fixed: edited]`, `[dismissed]`) with the date. Only then change the story files. A dismissed issue is never raised again unless the author reopens it, and it counts as declared: later cold reads do not raise it again either.
 - **Issues are about the reader**, not taste. "I would have done it differently" is not an issue. "A reader can't tell why she leaves" is.
 - **Nothing is an issue that the start style excuses.** A "chapter 1 only" story with no ending is not incomplete; an outline is allowed to be thin where the author has not written yet.
 
@@ -82,7 +82,7 @@ Read the scenes as a chain. Each scene after the first has a **link** to the sce
 
 - **therefore** — the scene before causes this one. You can name what causes it.
 - **but** — this scene goes against the scene before. You can name what it blocks, contradicts or turns.
-- **then** — it simply comes next. One panel is a frozen instant, so some steps are plain sequence (they walk to school, then one finds an envelope). Budget: never more than **two "then" in a row**, and no more than a third of a chapter's links.
+- **then** — it simply comes next. One panel is a frozen instant, so some steps are plain sequence (they walk to school, then one finds an envelope). Budget: never more than **two "then" in a row**, and no more than a third of a chapter's links (this third applies only to a chapter with four or more links).
 - **cut** — the story leaves this thread and picks up another place, time or person. A cut needs no cause in the scene before; its text says at once where, when or with whom we are. Budget: at most one scene in four.
 
 **The hinge.** For every *therefore* and *but*, copy the exact words of the scene before that this scene follows from or goes against. If you can't copy them, because the scene before doesn't say it, the pair is broken. The fix is usually to add the missing action to the scene before (she "starts counting the notes", so the next can be "but he is weak at sums"), not to relabel the link.

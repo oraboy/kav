@@ -1,6 +1,6 @@
 # Cold reads — what the reader actually gets
 
-`story-craft.md` Check 6 already says a chapter must be legible to someone opening it cold. Nothing enforced it, because every agent that writes a scene can see `story.md`, the chapter card and the brief. **A writer who can see the brief writes for a reader who can see the brief.** The reader can't. They get panels and balloons, in order, and nothing else.
+`story-craft.md` already asks that a chapter be legible to someone opening it cold. Nothing enforced it, because every agent that writes a scene can see `story.md`, the chapter card and the brief. **A writer who can see the brief writes for a reader who can see the brief.** The reader can't. They get panels and balloons, in order, and nothing else.
 
 This is not a style failure and it does not look like one, and the author's own guess at where it bites is unreliable. On *Last Light* the author and a reviewer both pointed at *"Finish it."* as the opaque line; two cold readers read straight through it. What actually cost both readers was something nobody had flagged: **they couldn't tell who the family were.** The mother is named once, in chapter 5; the father's name never appears on the page at all. Both readers invented a sister who doesn't exist. Every agent that wrote those pages knew the cast from the brief, so none of them could see that the page never said it.
 
@@ -133,11 +133,11 @@ A good story leaves the reader asking for a long time. It does not leave them **
 
 ### Declared confusion
 
-A story may deliberately keep the reader in the dark about a named subject, including at rung 3. That is a legitimate and sometimes excellent choice, and it is **a `story.md` decision, not a per-chapter excuse.** Declared in CONCEPT beside the telling register and the POV rules:
+A story may deliberately keep the reader in the dark about a named subject, including at rung 3. That is a legitimate and sometimes excellent choice, and it is **a `story.md` decision, not a per-chapter excuse.** Declared in `story.md` under Summary → **Declared unknowns** (a dismissed review issue counts as declared too):
 
 > **Declared unknowns:** the reader never learns why the two owners stopped speaking (Part 1). Rung 1 by design — the dog narrating cannot know, so neither can the reader.
 
-Once declared, cold reads stop reporting it. Undeclared, a rung-3 question is raised every time, however confident anyone is that it was intentional. The difference between a withhold and an oversight is whether it was written down before the chapter was drawn.
+Once declared or dismissed, cold reads stop reporting it. Undeclared, a rung-3 question is raised every time, however confident anyone is that it was intentional. The difference between a withhold and an oversight is whether it was written down before the chapter was drawn.
 
 ### When it is a bug, it is one of
 

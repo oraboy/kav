@@ -454,8 +454,10 @@ def chapter_row(sd, n_hint):
             needs = [need("Being drawn", "Pictures are being picked and lettered", c)]
         elif planned:
             needs = [need("Being written", "Scenes are planned; drawing hasn't started", c)]
+        elif card and re.search(r"\*\*Status:\*\*\s*approved", card, re.I):
+            needs = [need("Not started", "The storyboard is approved; drawing hasn't started", c)]
         elif card:
-            needs = [need("Not started", "Planned on the storyboard; not written yet", c)]
+            needs = [need("Not started", "The storyboard is waiting for your approval", f"/kav-story {sd.name} {ch}")]
         else:
             needs = [need("Not started", "Not planned yet", f"/kav-story {sd.name} {ch}")]
         m = re.search(r"^#\s*Ch\s*\d+\s*[—–-]\s*(.+)$", card, re.M)
@@ -807,6 +809,9 @@ def main():
     pack = (briefs.get("defaults", {}) or {}).get("style_pack", "")
     m = re.search(r"(\d+)\s*chapters", story_md + state_text(sd))
     n_hint = int(m.group(1)) if m else 0
+    shape = re.search(r"^## Shape\s*\n(.*?)(?=^## |\Z)", story_md, re.S | re.M)
+    if shape:  # the Shape table has one row per chapter
+        n_hint = max(n_hint, len(re.findall(r"^\|\s*(?:ch)?\d+\s*\|", shape.group(1), re.M | re.I)))
 
     cast = cast_row(sd, briefs, pack)
     principals = [p["id"].split("-", 1)[1] for p in cast
