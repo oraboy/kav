@@ -253,7 +253,7 @@ def produce_tab(sd, slug, cmdbox, links_in):
     posts = sd / "instagram" / "posts.jsonl"
     n = len([l for l in read(posts).splitlines() if l.strip()])
     out.append("<h3>Instagram</h3>" + (f'<p>{n} post{"s" if n != 1 else ""}.</p>' if n else '<p class="none">Nothing posted yet.</p>'))
-    out.append(cmdbox(f"/kav-publish {slug}"))
+    out.append(cmdbox(f"/kav-produce --story {slug}"))
     return "".join(out)
 
 

@@ -14,7 +14,7 @@ A square is green with a check when ready, grey when not; hover says why; click 
 
 A playground has no Storyboard or Produce tab.
 
-**Every command opens the page on its own tab**: add `#<tab>` to the link (`#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce`, `#notes`). `/kav-story` opens on Story or Storyboard, `/kav-style` on Style, `/kav-cast` on Cast & Places, `/kav-panels` on Panels, `/kav-publish` and the other producing commands on Produce, `/kav-note` on Notes. Without a hash the page opens on the tab the author last used. Old links with `#ideas` or `#overview` still work.
+**Every command opens the page on its own tab**: add `#<tab>` to the link (`#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce`, `#notes`). `/kav-story` opens on Story or Storyboard, `/kav-style` on Style, `/kav-cast` on Cast & Places, `/kav-panels` on Panels, `/kav-produce` on Produce, `/kav-note` on Notes. Without a hash the page opens on the tab the author last used. Old links with `#ideas` or `#overview` still work.
 
 It is how the author sees what exists, what's missing, and where to put an idea. The files are the truth; the Story Tool is a picture of them, rebuilt from scratch every time.
 
@@ -39,10 +39,10 @@ After anything that changes a piece: a character or location added or changed, p
 | Host | How | Notes tab |
 |---|---|---|
 | Claude (Artifacts) | publish `story-map.html` as an artifact with `capabilities: {"db": {}}`; republish the same file to keep the link. an open Story Tool updates itself in place. | the author types and pins ideas straight onto the Story Tool |
-| ChatGPT / Codex | no artifacts here, so the Story Tool gets its own owner-only ChatGPT Site, separate from the book's (`/kav-view` has the steps). Built with `--standalone`, a complete HTML page. The author reloads after a redeploy. | read-only; ideas come in through the chat with `/kav-note` |
+| ChatGPT / Codex | no artifacts here, so the Story Tool gets its own owner-only ChatGPT Site, separate from the book's (`/kav-start view` has the steps). Built with `--standalone`, a complete HTML page. The author reloads after a redeploy. | read-only; ideas come in through the chat with `/kav-note` |
 | Local only | build with `--standalone` and serve it; say it only opens on this machine | read-only |
 
-`/kav-view` pulls the Story Tool up by hand at any time: it files pinned ideas, rebuilds, republishes to the same link, and shows it. `/kav-view <tab>` opens it on that tab.
+`/kav-start view` pulls the Story Tool up by hand at any time: it files pinned ideas, rebuilds, republishes to the same link, and shows it. `/kav-start view <tab>` opens it on that tab.
 
 ## The Notes tab
 

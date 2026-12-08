@@ -26,7 +26,7 @@ Setup records a default provider and model order (recommended: fal.ai, Seedream 
 
 ## Cost ledger per story
 
-Built: `tools/ledger.py` writes a row per request to `stories/<slug>/ledger.jsonl` (time, stage, tool, provider, model, aspect, seed, outcome, price, file), including failures, and reports totals by model and stage as a documented minimum. `/kav-panels` quotes the running total; `/kav-publish` reports it when the book closes.
+Built: `tools/ledger.py` writes a row per request to `stories/<slug>/ledger.jsonl` (time, stage, tool, provider, model, aspect, seed, outcome, price, file), including failures, and reports totals by model and stage as a documented minimum. `/kav-panels` quotes the running total; `/kav-produce readers` reports it when the book closes.
 
 Still open: marking which generations actually reached the published pages, so the report can separate spent from used, and a rough per-chapter forecast before a batch runs.
 

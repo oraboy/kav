@@ -274,7 +274,7 @@ python3 tools/instagram.py stats --story <slug> [--comments] [--json]
 python3 tools/report.py [--names] [--json]
 ```
 
-How far this install has got, as text the author can send: Kav version, OS and Python, the setup check as ok/missing, and per story which planning blocks are done, piece counts, chapters and images made (from the ledger). No story content, no paths, no keys; story names only with `--names`. Sends nothing. `/kav-report` wraps it.
+How far this install has got, as text the author can send: Kav version, OS and Python, the setup check as ok/missing, and per story which planning blocks are done, piece counts, chapters and images made (from the ledger). No story content, no paths, no keys; story names only with `--names`. Sends nothing. `/kav-start report` wraps it.
 
 ## add_candidate.py
 

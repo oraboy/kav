@@ -9,8 +9,8 @@ The author decides how a story goes out; Kav renders the same lettered panels in
 
 | Surface | What goes | Status |
 |---|---|---|
-| **Static website** (any host, Netlify, GitHub Pages) | the readers + trailer as a folder with relative links | ready — `/kav-publish` builds and links it |
-| **Instagram** | carousel JPEGs per chapter; trailer slide PNGs | ready: `/kav-post` posts a panel or a carousel of up to 10 to the author's account, `/kav-readers` reads likes, comments and views back. One-time setup in `docs/know-how/instagram.md`. Posting by hand still works (20 per carousel in the app) |
+| **Static website** (any host, Netlify, GitHub Pages) | the readers + trailer as a folder with relative links | ready — `/kav-produce readers` builds and links it |
+| **Instagram** | carousel JPEGs per chapter; trailer slide PNGs | ready: `/kav-produce post` posts a panel or a carousel of up to 10 to the author's account, `/kav-produce numbers` reads likes, comments and views back. One-time setup in `docs/know-how/instagram.md`. Posting by hand still works (20 per carousel in the app) |
 | **PDF / print** | page PNGs in order (reversed for RTL books), optional cover and dividers | not built yet; `tools/build_cover.py` makes a cover |
 | **EPUB** | fixed-layout is the honest fit for comics | later |
 

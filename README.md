@@ -34,7 +34,7 @@ This installs the skills and instruction files your AI needs to work as Kav. It 
 
 To start your first story, type `/kav-story <code-name>` and give Kav your story. For ideas on what to make, see the [samples](#samples).
 
-Kav changes often. To get the latest version, type `/kav-update`: it updates Kav and leaves your stories alone. To tell us how it's going, type `/kav-report` and send us what it gives you.
+Kav changes often. To get the latest version, type `/kav-update`: it updates Kav and leaves your stories alone. To tell us how it's going, type `/kav-start report` and send us what it gives you.
 
 > **Note:** Kav needs an agentic coding tool. Claude Code and OpenAI Codex are supported; Cursor, Gemini CLI / Antigravity and other tools that read `AGENTS.md` should work. It does **not** work in chat-only interfaces. If you have the Claude or ChatGPT desktop app, you already have one of these tools: open Claude Code or Codex there and start a new session (ask your chat for help if you get stuck). Manual steps are in [INSTALL.md](INSTALL.md).
 
@@ -100,13 +100,14 @@ More at <a href="https://oraboy.github.io/kav-samples/">Stories made with Kav</a
 
 Kav roughly follows this process, but it adapts to your way of working too. Tell it what you want to do.
 
-1. **Kickoff** — a slug and a one-line pitch
-2. **Characters, locations, key events** — collected one at a time, with reference images
-3. **Visual style** — pick or build a style pack, test it cheaply, lock it
-4. **Storyboard & brief** — story shape, intention/obstacle per character, a card per chapter, a one-page brief
-5. **Chapter by chapter** — an outline, the scene breakdown, image review on a local page
-6. **Lettering & pages** — captions, balloons and sound bursts; pages, a phone reader and a page reader
-7. **Final draft & publish** — linked readers, Instagram-ready carousel images, a trailer deck
+1. **Story** — you bring your story (the whole thing, an outline then chapter 1, or chapter 1 only). Kav saves it untouched, reads it back, and reviews it with three lenses; every issue comes with two fixes for you to pick from
+2. **Storyboard** — each chapter broken into scenes and panels, cold-read, then approved by you
+3. **Style** — pick or build a look, test it on cheap samples, lock it
+4. **Cast & Places** — characters, places and objects, with reference images that keep panels consistent
+5. **Panels** — two options per panel (A plain, B bolder) to pick from, or "run with it"; then lettering and pages
+6. **Produce** — readers per chapter, the brief, a trailer deck, Instagram posts
+
+Your story page has a tab for each step, plus Notes for any idea at any time.
 
 Details: [docs/process.md](docs/process.md).
 
@@ -114,19 +115,14 @@ Details: [docs/process.md](docs/process.md).
 
 | Claude Code | Codex CLI | What it does |
 |---|---|---|
-| `/kav-start` | `/prompts:kav-start` | welcome, install health check, image setup with a test panel |
+| `/kav-start [view \| report]` | `/prompts:kav-start` | welcome, install health check, image setup with a test panel; `view` pulls up the story page, `report` writes feedback for you to send |
 | `/kav-story [slug]` | `/prompts:kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground or "write me a story" |
 | `/kav-style [pack]` | `/prompts:kav-style [pack]` | pick or register a look, test it on cheap samples, then build the reference shots |
 | `/kav-cast [name]` | `/prompts:kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
 | `/kav-panels [NN]` | `/prompts:kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel, and a cold read |
 | `/kav-note <note>` | `/prompts:kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
-| `/kav-view [ideas]` | `/prompts:kav-view [ideas]` | pull up the Story Tool, fresh |
-| `/kav-trailer` | `/prompts:kav-trailer` | build the story's swipeable trailer deck |
-| `/kav-publish` | `/prompts:kav-publish` | build and link readers for every chapter; where to post them |
-| `/kav-post` | `/prompts:kav-post` | post a panel or a carousel to your Instagram, caption drafted from the panels' text |
-| `/kav-readers` | `/prompts:kav-readers` | likes, comments and views for what you posted, chapter by chapter |
+| `/kav-produce [part]` | `/prompts:kav-produce [part]` | readers for every chapter and where to post them, the brief, the trailer deck, Instagram posts and how they did |
 | `/kav-update` | `/prompts:kav-update` | get the latest version of Kav; your stories are not touched |
-| `/kav-report` | `/prompts:kav-report` | a short report of how it's going, for you to send; no story content |
 
 In Codex, custom prompts are invoked with the `/prompts:` prefix. In any other agent, ask for the step in plain words ("here is my story, review it") — the agent routes it through `AGENTS.md`.
 

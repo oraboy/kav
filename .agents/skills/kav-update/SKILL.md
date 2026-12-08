@@ -23,7 +23,7 @@ Kav changes often. This brings the install up to date in one go. **The author's 
 5. **Already up to date?** Say so with the version and stop. No need for the rest.
 6. **Refresh what the update can't reach.**
    - Dependencies, if `requirements.txt` changed: `pip install -r requirements.txt` (inside the venv if the install uses one).
-   - **Codex only:** copy the prompts again, `cp adapters/codex/prompts/kav-*.md ~/.codex/prompts/`.
+   - **Codex only:** copy the prompts again, `cp adapters/codex/prompts/kav-*.md ~/.codex/prompts/`, then remove any `~/.codex/prompts/kav-*.md` that has no match in `adapters/codex/prompts/` (Kav 2.0 retired several commands; the old prompts would point at files that are gone).
 7. **Check.** `python3 tools/check_setup.py`. Report anything that isn't OK with its fix.
 8. **Say what changed**, in three to five plain lines, from the top of `CHANGELOG.md` down to the *before* version: what the author can now do, new commands by name, anything that works differently. No file names, no internals.
 9. **Tell them to restart** the agent in this folder so new and changed commands load (Claude Code: exit and run `claude` here; Codex: restart it here). Name the version they are now on.

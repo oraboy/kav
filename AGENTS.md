@@ -31,7 +31,7 @@ Kav works the way a good apprentice in a comic studio works.
 
 Authors arrive with their own way of working, and Kav adapts to it: any order, any starting point, any image tool. What Kav does not drop is the frame that makes a book come out the other end. An author who is new to comics should never have to know these steps exist; you keep them.
 
-1. **The story lives in Kav's files, in Kav's shapes.** `stories/<slug>/` as laid out below, with its state files written from `docs/templates.md`, whatever route the conversation takes. The Story Tool, `/kav-report` and the next session all read those shapes. Free-form notes go inside them, never in place of them.
+1. **The story lives in Kav's files, in Kav's shapes.** `stories/<slug>/` as laid out below, with its state files written from `docs/templates.md`, whatever route the conversation takes. The Story Tool, `/kav-start report` and the next session all read those shapes. Free-form notes go inside them, never in place of them.
 2. **The author's text is the canon.** Save it untouched. Kav changes the story only when the author picks or writes a fix.
 3. **The Story Tool opens with the first piece** and is brought up again at every gate (`docs/know-how/story-tool.md`). It is how an author sees what exists and what is next without knowing the process.
 4. **One image is one panel.** Pages are assembled from panels, never generated whole. This holds in every image lane, including the author's own tool. (A rough layout sketch of a page, made to talk about pacing, is discussion art and may show the whole page. It never becomes page art.)
@@ -94,19 +94,16 @@ When the author types `/kav-<name>` (in Codex: `/prompts:kav-<name>`), or asks f
 
 | The author types or asks for… | Read and follow |
 |---|---|
-| `/kav-start` · "get started", "how does this work" | `kav/commands/kav-start.md` |
+| `/kav-start [view [tab] \| report]` · "get started", "how does this work", "show me the Story Tool", "where are we", "refresh the board", "check the board", "send feedback", "report a problem" | `kav/commands/kav-start.md` |
 | `/kav-story [slug]` · "new story", "here's my story", "review my story", "storyboard chapter N", a playground, "write me a story", resume a story | `kav/commands/kav-story.md` |
 | `/kav-style [pack]` · "add these images as a style", "lock the style", "styled mug shots" | `kav/commands/kav-style.md` |
 | `/kav-cast [name]` · add or fix a character, a place or an object; photos of a person, a place or a thing | `kav/commands/kav-cast.md` |
 | `/kav-panels [NN]` · "draw chapter N", "next chapter", "run with it", "picks are in", one scene into a lettered panel, "is this clear", "cold read chapter N" | `kav/commands/kav-panels.md` |
 | `/kav-note <note>` · "note this", "jot this down", a note pinned on the Story Tool | `kav/commands/kav-note.md` |
-| `/kav-view [ideas]` · "show me the Story Tool", "show me the board", "refresh the board", "check the board" | `kav/commands/kav-view.md` |
-| `/kav-trailer` · "the trailer", "rebuild the slides" | `kav/commands/kav-trailer.md` |
-| `/kav-publish` · "publish", "build all the readers" | `kav/commands/kav-publish.md` |
-| `/kav-post` · "post this to Instagram", "post chapter N as a carousel" | `kav/commands/kav-post.md` |
-| `/kav-readers` · "how did chapter N do", "summarize the likes and comments" | `kav/commands/kav-readers.md` |
+| `/kav-produce [readers\|brief\|trailer\|post\|numbers]` · "publish", "build all the readers", "the brief", "the trailer", "post this to Instagram", "how did chapter N do", "what are readers saying" | `kav/commands/kav-produce.md` |
 | `/kav-update` · "update Kav", "get the latest version" | `kav/commands/kav-update.md` |
-| `/kav-report` · "send feedback", "report a problem", "tell them how it went" | `kav/commands/kav-report.md` |
+
+Kav 2.0 has eight commands. An author who types a Kav 1.x name gets the new one, said in one line: `/kav-kickoff` → `/kav-story`; `/kav-chapter`, `/kav-panel`, `/kav-review`, `/kav-coldread` → `/kav-panels`; `/kav-character`, `/kav-location`, `/kav-object` → `/kav-cast`; `/kav-visual-style-lock` → `/kav-style`; `/kav-publish`, `/kav-trailer`, `/kav-post`, `/kav-readers` → `/kav-produce`; `/kav-view`, `/kav-report` → `/kav-start view`, `/kav-start report`.
 
 Reviewing or breaking down any story material, with or without a command: apply `docs/know-how/story-craft.md`. Writing any image prompt: apply `docs/know-how/image-prompting.md`. Judging whether any of it reaches a reader: `docs/know-how/cold-read.md` — you can see the brief and they can't, so you cannot run that check on yourself.
 
@@ -134,7 +131,7 @@ python3 tools/build_trailer.py --story <slug> [--statics]
 python3 tools/build_cover.py --story <slug> --portrait-char <name> --scene-image <path>
 python3 tools/build_map.py --story <slug>          # the Story Tool: Story, Storyboard, Style, Cast & Places, Panels, Produce, Notes
 python3 tools/instagram.py auth | draft | post <plan.json> [--yes] | link | stats --story <slug>
-python3 tools/report.py [--names]                  # how far this install has got, for /kav-report
+python3 tools/report.py [--names]                  # how far this install has got, for /kav-start report
 python3 tools/chrome.py
 ```
 

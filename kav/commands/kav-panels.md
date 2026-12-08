@@ -272,7 +272,7 @@ Adding a beat at this stage costs images. Make the cheaper version — a caption
 - Close the `reader-ledger.md` rows this chapter paid; carry the rest forward as OPEN
 - Append this chapter's events to the locations' History
 - Log unpaid guns and open questions for the next chapter
-- Offer to update the trailer (`/kav-trailer`) so its chapter slide links into the readers
+- Offer to update the trailer (`/kav-produce trailer`) so its chapter slide links into the readers
 
 ## One panel — a scene and its text, into a lettered panel
 

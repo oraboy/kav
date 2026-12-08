@@ -86,7 +86,7 @@ Styled reference shots are built once the style is locked. Cast & Places and Sty
 
 ## 6 · Produce — readers, brief, trailer, Instagram
 
-**Commands:** `/kav-publish` · `/kav-trailer` · `/kav-post` · `/kav-readers`
+**Command:** `/kav-produce` (`readers`, `brief`, `trailer`, `post`, `numbers`)
 
 The Story reader (panel per screen) and Comic reader (full pages) for each finished chapter, linked in order and back home. The one-page brief. The trailer deck. Instagram posts and how they did. Nothing is published without the author's explicit yes.
 

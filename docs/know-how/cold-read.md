@@ -129,7 +129,7 @@ A good story leaves the reader asking for a long time. It does not leave them **
 
 **Diff in order of weight, not in page order.** Check first the things the storyboard says it may not lose: **each chapter's turn on the fortune curve**, then the **key story events**, then the contested object and its price, and only then the individual beats. On *Last Light* the curve's low point — David's signal vanishing, the "loses it" of Boy Meets Girl — was absent from both reconstructions, and neither reader noticed, because nobody misses a turn they never saw. That's the one to put first in front of the author, however quiet it is.
 
-**Some questions trace to the pitch, not the page.** When both readers carry a question that `story.md` itself can't answer consistently, the bug is in the pitch. *Last Light*'s pitch says David "steps ashore at fourteen, carrying only one night" — both readers asked why he sounds younger yet looks the same age, and the pitch has no answer to give them. No lettering pass fixes that; it goes to `/kav-kickoff` PITCH (§6).
+**Some questions trace to the pitch, not the page.** When both readers carry a question that `story.md` itself can't answer consistently, the bug is in the pitch. *Last Light*'s pitch says David "steps ashore at fourteen, carrying only one night" — both readers asked why he sounds younger yet looks the same age, and the pitch has no answer to give them. No lettering pass fixes that; it goes back to the story review (`/kav-story`), as an issue with two fixes.
 
 ### Declared confusion
 

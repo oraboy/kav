@@ -449,7 +449,7 @@ def chapter_row(sd, n_hint):
         if readers and pages:
             needs = []
         elif pages:
-            needs = [need(PENDING, "Pages are drawn; Kav still has to build the reader", "/kav-publish")]
+            needs = [need(PENDING, "Pages are drawn; Kav still has to build the reader", "/kav-produce readers")]
         elif drawn:
             needs = [need("Being drawn", "Pictures are being picked and lettered", c)]
         elif planned:

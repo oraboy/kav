@@ -3,7 +3,7 @@
 
 Prints the Kav version, the machine (OS and Python only), the setup check, and for each
 story which planning blocks are locked, how many pieces exist and how many images Kav made.
-`/kav-report` adds the author's own words and hands them the text to send.
+`/kav-start report` adds the author's own words and hands them the text to send.
 
 What it leaves out, on purpose: every word of the story, every image, every file path,
 and every API key (only whether one is set). Story names are left out too unless asked:
