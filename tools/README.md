@@ -236,7 +236,7 @@ python3 tools/build_cover.py --story <slug> --portrait-char <name> --scene-image
 
 ## build_map.py
 
-Builds the Story Tool: one page with an **Overview** tab (a named square per cast member, location, object, style, the story and each chapter; green check when ready, grey with the reason when not; details carry copyable next-step commands) and an **Ideas** tab (the notes in `pitch-inbox.md`, plus a drop box).
+Builds the Story Tool: one page with a tab per part of the work: **Story** (summary, fortune curve, I/O, Kav's review with two fixes per issue) and **Storyboard** (scenes, links, panel splits), both drawn by `story_page.py`; **Style**, **Cast & Places** and **Panels** (a named square per piece; green check when ready, grey with the reason when not; details carry copyable next-step commands); **Produce** (brief, readers, trailer, Instagram); and **Notes** (the notes in `pitch-inbox.md`, plus a drop box). Open a tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`.
 
 ```
 python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
@@ -245,11 +245,11 @@ python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
 - **Output:** `S/package/story-map.html` and `story-map.json`, which lists each piece's reference images, images made by Kav and pages in the order the detail shows them, plus its source file.
 - **Styles:** a pack tracked in the Kav repo is marked *built in*; anything else is *custom*.
 - `--standalone` writes a complete HTML document, for the Story Tool's own ChatGPT Site or any static host. Artifacts don't need it.
-- `--suggest "<text>"` sets the example note on the Ideas tab; by default it's read from `S/package/idea-suggestion.txt`.
+- `--suggest "<text>"` sets the example note on the Notes tab; by default it's read from `S/package/idea-suggestion.txt`.
 - Detail images step down in size until the page fits under 14 MB (artifacts cap at 16 MB).
-- **Publishing:** as a Claude artifact with `capabilities: {"db": {}}` so the author can pin ideas; pinned ideas sit in the artifact's `drops` collection until filed. Elsewhere the Ideas tab is read-only. See `docs/know-how/story-tool.md`.
+- **Publishing:** as a Claude artifact with `capabilities: {"db": {}}` so the author can pin ideas; pinned ideas sit in the artifact's `drops` collection until filed. Elsewhere the Notes tab is read-only. See `docs/know-how/story-tool.md`.
 - **Any story folder:** `--story` also takes a path, so a story in another clone can be mapped without touching it (pair it with `--out`).
-- `build_ideas.py` renders the Ideas tab on its own, for a standalone Story Tool.
+- `build_ideas.py` renders the Notes tab on its own, for a standalone Story Tool.
 
 ## instagram.py
 

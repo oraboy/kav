@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The Ideas tab: every note in pitch-inbox.md as a sticky note, plus a drop box so the
+"""The Notes tab: every note in pitch-inbox.md as a sticky note, plus a drop box so the
 author can pin a thought the moment it arrives.
 
-`tools/build_map.py` includes this as the Ideas tab of the story's Story Tool; run this
+`tools/build_map.py` includes this as the Notes tab of the story's Story Tool; run this
 file directly only for a standalone Story Tool.
 
 The inbox file is the truth. Published as a Claude artifact with capabilities
@@ -115,7 +115,7 @@ DONE_ICON = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 
 
 
 def cmdbox(text):
-    """A small command panel with a copy button, shared by the Story Tool and the Ideas tab."""
+    """A small command panel with a copy button, shared by the Story Tool and the Notes tab."""
     return (f'<div class="cmd"><code dir="auto">{esc(text)}</code>'
             f'<button class="cp" type="button" aria-label="Copy" title="Copy">{COPY_ICON}</button></div>')
 
@@ -179,7 +179,7 @@ def render_note(n, i):
 
 
 def ideas_section(sd, suggestion=None):
-    """(html, css, js, n_notes) for the Ideas tab of a story's Story Tool.
+    """(html, css, js, n_notes) for the Notes tab of a story's Story Tool.
 
     suggestion: an example note written by Kav from what it knows of the story; defaults to
     package/idea-suggestion.txt when that file exists."""
@@ -220,7 +220,7 @@ def main():
     meta = json.loads((sd / "story.json").read_text(encoding="utf-8")) if (sd / "story.json").is_file() else {}
     body, css, js, n = ideas_section(sd, a.suggest)
     title = meta.get("title") or sd.name
-    page = (f'<meta charset="utf-8"><title>{esc(title)} · Ideas</title>'
+    page = (f'<meta charset="utf-8"><title>{esc(title)} · Notes</title>'
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">'
             f'<style>body{{background:#f4f3f0;font-family:"Varela Round",system-ui,sans-serif;padding:20px 16px}}'
             f'.ideas{{--display:"Karantina",system-ui,sans-serif;max-width:1120px;margin:0 auto}}{css}</style>{body}<script>{js}</script>')
