@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Render a story's Story Tool: an Overview tab (one square per piece, green check when
-ready, grey when not) and an Ideas tab (the notes, plus a box to pin a new one).
+"""Render a story's Story Tool: one page with a tab for each part of the work.
 
-Overview rows: cast, locations, objects, styles (the one in use, every custom pack,
-and any that ship with Kav), the story (concept, storyboard), chapters. A square shows
-the piece and its name, with two counts: reference images the author gave (white) and
-images Kav made (dark). Hover says why a grey square isn't ready; click for a short
-description, what to do next as copyable commands, the images, links, and the file.
+Tabs: Story (the author's story as Kav understands it: summary, the curve, intention and
+obstacle, Kav's review with two fixes per issue), Storyboard (each chapter's scenes, links
+and panel splits), Style, Cast & Places, Panels (chapters and the playground), Produce
+(brief, readers, trailer, Instagram) and Notes (the pitch inbox, plus a box to pin a new
+one). A playground has no Storyboard or Produce tab. Open a tab directly with #story,
+#storyboard, #style, #cast, #panels, #produce or #notes (#ideas and #overview still work).
+
+On the Style, Cast & Places and Panels tabs a square shows a piece and its name, green
+check when ready, grey when not, with two counts: reference images the author gave
+(white) and images Kav made (dark). Hover says why a grey square isn't ready; click for a
+short description, what to do next as copyable commands, the images, links, and the file.
 
 story-map.json beside the page lists every piece's images in the order they're shown,
 so "the second photo of Oren" resolves to a real file.
@@ -25,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kav_env import REPO, jpeg_data_uri  # noqa: E402
 from build_ideas import COPY_ICON, cmdbox, ideas_section  # noqa: E402
+import story_page  # noqa: E402
 
 IMG = (".png", ".jpg", ".jpeg", ".webp")
 SHOTS = ("front", "three-quarter", "smile", "full-body")
@@ -674,12 +680,15 @@ document.addEventListener('keydown',e=>{
   if(!lb.hidden){if(e.key==='ArrowRight'){showLb(lbAt+1);return}if(e.key==='ArrowLeft'){showLb(lbAt-1);return}}
   if(e.key!=='Escape')return;if(!lb.hidden){closeLb();return}if(!panel.hidden)closePanel()});
 const tabs=document.querySelectorAll('.tabs button');
-function show(id){tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);document.getElementById('tab-'+t.dataset.tab).hidden=!on});
-if(id!=='overview')panel.hidden=true;try{localStorage.setItem('kav-tab',id)}catch(e){}}
-tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab)));
-let first='overview';try{first=localStorage.getItem('kav-tab')||'overview'}catch(e){}
-if(first!=='ideas')first='overview';
-show(location.hash==='#ideas'?'ideas':(location.hash==='#overview'||location.hash==='#map')?'overview':first);
+const ids=[...tabs].map(t=>t.dataset.tab);
+const alias={ideas:'notes',overview:'story',map:'story',cast:'cast',places:'cast',locations:'cast',chapters:'panels',publish:'produce'};
+function pick(x){x=(x||'').replace('#','');x=alias[x]&&ids.includes(alias[x])?alias[x]:x;return ids.includes(x)?x:null}
+function show(id,push){tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);document.getElementById('tab-'+t.dataset.tab).hidden=!on});
+panel.hidden=true;try{localStorage.setItem('kav-tab',id)}catch(e){}if(push)history.replaceState(null,'','#'+id)}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab,true)));
+let first=null;try{first=pick(localStorage.getItem('kav-tab'))}catch(e){}
+show(pick(location.hash)||first||ids[0]);
+window.addEventListener('hashchange',()=>{const x=pick(location.hash);if(x)show(x)});
 """
 
 
@@ -780,7 +789,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--story", required=True, help="slug under this repo's stories/, or a path to any story folder")
     ap.add_argument("--out")
-    ap.add_argument("--suggest", help="an example note for the Ideas tab; default: package/idea-suggestion.txt")
+    ap.add_argument("--suggest", help="an example note for the Notes tab; default: package/idea-suggestion.txt")
     ap.add_argument("--standalone", action="store_true",
                     help="write a complete HTML document (for a ChatGPT Site or any static host); artifacts don't need it")
     a = ap.parse_args()
@@ -819,14 +828,28 @@ def main():
     hint = hints(slug)
     if playground:
         hint["story"] = ("To turn this into a story", f"/kav-story {slug}")
-    sections = "".join(
-        f'<section><h2>{label}</h2><div class="hint"><span>{esc(hint[k][0])}</span>{cmdbox(hint[k][1])}</div>'
-        + (f'<div class="grid">{"".join(tile(p) for p in rows[k])}</div>' if rows[k] else '<p class="none">None yet</p>')
-        + "</section>" for k, label in order)
+    labels = dict(ROWS + [("play", "Playground")])
+
+    def section(k, label=None):
+        return (f'<section><h2>{label or labels[k]}</h2><div class="hint"><span>{esc(hint[k][0])}</span>{cmdbox(hint[k][1])}</div>'
+                + (f'<div class="grid">{"".join(tile(p) for p in rows[k])}</div>' if rows[k] else '<p class="none">None yet</p>')
+                + "</section>")
+
+    panels = "" if playground else section("chapter")
+    if playground or play:
+        panels += section("play")
+    tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground)
+             + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
+            ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
+            ("style", "Style", section("style")),
+            ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
+            ("panels", "Panels", panels),
+            ("produce", "Produce", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in))]
+    tabs = [t for t in tabs if t[2] is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)
     global DETAIL_PX
     for DETAIL_PX in (760, 600, 460, 340):
-        page = render(title, sections, rows, ideas_html, ideas_css, ideas_js, n_ideas)
+        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas)
         if len(page.encode("utf-8")) < PAGE_BUDGET:
             break
     if a.standalone:
@@ -840,17 +863,20 @@ def main():
     finish(out, sd, rows, page)
 
 
-def render(title, sections, rows, ideas_html, ideas_css, ideas_js, n_ideas):
+def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas):
+    nav = "".join(f'<button role="tab" data-tab="{k}" aria-selected="false">{lbl}</button>' for k, lbl, _ in tabs)
+    nav += (f'<button role="tab" data-tab="notes" aria-selected="false">Notes'
+            f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
+    panes = "".join(f'<div id="tab-{k}" role="tabpanel" hidden>{body}</div>' for k, _, body in tabs)
+    panes += f'<div id="tab-notes" role="tabpanel" hidden>{ideas_html}</div>'
     details = "".join(detail(p) for ps in rows.values() for p in ps)
     return f"""<meta charset="utf-8">
 <title>{esc(title)} · Story Tool</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">
-<style>{CSS}{ideas_css}</style>
+<style>{CSS}{story_page.CSS}{ideas_css}</style>
 <!--body--><div class="wrap"><h1 dir="auto">{esc(title)}</h1>
-<nav class="tabs" role="tablist"><button role="tab" data-tab="overview" aria-selected="true">Overview</button>
-<button role="tab" data-tab="ideas" aria-selected="false">Ideas<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button></nav>
-<div id="tab-overview" role="tabpanel">{sections}</div>
-<div id="tab-ideas" role="tabpanel" hidden>{ideas_html}</div></div>
+<nav class="tabs" role="tablist">{nav}</nav>
+{panes}</div>
 <aside id="panel" hidden><div id="panel-body"></div></aside>
 <div id="lb" hidden role="dialog" aria-label="Image"><button class="x" aria-label="Close">×</button>
 <button class="nav prev" aria-label="Previous image">‹</button><img alt="" draggable="false"><button class="nav next" aria-label="Next image">›</button>

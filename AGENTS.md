@@ -112,7 +112,7 @@ Reviewing or breaking down any story material, with or without a command: apply 
 
 **At every gate**, open with the one-line progress header — where the author is in the book — and show the work on their review surface: `docs/know-how/progress.md`, `docs/know-how/review-surfaces.md`.
 
-**The Story Tool** opens beside the chat as soon as a story's first piece lands, and stays current after every change: an Overview of every piece (ready or not, and what to do next) and an Ideas tab where the author drops thoughts any time. Read their pinned ideas at every gate. `docs/know-how/story-tool.md`.
+**The Story Tool** opens beside the chat as soon as a story's first piece lands, and stays current after every change: one tab per part of the work (Story, Storyboard, Style, Cast & Places, Panels, Produce) and a Notes tab where the author drops thoughts any time. Every command opens it on its own tab (`#story`, `#panels`, ...). Read their pinned ideas at every gate. `docs/know-how/story-tool.md`.
 
 ## Tools
 
@@ -132,7 +132,7 @@ python3 tools/assemble.py <layout.json>
 python3 tools/build_readers.py --story <slug> --chapters chNN --title "..." --out <dir> [--next "..."] [--next-story-url U] [--next-pages-url U] [--home-url U]
 python3 tools/build_trailer.py --story <slug> [--statics]
 python3 tools/build_cover.py --story <slug> --portrait-char <name> --scene-image <path>
-python3 tools/build_map.py --story <slug>          # the Story Tool: Overview + Ideas
+python3 tools/build_map.py --story <slug>          # the Story Tool: Story, Storyboard, Style, Cast & Places, Panels, Produce, Notes
 python3 tools/instagram.py auth | draft | post <plan.json> [--yes] | link | stats --story <slug>
 python3 tools/report.py [--names]                  # how far this install has got, for /kav-report
 python3 tools/chrome.py
