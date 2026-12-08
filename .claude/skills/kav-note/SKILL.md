@@ -23,7 +23,7 @@ Notes are for anything: a scene, a situation, a look, an object, a line of dialo
    ```
    Create the file from the template in `docs/templates.md` if missing.
 5. Say back the id and type in one line, and rebuild the Story Tool.
-6. **If the note is an instruction, do it.** *"/kav-note add a can of Coke and a Sprite as objects and use them in cafés"* means: register both objects now (through `/kav-object`), keep the café part as a standing note for the scenes, and tag the note `[adopted: objects/coke-can, objects/sprite-can]`. Go through the command that owns the piece (`/kav-character`, `/kav-location`, `/kav-object`, the kickoff block). Stop and ask only when:
+6. **If the note is an instruction, do it.** *"/kav-note add a can of Coke and a Sprite as objects and use them in cafés"* means: register both objects now (through `/kav-cast`), keep the café part as a standing note for the scenes, and tag the note `[adopted: objects/coke-can, objects/sprite-can]`. Go through the command that owns the piece (`/kav-cast`, `/kav-story`). Stop and ask only when:
    - you need something only the author has — a photo, a name — then ask for exactly that;
    - it would change work that's already approved or drawn, because that marks it stale — say what goes stale and confirm;
    - it would spend real money on generation beyond a quick test.
@@ -33,7 +33,7 @@ Notes are for anything: a scene, a situation, a look, an object, a line of dialo
 
 Notes are the author thinking out loud about the book; the point of keeping them is to use them.
 - **Raise a note when the piece it touches is being worked on** — this character, this place, this chapter's outline — in one line, as an offer: *"You noted the cans in cafés — scene 3 is in a café. Put them on the table?"*
-- **At PITCH and STORYBOARD, raise them all**, each adopted, kept for later, or dropped, by the author.
+- **At the story review and each storyboard, raise the ones that touch it**, each adopted, kept for later, or dropped, by the author.
 - When a note gets used, tag it `` `[adopted: ch03]` `` (or `` `[adopted: objects/coke-can]` ``) in place of `[not-yet-agreed]`, so the Story Tool shows where it went. `` `[dropped]` `` for one the author let go.
 
 ## Notes pinned on the Story Tool

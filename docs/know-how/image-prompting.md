@@ -145,7 +145,7 @@ Kav's design — character mugs, location photographs and style plates in one un
 
 **Keep identity and style apart.** Nobody credible puts both into one flat stack. They run identity and style as two sequential passes, or generate characters and backgrounds in separate calls and composite ([Rootport's *Cyberpunk: Peach John*](https://www.cnn.com/style/article/japan-first-ai-generated-manga-art-intl-hnk/index.html), 100+ pages), or at minimum fence the style refs in words — *"use the attached images strictly as stylistic references only."* The cheap version of this costs one sentence.
 
-**References should be boring.** The best-documented character-consistency write-up ([Pratibimbh](https://medium.com/@jjmayank98/my-attempts-at-making-consistent-images-for-a-comic-book-with-ai-471a2a1402e1)) found that a reference's *background and atmosphere are read as part of the identity signal* — dramatic dark references forced every scene dark regardless of the prompt. The fix was regenerating every reference on pure white with flat even lighting: *"the white ones looked like passport photos"*, and contamination "disappeared completely." The principle: **references are data, not art.** This sits in real tension with `/kav-visual-style-lock` producing deliberately *styled* mugs, and is worth an A/B before anyone trusts either.
+**References should be boring.** The best-documented character-consistency write-up ([Pratibimbh](https://medium.com/@jjmayank98/my-attempts-at-making-consistent-images-for-a-comic-book-with-ai-471a2a1402e1)) found that a reference's *background and atmosphere are read as part of the identity signal* — dramatic dark references forced every scene dark regardless of the prompt. The fix was regenerating every reference on pure white with flat even lighting: *"the white ones looked like passport photos"*, and contamination "disappeared completely." The principle: **references are data, not art.** This sits in real tension with `/kav-style lock` producing deliberately *styled* mugs, and is worth an A/B before anyone trusts either.
 
 **Nobody passes photographs of locations.** Not one practitioner in the survey. The documented approaches are chaining, or generating a background once and reusing it. Kav's location-photo binding is genuinely unexplored — which is a differentiator if it works, but means its failures have no prior art to consult.
 
@@ -237,3 +237,22 @@ Three notes on doing it:
 ## Cost shape
 
 Use the story's approved lane from exploration through publication. Before lock, Seedream is an economical candidate for broad exploration (~$0.04/image), while Nano Banana Pro (~$0.15 at 2K) may be worth comparing for specific capabilities. Neither is inherently the production model. A chapter of ~25 panels at 3 takes each plus rerolls is roughly 100 images: about $4 on Seedream at these example prices. Prices as of 2026; check fal.ai and Google AI Studio for current rates.
+
+---
+
+## Two options per panel (Kav 2.0)
+
+Every panel is drawn as two options so the author picks between two ideas, not two near-copies (`/kav-panels`, Stage B2). The rule comes from the Pocket Kav workshop, where it worked:
+
+- **`line` — option A, the plain reading.** The event, with the people it needs in frame.
+- **`line_b` — option B, the bolder reading.** Same moment, same text, a different picture. It differs from A in **at least three of these six**, and goes far on each:
+  1. **Whose panel** — one person's reaction, alone in frame, in place of the event.
+  2. **What's in frame** — only the hands and the object; one figure alone; a figure from behind; a silhouette against the light; the object large in front and the people small behind.
+  3. **Distance** — an extreme close-up on the detail that carries the meaning (eyes, a fist, an envelope), or a far wide shot with tiny figures. Never A's distance.
+  4. **Point of view** — straight down from above, from the ground looking up, or through one character's eyes.
+  5. **The instant** — a beat earlier (the hand still reaching) or a beat later (what's left afterwards), inside the same moment.
+  6. **The light** — backlit, a long shadow across the subject, one lit face in a dark frame.
+- When A shows everyone at medium or wide distance, B is usually an extreme close-up or a single figure. Place every figure anew.
+- **Test:** someone glancing at both for one second sees two different pictures.
+- **`idea_a` / `idea_b`** — 3 to 7 words each, in the story's language, naming what each picture shows, so the author can tell them apart by the words alone ("Both boys counting the bills" · "Rami's hands on the money").
+- Both lines follow every rule in this manual: scene state, the face, position, no text in the image. **Both name at least one cast member**, since that is how references bind; a B that shows only hands says whose hands.

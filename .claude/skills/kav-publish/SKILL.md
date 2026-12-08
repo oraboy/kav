@@ -104,7 +104,7 @@ Ask the author, once per story: which surfaces; for a site, where it's hosted an
 
 When the last chapter is published, say so plainly — the book is finished, here is the whole thing in one link — and update `story-state.md`'s Progress to **Done**.
 
-**Offer the whole-book cold read** (`/kav-coldread book`): two fresh readers, every chapter in one pass, nothing but the title, chapter titles and pages. It is the only read that sees the arc — whether the curve's turns reached the page, which questions the reader carried for five chapters, what the ending pays. It costs a few minutes and no images, and it tells the author how the finished book actually reads to someone who never saw the brief. Offer it once; it's theirs to take.
+**Offer the whole-book cold read** (`/kav-panels coldread book`): two fresh readers, every chapter in one pass, nothing but the title, chapter titles and pages. It is the only read that sees the arc — whether the curve's turns reached the page, which questions the reader carried for five chapters, what the ending pays. It costs a few minutes and no images, and it tells the author how the finished book actually reads to someone who never saw the brief. Offer it once; it's theirs to take.
 
 **Report what it cost**, from the story's own ledger:
 

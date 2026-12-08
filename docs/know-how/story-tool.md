@@ -65,9 +65,9 @@ Every "to do" in a detail comes with the command that does it, ready to copy. Th
 
 | Command | What Kav does |
 |---|---|
-| `/kav-character <name> <one line>` | writes the line into the sheet as who they are, verbatim |
-| `/kav-character <name> complete as is` | marks the sheet complete at its current depth; the Story Tool stops asking |
-| `/kav-location <name> <one line>` · `complete as is` | the same, for a place |
+| `/kav-cast <name> <one line>` | writes the line into the sheet as who they are, verbatim |
+| `/kav-cast <name> complete as is` | marks the sheet complete at its current depth; the Story Tool stops asking |
+| `/kav-cast <place> <one line>` · `complete as is` | the same, for a place |
 
 Names on the Story Tool are the author's display names. Resolve them against both the sheet's heading and its file name; if two match, ask.
 

@@ -1,15 +1,17 @@
 {
-  "_comment": "Copy to stories/the-lighthouse-cat/chapters/ch01/panels/batch-s1.json. n = candidates per panel (a panel's own n overrides). picked = settled candidate number (skipped by panel_batch, shown locked in review). only = [ids] reruns a subset. ar: 4:5 one cell, 8:5 two cells, 12:5 three cells, 9:16 phone.",
+  "_comment": "Copy to stories/the-lighthouse-cat/chapters/ch01/panels/batch-s1.json. Two options (Kav 2.0): a panel with line_b draws option A from line (the plain reading) and option B from line_b (the bolder reading); idea_a / idea_b name them in 3-7 words in the story's language. mode \"run\" (Run with it) draws one take per panel from line only. n = takes per panel (default 2; a panel's own n overrides). picked = settled take number (skipped by panel_batch, shown locked in review). only = [ids] reruns a subset. ar: 4:5 one cell, 8:5 two cells, 12:5 three cells, 9:16 phone.",
   "story": "the-lighthouse-cat",
   "chapter": "ch01",
   "lane": "seedream",
-  "n": 3,
   "workers": 4,
   "panels": [
     {
       "id": "s1p1",
       "ar": "12:5",
       "line": "pip walking along the headland toward the lighthouse at dawn, wide establishing shot",
+      "idea_a": "Pip on the headland at dawn",
+      "line_b": "pip tiny on the cliff edge seen from high above, the lighthouse beam sweeping over her, long dawn shadow, extreme wide shot",
+      "idea_b": "A tiny cat under the beam",
       "text": "CAPTION: The keeper left on a Tuesday.\nPIP: Someone has to mind the light."
     },
     {

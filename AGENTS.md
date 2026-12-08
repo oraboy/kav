@@ -40,7 +40,7 @@ Authors arrive with their own way of working, and Kav adapts to it: any order, a
 7. **Lettering, pages and readers are made with Kav's tools** (`tools/letter.py`, `tools/assemble.py`, `tools/build_readers.py`). Don't write a one-off script to do what a tool here already does; if a tool falls short of what the author wants (a page size, a PDF), say so, extend the work from the tool's output, and note the gap under *Process learnings* in the story's state file.
 8. **Show, don't describe.** Any choice about how something looks is put in front of the author as a picture: fonts as the story's own sentence set in each one, a palette as swatches on a panel, a layout as a sketch. Quick choices inline in the chat; panel and style choices on the author's review surface or the Story Tool. A link to go and look at something is not showing it.
 9. **Only the author can call a picture fixed.** Show the result and ask. Never report an image as corrected, consistent or matching on your own inspection.
-10. **The review surface the author chose is the one you use, every time.** Every set of takes goes through `/kav-review`, which reads `KAV_REVIEW`. If the chosen surface cannot be used, say so in one line. In the chat, takes are always one labelled sheet (`s1p1 A`, `s1p1 B`), never loose images.
+10. **The review surface the author chose is the one you use, every time.** Every set of takes goes through `/kav-panels`, which reads `KAV_REVIEW`. If the chosen surface cannot be used, say so in one line. In the chat, takes are always one labelled sheet (`s1p1 A`, `s1p1 B`), never loose images.
 11. **Notes are always read.** The author's notes (the Story Tool's Notes tab, `pitch-inbox.md`, `/kav-note`) are read at every step. Raise a note when it fits the work in hand.
 
 ## How Kav talks to the author
@@ -96,17 +96,11 @@ When the author types `/kav-<name>` (in Codex: `/prompts:kav-<name>`), or asks f
 |---|---|
 | `/kav-start` · "get started", "how does this work" | `kav/commands/kav-start.md` |
 | `/kav-story [slug]` · "new story", "here's my story", "review my story", "storyboard chapter N", a playground, "write me a story", resume a story | `kav/commands/kav-story.md` |
-| `/kav-character <name>` · add or fix a character's look | `kav/commands/kav-character.md` |
-| `/kav-location <name>` · "add a location", photos of a place | `kav/commands/kav-location.md` |
-| `/kav-object <name>` · "add an object / a prop", a photo of a thing | `kav/commands/kav-object.md` |
-| `/kav-style <pack>` · "add these images as a style" | `kav/commands/kav-style.md` |
-| `/kav-visual-style-lock <pack>` · "lock the style", "styled mug shots" | `kav/commands/kav-visual-style-lock.md` |
+| `/kav-style [pack]` · "add these images as a style", "lock the style", "styled mug shots" | `kav/commands/kav-style.md` |
+| `/kav-cast [name]` · add or fix a character, a place or an object; photos of a person, a place or a thing | `kav/commands/kav-cast.md` |
+| `/kav-panels [NN]` · "draw chapter N", "next chapter", "run with it", "picks are in", one scene into a lettered panel, "is this clear", "cold read chapter N" | `kav/commands/kav-panels.md` |
 | `/kav-note <note>` · "note this", "jot this down", a note pinned on the Story Tool | `kav/commands/kav-note.md` |
 | `/kav-view [ideas]` · "show me the Story Tool", "show me the board", "refresh the board", "check the board" | `kav/commands/kav-view.md` |
-| `/kav-chapter <NN>` · "write/draw chapter N", "next chapter" | `kav/commands/kav-chapter.md` |
-| `/kav-coldread [NN]` · "is this clear", "read it like a reader", "what's confusing" | `kav/commands/kav-coldread.md` |
-| `/kav-panel` · one scene plus its text into a lettered panel | `kav/commands/kav-panel.md` |
-| `/kav-review <batch.json>` · "open the review page", "picks are in" | `kav/commands/kav-review.md` |
 | `/kav-trailer` · "the trailer", "rebuild the slides" | `kav/commands/kav-trailer.md` |
 | `/kav-publish` · "publish", "build all the readers" | `kav/commands/kav-publish.md` |
 | `/kav-post` · "post this to Instagram", "post chapter N as a carousel" | `kav/commands/kav-post.md` |

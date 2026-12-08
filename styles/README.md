@@ -12,7 +12,7 @@ The images are passed to the image model alongside a story's character and locat
 
 ## Making one
 
-Run `/kav-style <pack>` (Codex: `/prompts:kav-style <pack>`) and point it at your reference images. The agent copies them here, looks at each one, writes `medium.txt` with you, and links the pack into your story at `stories/<slug>/styles/<pack>`. Then `/kav-visual-style-lock <pack>` tests it on cheap lettered samples and bakes the styled character references the book draws from.
+Run `/kav-style <pack>` (Codex: `/prompts:kav-style <pack>`) and point it at your reference images. The agent copies them here, looks at each one, writes `medium.txt` with you, and links the pack into your story at `stories/<slug>/styles/<pack>`. Then `/kav-style <pack> lock` tests it on cheap lettered samples and bakes the styled character references the book draws from.
 
 Good packs:
 - look like the same artist on the same day — different subjects, one rendering

@@ -76,7 +76,7 @@ Review the story with the three lenses (`story-craft.md`): **Sorkin** (intention
 
 When the review is accepted:
 - **Seed `reader-ledger.md`** (template): one OPEN row for every name, pre-story event, world rule and relationship the story leans on, starting with every main character's name and relationship to the main character, and every term the story coins.
-- **List the cast, places and objects** you read out of the story, each with a one-line summary, and say what comes next: their looks and reference images (`/kav-character`, `/kav-location`, `/kav-object`) and a style (`/kav-style`). These can wait until after the storyboard; the author chooses the order.
+- **List the cast, places and objects** you read out of the story, each with a one-line summary, and say what comes next: their looks and reference images (`/kav-cast`) and a style (`/kav-style`). These can wait until after the storyboard; the author chooses the order.
 - **Raise the notes** in `pitch-inbox.md` that touch the story, as questions.
 
 ## Step 4 — Storyboard tab: one board per chapter (GATE per chapter)
@@ -100,7 +100,7 @@ Which chapters get a board: **full story** — every chapter, one at a time, cha
 
 Record the outcome in `storyboard/chNN.md` (**Status**, **Run with it**) and in `story-state.md` (Chapters). "Run with it" is a decision for this chapter only; it needs Style and Cast & Places done, so if they aren't, say what's missing in one line and take the author there first.
 
-**After approval** the chapter goes to Panels: `/kav-chapter <NN>` draws it from this board (two options per panel, or one per panel on Run with it).
+**After approval** the chapter goes to Panels: `/kav-panels <NN>` draws it from this board (two options per panel, or one per panel on Run with it).
 
 ## Write me a story (side door)
 
@@ -118,8 +118,8 @@ For demos and experiments. The main road stays the author's story.
 A story with no plot: only characters and places to try things with.
 
 1. Scaffold as above with `"kind": "playground"` in `story.json`. `story.md` holds only a **Summary** line saying what the playground is for. No review, no storyboard.
-2. Ask who and where: **a list of characters and places**, with photos if the author has them. Each goes through `/kav-character`, `/kav-location` or `/kav-object`.
-3. Pick a style (`/kav-style`), then make single panels freely with `/kav-panel`. They land in `chapters/play/panels/`.
+2. Ask who and where: **a list of characters and places**, with photos if the author has them. Each goes through `/kav-cast`.
+3. Pick a style (`/kav-style`), then make single panels freely with `/kav-panels panel`. They land in `chapters/play/panels/`.
 4. When the playground starts to want a story, offer to turn it into one: the author writes or pastes it, and Step 2 begins with the cast and places already in place.
 
 ## Story scope — the rule under every step

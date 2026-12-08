@@ -10,6 +10,8 @@ The hierarchy is **Story > Chapter > Scene > Panel** (`docs/craft/story-hierarch
 
 ## 1 · Story — the author's text, reviewed
 
+**Command:** `/kav-story [slug]`
+
 The author gives the story in one of three ways: a **full story**, an **outline then chapter 1**, or **chapter 1 only**. Kav records which in `story.md`.
 
 1. **Save the text untouched** as `source-story.md`. It is the canon.
@@ -30,6 +32,8 @@ The author gives the story in one of three ways: a **full story**, an **outline 
 
 ## 2 · Storyboard — scenes, and how each opens into panels
 
+**Command:** `/kav-story [slug] chNN`
+
 One board per chapter. A "storyboard" in Kav 2.0 is a chapter's scene list.
 
 1. **Break the chapter into scenes** from the author's text: one event in one place each. Take the events, people and words from the story. Add a bridging scene only where the plot breaks without it, and flag it with one line on why.
@@ -44,7 +48,7 @@ One board per chapter. A "storyboard" in Kav 2.0 is a chapter's scene list.
 
 ## 3 · Style — pick, test, choose the lettering
 
-**Commands:** `/kav-style <pack>` · `/kav-visual-style-lock <pack>`
+**Command:** `/kav-style [pack]`
 
 Register or choose a style pack (reference images + one `medium.txt` line). Test it on a few cheap lettered samples, iterate until it's a yes, then build the production reference shots. Choose the lettering look on the same samples. The locked lane carries through every panel and reroll unless the author reopens it.
 
@@ -53,7 +57,7 @@ Register or choose a style pack (reference images + one `medium.txt` line). Test
 
 ## 4 · Cast & Places — the references that keep panels consistent
 
-**Commands:** `/kav-character <name>` · `/kav-location <name>` · `/kav-object <name>`
+**Command:** `/kav-cast [name]`
 
 Kav reads the characters, places and objects out of the story and confirms them one at a time. Each gets a card:
 
@@ -68,7 +72,7 @@ Styled reference shots are built once the style is locked. Cast & Places and Sty
 
 ## 5 · Panels — two options, picks, lettering
 
-**Commands:** `/kav-chapter <NN>` · `/kav-panel` · `/kav-review <batch.json>`
+**Command:** `/kav-panels [NN]`
 
 1. **Two options per panel, before drawing.** For each scene Kav shows every panel's two lines: **A**, the plain reading, and **B**, a bolder reading that differs from A in at least three of six things (whose panel, what's in frame, distance, point of view, instant, light). Each option has a short name in the story's language. The author can tweak a line. *(gate per scene)*
 2. **Draw both.** The review page shows A and B side by side in reading order. The author picks one, asks for another try with a note, or edits the text. *(gate per round)*

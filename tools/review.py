@@ -47,6 +47,16 @@ def paths(batch_path):
     return spec, panels_dir / "candidates", panels_dir / "reviews" / f"{batch_path.stem}.json"
 
 
+def ideas_html(p):
+    """Above the takes: the two options' ideas for a two-option panel (Kav 2.0), else the scene line."""
+    if not p.get("line_b"):
+        return f'<p class="line">{H.escape(p.get("line", ""))}</p>'
+    a = p.get("idea_a") or p.get("line", "")
+    b = p.get("idea_b") or p.get("line_b", "")
+    return (f'<p class="line ideas" dir="auto"><b>A</b> · {H.escape(a)}<br>'
+            f'<b>B</b> · {H.escape(b)}</p>')
+
+
 def build_page(batch_path, img_url, title=None, mode="server"):
     """img_url(Path) -> src string. mode: 'server' posts to /submit, 'static' shows JSON,
     'artifact' saves to the published page's own store."""
@@ -113,7 +123,7 @@ def build_page(batch_path, img_url, title=None, mode="server"):
 <section class="panel{settled}" data-panel="{H.escape(pid)}">
   <header><h2>{H.escape(pid)}</h2><span class="ar">{H.escape(p.get("ar", "9:16"))}</span>
     {'<span class="tag">locked</span>' if picked else ''}</header>
-  <p class="line">{H.escape(p.get("line", ""))}</p>
+  {ideas_html(p)}
   <div class="cands">{cards}</div>
   <div class="row">
     {'' if picked else f'<button class="reroll" data-panel="{H.escape(pid)}">reroll</button>'}

@@ -37,7 +37,7 @@ Answer what the author asked first, in a line or two, then the table.
 
 Only when the author asks, or when something is plain: connect a result to the page. Which chapter held readers, which opening panel was swiped past, which question the commenters are carrying. Offer it as a reading, with the number behind it. A note worth keeping goes into the Ideas inbox with `/kav-note`, on the author's yes.
 
-Readers on Instagram are not a cold read. They chose to look, they saw other posts, and most say nothing. `/kav-coldread` stays the check on whether a chapter is clear.
+Readers on Instagram are not a cold read. They chose to look, they saw other posts, and most say nothing. `/kav-panels coldread` stays the check on whether a chapter is clear.
 
 ## Hard rules
 

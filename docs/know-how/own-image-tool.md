@@ -25,13 +25,13 @@ Say once what is different from Kav's own lanes, without talking them out of it:
    python3 tools/add_candidate.py chapters/chNN/panels/batch-<name>.json <panel-id> take1.png take2.png take3.png --source "codex image generation"
    ```
 
-   It files each image as the panel's next take, records it in the story's ledger (with no price) and rebuilds the contact sheet. From there the chapter runs as written: review on the author's surface (`/kav-review`), picks recorded, lettering, pages, readers.
+   It files each image as the panel's next take, records it in the story's ledger (with no price) and rebuilds the contact sheet. From there the chapter runs as written: review on the author's surface (`/kav-panels`), picks recorded, lettering, pages, readers.
 
 The batch JSON, the scene list and `plan.md` are written exactly as for any lane. Only the step that calls `tools/panel_batch.py` is replaced by the tool's own generation plus `add_candidate.py`.
 
 ## Checking the takes
 
-The checks in `/kav-panel` and `/kav-chapter` still apply before anything is shown: each face against its reference shots, no generated lettering, the scene's time and weather. Kav has not tested this tool, so look carefully.
+The checks in `/kav-panels panel` and `/kav-panels` still apply before anything is shown: each face against its reference shots, no generated lettering, the scene's time and weather. Kav has not tested this tool, so look carefully.
 
 **Never report a visual fix as done on your own say-so.** Counting legs, fingers or people in a generated image is exactly where an agent's eye is unreliable. Show the result and ask the author to check it. "Corrected" is a claim only the author can make.
 

@@ -198,7 +198,7 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     look = next((chars[k] for k in keys if k in chars), "") or field(text, "Look (ref canon)") or field(text, "Appearance")
     about = [("", one_liner)] if one_liner else [("", clean(look))]
 
-    c = f"/kav-character {name}"
+    c = f"/kav-cast {name}"
     skip = ("To skip this step", f"{c} complete as is")
     needs = []
     if not refs:
@@ -210,7 +210,7 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
     elif principal and pack and keys and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
-        needs.append(need(PENDING, f"Kav still has to build their portraits in the {pack} style", f"/kav-visual-style-lock {pack}"))
+        needs.append(need(PENDING, f"Kav still has to build their portraits in the {pack} style", f"/kav-style {pack} lock"))
     elif principal and refs and not pack and not gens:
         # portraits are drawn in the story's style, so they wait for one
         needs.append(need(PENDING, "Kav draws their portraits once the story has a visual style. Choose the style next",
@@ -260,7 +260,7 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
     turf = field(text, "Whose turf")
     as_is = bool(re.search(r"complete as is", text, re.I))
     loc = section_key == "locations"
-    c = f"/kav-location {name}" if loc else f"/kav-object {name}"
+    c = f"/kav-cast {name}"
     needs = []
     if not refs:
         needs.append(need(IMAGES, "To complete this place, run this and drop its photos in the chat" if loc
@@ -315,11 +315,11 @@ def style_row(sd, repo, briefs, principals, playground=False):
         if not locked and playground:
             needs.append(need(PENDING, "Tell Kav when you are happy with this look", approve[1]))
         elif not locked:
-            needs.append(need(PENDING, "The look hasn't been tested and locked yet", f"/kav-visual-style-lock {name}", approve))
+            needs.append(need(PENDING, "The look hasn't been tested and locked yet", f"/kav-style {name} lock", approve))
         missing = [k for k in principals if not (sd / "cast" / k / name / "front.png").is_file()]
         if missing:
             needs.append(need(PENDING, f"Portraits in this style still to build: {', '.join(missing)}",
-                              "/kav-character <name>" if playground else f"/kav-visual-style-lock {name}"))
+                              "/kav-cast <name>" if playground else f"/kav-style {name} lock"))
         look = field(style, "The look") or medium
         out.append(piece("style", f"style-{name}", name, needs=needs, refs=refs, gens=samples,
                          face=samples[0] if samples else (refs[0] if refs else None), text=style,
@@ -439,7 +439,7 @@ def chapter_row(sd, n_hint):
         drawn = d and ((d / "panels" / "candidates").is_dir() or list((d / "panels").glob("p*-panel*.png")))
         planned = d and ((d / "panels" / "plan.md").is_file() or (d / "script.md").is_file())
         readers = d and (d / "pages" / "reader-story.html").is_file()
-        c = f"/kav-chapter {ch[2:]}"
+        c = f"/kav-panels {ch[2:]}"
         if readers and pages:
             needs = []
         elif pages:
@@ -502,11 +502,11 @@ def play_row(sd):
         if final:
             needs = []
         elif pick:
-            needs = [need(PENDING, "Picked. Kav still has to add the text", "/kav-panel")]
+            needs = [need(PENDING, "Picked. Kav still has to add the text", "/kav-panels panel")]
         elif takes.get(pid):
-            needs = [need("Waiting for your pick", "Pick a take, or ask for a new one", "/kav-review")]
+            needs = [need("Waiting for your pick", "Pick a take, or ask for a new one", "/kav-panels")]
         else:
-            needs = [need("Not drawn", "Not drawn yet", "/kav-panel")]
+            needs = [need("Not drawn", "Not drawn yet", "/kav-panels panel")]
         line, text = lines.get(pid, ("", ""))
         gens = [final] if final else ([pick] if pick else takes.get(pid, []))
         out.append(piece("play", f"play-{pid}", pid, needs=needs, gens=gens, about=[("", text), ("Scene", line)],
@@ -517,13 +517,13 @@ def play_row(sd):
 # --- page ----------------------------------------------------------------------
 
 def hints(slug):
-    return {"cast": ("To add someone", "/kav-character <name>"),
-            "location": ("To add a place", "/kav-location <name>"),
-            "object": ("To add an object", "/kav-object <name>"),
+    return {"cast": ("To add someone", "/kav-cast <name>"),
+            "location": ("To add a place", "/kav-cast <place>"),
+            "object": ("To add an object", "/kav-cast <object>"),
             "style": ("To add a look, with 2–5 images", "/kav-style <name>"),
             "story": ("To change the story", f"/kav-story {slug}"),
-            "chapter": ("To write the next chapter", "/kav-chapter <NN>"),
-            "play": ("To make another panel", "/kav-panel")}
+            "chapter": ("To draw the next chapter", "/kav-panels <NN>"),
+            "play": ("To make another panel", "/kav-panels panel")}
 
 
 ROWS = [("cast", "Cast"), ("location", "Locations"), ("object", "Objects"), ("style", "Styles"),
