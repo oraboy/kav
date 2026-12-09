@@ -92,6 +92,11 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
         if shot not in wanted:
             continue
         out = folder / f"{shot}.png"
+        if not seeds and shot != "front" and (folder / "front.png").is_file():
+            # Drawn from a description alone, the four shots would be four strangers: once the
+            # front exists, it is the face the other three are drawn from.
+            seeds = [folder / "front.png"]
+            print(f"  {shot}: seeded from this sheet's front")
         if out.exists() and not force:
             print(f"  {shot} exists, skipping (--force to rebuild)")
             continue
@@ -123,18 +128,19 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             if not seeds:  # drawn from the description alone: there is no photo to keep
                 desc = who.strip().rstrip(".")
                 desc = desc[:1].lower() + desc[1:] if desc[:2] in ("A ", "An") else desc
-                prompt = (f"Draw {name.capitalize()}, {desc}, as a {medium.rstrip('.')}. {posture}. Plain flat "
-                          f"background, nothing else in frame — exactly one subject. The style "
+                prompt = (f"Draw {name.capitalize()}, {desc}, as a {medium.rstrip('.')}. {posture}. Natural, "
+                          f"everyday body proportions unless the description says otherwise. Plain flat "
+                          f"background, nothing else in frame — exactly one subject, no other people or animals. The style "
                           f"images are references for rendering technique only (line, shading, "
                           f"palette): ignore any people, animals, props or settings they show.")
             else:
                 prompt = (f"Redraw this exact character — the very same subject as in the reference "
-                      f"photographs, whether a person or an animal — as a {medium}. Keep the face "
+                      f"images, whether a person or an animal — as a {medium}. Keep the face "
                       f"or muzzle structure, eye shape and spacing, nose, mouth, jawline or head "
                       f"shape, hair or fur colour, markings and apparent age exactly; never "
                       f"substitute a different species or individual — only the rendering changes. "
                       f"{posture}. Plain flat background, nothing else in frame — exactly one "
-                      f"subject, {name.capitalize()} alone. The style images are references for "
+                      f"subject, {name.capitalize()} alone, no other people or animals. The style images are references for "
                       f"rendering technique only (line, shading, palette): ignore any people, "
                       f"animals, props or settings they show — none of that content belongs in "
                       f"this image.")

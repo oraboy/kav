@@ -246,8 +246,9 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
     elif pack and drafts:
-        needs.insert(0, need(PENDING, f"Waiting for your approval: their sheet in the {pack} look. "
-                             "Approve it, or change it (below)", f"{c} approve"))
+        needs.insert(0, need(PENDING, f"Waiting for your approval: their character sheet in the {pack} look, four "
+                             "views of the same person (front, three-quarter, smile, full body). Approving makes "
+                             "this their fixed look in every panel. Approve it, or change it (below)", f"{c} approve"))
     elif principal and pack and keys and refs and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
         needs.append(need(PENDING, "Next: Kav draws their sheet in the story's look", c))
     elif principal and refs and not pack and not gens:
