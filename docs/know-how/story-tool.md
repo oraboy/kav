@@ -10,7 +10,7 @@ The page follows the story's language: a Hebrew story reads right to left, with 
 - **Cast & Places** — a square for every character, location and object.
 - **Panels** — a square per chapter (and the playground's panels).
 - **Production** — the brief, each chapter's readers, the trailer and Instagram, with their links.
-- **Cost** — what the story has cost so far, from `ledger.jsonl`: the running total, by step, by item and by model, and the latest pictures. Every paid picture counts, redraws, touch-ups and unpicked takes included.
+- **Cost** — what the story has cost so far, from `ledger.jsonl`: the running total, by step, by item and by model, and the latest images. Every paid image counts, redraws, touch-ups and unpicked takes included.
 - **Notes** — every note from `pitch-inbox.md`, plus a box to drop a new thought any time.
 
 A square is green with a check when ready, grey when not; hover says why; click for a short description, what to do next as commands the author can copy, the images, links, and the source file.

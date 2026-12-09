@@ -815,7 +815,7 @@ def cost_tab(sd):
             continue
     ok = [r for r in rows_ if r.get("outcome") == "ok"]
     if not ok:
-        return ('<section><h2>Cost</h2><p class="none">Nothing paid for yet. Every picture Kav draws for this story '
+        return ('<section><h2>Cost</h2><p class="none">Nothing paid for yet. Every image Kav draws for this story '
                 'is counted here as it is made.</p></section>')
 
     def step(stage):
@@ -854,7 +854,7 @@ def cost_tab(sd):
     def table(head, data, label):
         body = "".join(f'<tr><td dir="auto">{esc(label(k))}</td><td>{n}</td><td>{money(c)}</td></tr>'
                        for k, (n, c) in sorted(data.items(), key=lambda kv: -kv[1][1]))
-        return (f'<h3>{head}</h3><table class="cost"><thead><tr><th></th><th>Pictures</th><th>Cost</th></tr></thead>'
+        return (f'<h3>{head}</h3><table class="cost"><thead><tr><th></th><th>Images</th><th>Cost</th></tr></thead>'
                 f'<tbody>{body}</tbody></table>')
 
     names = {"seedream": "Seedream 4.5", "nanobanana": "Nano Banana Pro"}
@@ -866,11 +866,11 @@ def cost_tab(sd):
     failed = len(rows_) - len(ok)
     notes = []
     if unpriced:
-        notes.append(f"{unpriced} picture(s) came from a tool with no known price and count as $0.")
+        notes.append(f"{unpriced} image(s) came from a tool with no known price and count as $0.")
     if failed:
         notes.append(f"{failed} request(s) failed and are not counted.")
-    return (f'<section><h2>Cost</h2><p class="costtotal"><b>{money(total)}</b> so far · {len(ok)} pictures</p>'
-            f'<p class="hint">Every picture Kav has drawn for this story, redraws, touch-ups and takes you didn\'t '
+    return (f'<section><h2>Cost</h2><p class="costtotal"><b>{money(total)}</b> so far · {len(ok)} images</p>'
+            f'<p class="hint">Every image Kav has drawn for this story, redraws, touch-ups and takes you didn\'t '
             f'pick included. A provider\'s bill covers the whole account, so it won\'t match. {" ".join(notes)}</p>'
             + table("By step", by_step, lambda k: k)
             + table("By item", by_item, lambda k: f"{k[0]} · {k[1]}")
