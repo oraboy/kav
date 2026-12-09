@@ -334,14 +334,18 @@ def style_row(sd, repo, briefs, principals, playground=False):
         head = style.lower()[:600]
         locked = bool(re.search(r"^\**locked\b", style, re.I | re.M)) or (
             "locked" in head and not re.search(r"not (yet )?locked|unlocked", head))
-        approve = ("Already happy with this look?", f"/kav-style {name} approved")
+        approve = ("Or skip the test and use this look as it is: Kav goes straight to the character portraits",
+                   f"/kav-style {name} approved")
         if not locked and playground:
-            needs.append(need(PENDING, "Tell Kav when you are happy with this look", approve[1]))
+            needs.append(need(PENDING, "Tell Kav when you are happy with this look", f"/kav-style {name} approved"))
         elif not locked:
-            needs.append(need(PENDING, "The look hasn't been tested and locked yet", f"/kav-style {name} lock", approve))
+            needs.append(need(PENDING, "Test this look on your story first: Kav draws a portrait of each character and "
+                              "three short lettered scenes (about $0.04 each), and you say yes or what to change",
+                              f"/kav-style {name} lock", approve))
         missing = [k for k in principals if not (sd / "cast" / k / name / "front.png").is_file()]
         if missing:
-            needs.append(need(PENDING, f"Portraits in this style still to build: {', '.join(missing)}",
+            needs.append(need(PENDING, f"Character portraits in this look, which every panel draws from, still to make: "
+                              f"{', '.join(missing)} (about $0.16 each)",
                               "/kav-cast <name>" if playground else f"/kav-style {name} lock"))
         look = field(style, "The look") or medium
         out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, gens=samples,
