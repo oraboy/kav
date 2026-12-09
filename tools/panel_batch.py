@@ -213,6 +213,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("batch", help="path to the batch JSON")
     ap.add_argument("--sheet-only", action="store_true", help="rebuild the contact sheet, no generation")
+    ap.add_argument("--only", help="comma list of panel ids to draw from this batch (one at a time on a run: "
+                                   "draw each, show it, refresh the Story Tool, then the next)")
     ap.add_argument("--preflight", action="store_true",
                     help="resolve the first panel and stop: shows the style, the references and "
                          "the medium line that would be sent, without generating anything")
@@ -226,7 +228,7 @@ def main():
     mode = spec.get("mode")
     out_dir = REPO / "stories" / story / "chapters" / chapter / "panels" / "candidates"
     out_dir.mkdir(parents=True, exist_ok=True)
-    only = set(spec.get("only", []))
+    only = set(spec.get("only", [])) | ({x.strip() for x in a.only.split(",") if x.strip()} if a.only else set())
     if only:
         panels = [p for p in spec["panels"] if p["id"] in only]
     else:

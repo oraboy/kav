@@ -87,7 +87,7 @@ Before anything is drawn, every panel gets **two options**, so the author picks 
    > Then: **next panel**, or **run with it** and I'll draw the rest of the chapter.
 
 3. **The author picks** (or asks for a change, which redraws that panel only). Record the pick (Stage C, step 3).
-4. **Next panel** → back to 1 with the next panel. **Run with it** → the rest of the chapter goes in one batch with `"mode": "run"`, one image per panel from `line` (option A), and comes back lettered and assembled for review (Stages C to E), with alternatives drawn only where the author asks.
+4. **Next panel** → back to 1 with the next panel. **Run with it** → the rest of the chapter goes in one batch with `"mode": "run"`, one image per panel from `line` (option A), with alternatives drawn only where the author asks. **Never go quiet on a run.** Draw it one panel at a time, in reading order: `panel_batch.py <batch> --only <id>`, then post that panel in the chat with one line ("Panel 4 of 12, s2p1: Jen at the door" and the picture), rebuild and republish the Story Tool (the Panels tab shows the drawn panels, the one being drawn now and the ones still to come), then the next. The author can stop the run or ask for the other option on any panel as it lands. Then lettering and assembly (Stages C to E), reported the same way, step by step.
 
 The author can stop after any panel and come back later: `chapter-state.md` says which panel is next.
 

@@ -549,6 +549,8 @@ def panel_pieces(d, row, prefix, cmd, ch_num=None):
         for pn in spec.get("panels", []):
             if pn["id"] not in spec_of:
                 order.append(pn["id"])
+            if spec.get("mode") == "run":
+                pn = {**pn, "_run": True}
             spec_of[pn["id"]] = {**spec_of.get(pn["id"], {}), **pn}
             if pn.get("picked"):
                 picked[pn["id"]] = str(pn["picked"])
@@ -575,6 +577,7 @@ def panel_pieces(d, row, prefix, cmd, ch_num=None):
         return option_of(pn, k) or str(k)
 
     out = []
+    drawing_marked = False
     ids = sorted(set(order) | set(takes) | set(done), key=key)
     for pid in ids:
         pn = spec_of.get(pid, {})
@@ -589,6 +592,10 @@ def panel_pieces(d, row, prefix, cmd, ch_num=None):
         elif pick:
             needs = [need(PENDING, f"Picked {letter(pn, pick)}. Kav still has to add the text", cmd)]
             gens = [pick]
+        elif tk and pn.get("_run"):
+            # run with it: one image per panel, Kav's own; the other option on request
+            needs, gens = [], tk
+            extra = pick_buttons([("Draw the other option", "panel", f"{where}{pid} other", f"{cmd} other option for {pid}")])
         elif tk:
             needs = [need("Waiting for your pick", f"Pick {' or '.join(letter(pn, f) for f in tk)}, or tell Kav what "
                           f"to change. Then: next panel, or run with it and Kav draws the rest", f"{cmd} pick {pid} A")]
@@ -600,8 +607,13 @@ def panel_pieces(d, row, prefix, cmd, ch_num=None):
                 btns += [("Next panel", "panel", f"{where}next", f"{cmd} next panel"),
                          ("Run with it", "panel", f"{where}run", f"{cmd} run with it")]
             extra = pick_buttons(btns)
+        elif pn.get("_run") and not drawing_marked:
+            # run with it: the first panel not drawn yet is the one being drawn now
+            drawing_marked = True
+            needs, gens = [need("Being drawn now", "Kav is drawing this panel now. It shows here when it's ready", None)], []
+            tile_text = "Drawing now…"
         else:
-            needs, gens = [need("Not drawn", "Not drawn yet", cmd)], []
+            needs, gens = [need("Not drawn", "Not drawn yet" + (", next in the run" if pn.get("_run") else ""), cmd)], []
         caption = re.sub(r"(?im)^\s*caption\s*:\s*", "", pn.get("text", "")).strip()
         about = [("Caption", caption), ("Option A", pn.get("idea_a", "")),
                  ("Option B", pn.get("idea_b", "")), ("Scene", pn.get("line", "") if not pn.get("idea_a") else "")]
@@ -937,7 +949,8 @@ def tile(p):
     else:
         inner = f'<span class="ph" aria-hidden="true">{esc(p["placeholder"])}</span>'
     tip = f'{p["name"]} · {why}'
-    kind = f'<span class="kind">{esc(p["tile_text"])}</span>' if p["row"] == "style" and p["tile_text"] else ""
+    kind = (f'<span class="kind">{esc(p["tile_text"])}</span>'
+            if p["tile_text"] and (p["row"] in ("style", "play") or p["row"].startswith("panels-")) else "")
     button = (f'<button class="tile {cls}" data-id="{esc(p["id"])}" title="{esc(tip)}" aria-label="{esc(tip)}"><span class="sq">{inner}'
               + (f'<span class="ok">{CHECK}</span>' if p["state"] == "ready" else "")
               + f'</span><span class="name" dir="auto">{esc(p["name"])}{kind}</span></button>')
