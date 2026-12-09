@@ -137,7 +137,12 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
     kind = "animal" if animal else "person"
     stage = f"mugshots:{name}:{style_pack}"
     seeds = seed_images(name, extra)
-    made = False
+    # A starting photo Kav made from the description is marked, so later runs still send the
+    # description (it is not the author's photo) and --force can make a better one.
+    marker = cast_dir() / name / "source.made"
+    made = marker.exists()
+    if made and force and not extra:
+        seeds = []
     if not seeds:
         if not who:
             sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
@@ -145,14 +150,29 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
         # Pocket's sourceJob: a plain studio photo from the description, so the sheet starts from a face.
         src = cast_dir() / name / "source.png"
         src.parent.mkdir(parents=True, exist_ok=True)
-        what = "One animal" if animal else "One person"
-        pose = ("The animal's head and chest, facing the camera, calm." if animal else
-                "Head and shoulders, facing the camera straight on, neutral relaxed expression, mouth closed.")
+        # Seedream text-to-image follows what comes first and treats a pose line at the end as a
+        # suggestion: a long outfit description gave a full-body shot from above (Dec 2026). So the
+        # framing leads, and is said again at the end.
+        if animal:
+            frame = ("A close-up portrait photograph of one animal's head and chest, camera at the animal's "
+                     "eye level, the head filling the upper half of a square frame, facing the camera, calm.")
+            tail = "Head and chest only, eye level, never the whole body, never seen from above."
+        else:
+            frame = ("A passport-style head-and-shoulders portrait photograph of one person: camera at eye level, "
+                     "straight on, the face filling the upper half of a square frame, cropped at mid-chest, "
+                     "neutral relaxed expression, mouth closed.")
+            tail = ("Head and shoulders only, cropped at mid-chest, camera exactly at eye level: never full body, "
+                    "never seen from above or below.")
         look = who + (" " + note if note else "")
-        prompt = (f"A plain reference photograph for a character sheet. {what}: {look} {pose} Even soft studio "
-                  f"lighting, plain light-grey seamless background, sharp focus, photorealistic, no props, no text.")
+        extra_rules = " Dressed exactly as the description says; where it names no sleeves, long sleeves." if not animal else ""
+        if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
+            extra_rules += (" Any scar or mark is old and fully healed, pale and flat, part of the skin exactly where "
+                            "the description puts it; never a fresh cut, a wound, blood or a bandage.")
+        prompt = (f"{frame} The subject: {look}{extra_rules} Even soft studio lighting, plain light-grey seamless "
+                  f"background, sharp focus, photorealistic, no props, no text. {tail}")
         if _gen(name, stage, prompt, [], "seedream", "1:1", seed, lanes.resolve("seedream"), src, "source"):
             return 1
+        marker.write_text("drawn by Kav from the description, not the author's photo\n")
         seeds, made = [src], True
     # lookOf: with the author's own photo, the photo says who this is.
     if seeds and not made:
