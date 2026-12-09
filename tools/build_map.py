@@ -305,9 +305,15 @@ def style_row(sd, repo, briefs, principals, playground=False):
     for name, p in sorted(packs.items(), key=lambda kv: (kv[0] != active, kv[0] in builtin, kv[0])):
         refs = images(p)
         kind = "built in" if name in builtin else "custom"
+        readme = read(p / "README.md")
+        title = re.match(r"#\s+(.+)", readme)
+        maker = re.search(r"Pocket Kav's gallery, made by (.+?)\.", readme)
+        if maker:
+            kind = "Pocket Kav" if maker.group(1) == "Pocket Kav" else f"by {maker.group(1)}"
+        label = title.group(1).strip() if title else name
         medium = read(p / "medium.txt").strip()
         if name != active:
-            out.append(piece("style", f"style-{name}", name, state="available", refs=refs, text=medium, source=p / "medium.txt",
+            out.append(piece("style", f"style-{name}", label, state="available", refs=refs, text=medium, source=p / "medium.txt",
                              about=[("", medium)], tile_text=kind))
             continue
         samples = [s for s in images(sd / "style" / "samples") if "old" not in s.stem]
@@ -327,7 +333,7 @@ def style_row(sd, repo, briefs, principals, playground=False):
             needs.append(need(PENDING, f"Portraits in this style still to build: {', '.join(missing)}",
                               "/kav-cast <name>" if playground else f"/kav-style {name} lock"))
         look = field(style, "The look") or medium
-        out.append(piece("style", f"style-{name}", name, needs=needs, refs=refs, gens=samples,
+        out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, gens=samples,
                          face=samples[0] if samples else (refs[0] if refs else None), text=style,
                          source=sd / "style" / "style.md", about=[("", clean(look))], tile_text=f"{kind} · in use"))
     if not out:
