@@ -136,7 +136,7 @@ Everything Kav writes here is in the **story's language** (a Hebrew story gets H
 
 ## Story
 **Protagonist:** <the name, as the story spells it>
-**Intention:** <one back-cover sentence: the protagonist, the want underneath, why it matters to them and what is lost if they fail ("…wants to write poetry again, because without poems he no longer knows who he is">
+**Intention:** <one back-cover sentence: the protagonist, the want underneath, why it matters to them and what is lost if they fail, taken from the author's text>
 **Obstacle:** <"The obstacle is: …" (Hebrew: "המכשול הוא: …"), what blocks it and how as the story opens, ≤20 words; never the ending's lesson>
 **Declared unknowns:** <optional: what the reader is deliberately never told>
 

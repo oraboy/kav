@@ -176,12 +176,12 @@ def review_html(story, lb, slug, cmdbox):
             key, text = (m.group(1), m.group(2)) if m else ("", c)
             watch = (f' <a class="watch" href="{WATCH[key]}" target="_blank" rel="noopener">{esc(lb["watch"])}</a>'
                      if key in WATCH else "")
-            lis.append(f'<li dir="auto"><span class="mk">✓</span>{inline(text)}{watch}</li>')
+            lis.append(f'<li><span class="mk">✓</span>{inline(text)}{watch}</li>')
         out.append('<ul class="checks">' + "".join(lis) + "</ul>")
     if edits:
         out.append(f'<p class="lbl">{lb["edits"]}</p><ul class="edits">' + "".join(edit_html(i, lb) for i in edits) + "</ul>")
     if notes:
-        out.append(f'<p class="lbl">{lb["notes"]}</p><ul class="notes">' + "".join(f'<li dir="auto">{inline(n)}</li>' for n in notes) + "</ul>")
+        out.append(f'<p class="lbl">{lb["notes"]}</p><ul class="notes">' + "".join(f'<li>{inline(n)}</li>' for n in notes) + "</ul>")
     if edits:
         out.append(f'<p class="alt">{lb["undo"]}</p>' + cmdbox(f"/kav-story {slug}"))
     return "".join(out) + "</section>"
