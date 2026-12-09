@@ -151,6 +151,13 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # direction have to be said again here or they never reach a styled shot.
             if who and seeds:
                 prompt += f" For reference, {name.capitalize()} is {who}."
+        # A sheet is a neutral reference: the character alone on an empty, plain ground. A style
+        # line that mentions backgrounds ("gradient-washed backgrounds") put a psychedelic
+        # rainbow behind Nero (Dec 2026), so the style is said to apply to the character only.
+        prompt += (" Background: plain, empty, a flat very light neutral grey, with no colour "
+                   "gradient, pattern, scenery, light effects or shadow shapes. The art style applies "
+                   "to how the character is drawn only, never to the background, whatever the style "
+                   "description says about backgrounds.")
         if shot in ("front", "three-quarter", "side"):
             # Seen on Seedream (Dec 2026): a barefoot side view, a chibi side view, a
             # mid-angle shot from above. Say the obvious.

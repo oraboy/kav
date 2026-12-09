@@ -56,7 +56,7 @@ A character enters loose: one portrait, a photo with the right energy, sometimes
 | | `side.png` | Full body, in profile |
 | | `source.*` | What we started from (provenance) |
 
-The Story Tool shows it as one sheet with those sections. More sections come later, each its own row on the sheet: **Expressions** (face close-ups: laughing, crying, furious…), more poses, and **Wardrobe: <outfit>** (the three poses again in that outfit). Animals get the same sheet, adapted. Sets made before this (front head-and-shoulders, smile, full-body) still bind; the Story Tool shows them under "Other views".
+Every picture on the sheet is the character alone on a plain, empty, light neutral background: the look applies to how they are drawn, never to a background. The Story Tool shows it as one sheet with those sections. More sections come later, each its own row on the sheet: **Expressions** (face close-ups: laughing, crying, furious…), more poses, and **Wardrobe: <outfit>** (the three poses again in that outfit). Animals get the same sheet, adapted. Sets made before this (front head-and-shoulders, smile, full-body) still bind; the Story Tool shows them under "Other views".
 
 ### Running intake
 
