@@ -9,14 +9,15 @@ The page follows the story's language: a Hebrew story reads right to left, with 
 - **Style** — the style squares: the pack in use and every other pack.
 - **Cast & Places** — a square for every character, location and object.
 - **Panels** — a square per chapter (and the playground's panels).
-- **Produce** — the brief, each chapter's readers, the trailer and Instagram, with their links.
+- **Production** — the brief, each chapter's readers, the trailer and Instagram, with their links.
+- **Cost** — what the story has cost so far, from `ledger.jsonl`: the running total, by step, by item and by model, and the latest pictures. Every paid picture counts, redraws, touch-ups and unpicked takes included.
 - **Notes** — every note from `pitch-inbox.md`, plus a box to drop a new thought any time.
 
 A square is green with a check when ready, grey when not; hover says why; click for a short description, what to do next as commands the author can copy, the images, links, and the source file.
 
-A playground has no Storyboard or Produce tab.
+A playground has no Storyboard or Production tab.
 
-**Every command opens the page on its own tab**: add `#<tab>` to the link (`#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce`, `#notes`). `/kav-story` opens on Story or Storyboard, `/kav-style` on Style, `/kav-cast` on Cast & Places, `/kav-panels` on Panels, `/kav-produce` on Produce, `/kav-note` on Notes. Without a hash the page opens on the tab the author last used. Old links with `#ideas` or `#overview` still work.
+**Every command opens the page on its own tab**: add `#<tab>` to the link (`#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce`, `#cost`, `#notes`). `/kav-story` opens on Story or Storyboard, `/kav-style` on Style, `/kav-cast` on Cast & Places, `/kav-panels` on Panels, `/kav-produce` on Production, `/kav-note` on Notes. Without a hash the page opens on the tab the author last used. Old links with `#ideas` or `#overview` still work.
 
 It is how the author sees what exists, what's missing, and where to put an idea. The files are the truth; the Story Tool is a picture of them, rebuilt from scratch every time.
 

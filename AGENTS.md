@@ -79,12 +79,12 @@ The story page has one tab per step, in process order. The author can open any t
 | **Style** | Pick or register a style. It is judged on the first character's sheet in Cast; a sample scene on request. |
 | **Cast & Places** | One card per character, place and object: a 1–2 line summary, the reference photos and the styled reference shots that keep panels consistent. |
 | **Panels** | Panel by panel: each drawn in two options, A (the plain reading) and B (a bolder one); the author picks, then the next panel, or says **run with it** and Kav draws the rest. Lettering follows, with a check pass. Or **Run with it**: one image per panel for the whole chapter, alternatives on request. |
-| **Produce** | Chapter readers, the brief, the trailer and Instagram posts. |
+| **Production** | Chapter readers, the brief, the trailer and Instagram posts. |
 | **Notes** | The author's notes, any time. Kav reads them at every step. |
 
 The hierarchy is **Story > Chapter > Scene > Panel**. The fortune curve lives at the story level and each chapter is a point on it. Intention and obstacle exist for the story and for each chapter. There are three ways to start (full story, outline then chapter 1, chapter 1 only) and two side doors (a playground, and "write me a story"). All of it: `docs/craft/story-hierarchy.md`.
 
-The author always knows where they are: **Story ▸ Storyboard ▸ Style ▸ Cast & Places ▸ Panels ▸ Produce**, and inside Panels, which chapter.
+The author always knows where they are: **Story ▸ Storyboard ▸ Style ▸ Cast & Places ▸ Panels ▸ Production ▸ Cost**, and inside Panels, which chapter.
 
 Full detail: `docs/process.md`. Hierarchy: `docs/craft/story-hierarchy.md`. Craft: `docs/craft/`. Know-how: `docs/know-how/`. Templates: `docs/templates.md`.
 
@@ -130,7 +130,7 @@ python3 tools/build_readers.py --story <slug> --chapters chNN --title "..." --ou
 python3 tools/build_trailer.py --story <slug> [--statics]
 python3 tools/build_cover.py --story <slug> --portrait-char <name> --scene-image <path>
 python3 tools/new_story.py <slug> --title "…"     # set up a new story's folder (never by hand)
-python3 tools/build_map.py --story <slug>          # the Story Tool: Story, Storyboard, Style, Cast & Places, Panels, Produce, Notes
+python3 tools/build_map.py --story <slug>          # the Story Tool: Story, Storyboard, Style, Cast & Places, Panels, Production, Cost, Notes
 python3 tools/instagram.py auth | draft | post <plan.json> [--yes] | link | stats --story <slug>
 python3 tools/report.py [--names]                  # how far this install has got, for /kav-start report
 python3 tools/chrome.py

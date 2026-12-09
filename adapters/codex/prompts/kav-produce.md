@@ -1,5 +1,5 @@
 ---
-description: "The Produce tab — everything that takes a drawn story to readers. Build and publish the readers for every drawn chapter and the brief, close the book, build the trailer deck and its Instagram carousel, post panels to the author's Instagram, and read how the posts did. Use when the author types /kav-produce [readers|brief|trailer|post|numbers], says \"publish the story\", \"put it online\", \"build the readers\", \"share it\", \"the trailer\", \"post this to Instagram\", \"how did chapter 2 do\", \"what are readers saying\", or the book is finished."
+description: "The Production tab — everything that takes a drawn story to readers. Build and publish the readers for every drawn chapter and the brief, close the book, build the trailer deck and its Instagram carousel, post panels to the author's Instagram, and read how the posts did. Use when the author types /kav-produce [readers|brief|trailer|post|numbers], says \"publish the story\", \"put it online\", \"build the readers\", \"share it\", \"the trailer\", \"post this to Instagram\", \"how did chapter 2 do\", \"what are readers saying\", or the book is finished."
 argument-hint: "[readers | brief | trailer | post <chNN [panels]> | numbers [question]] [--story <slug>]"
 ---
 

@@ -14,7 +14,7 @@ slug: <slug> · start: <full story | outline then chapter 1 | chapter 1 only | p
 
 ## Progress
 *(docs/know-how/progress.md — read first, written last)*
-Tab: <Story | Storyboard | Style | Cast & Places | Panels | Produce> · <where inside it, e.g. "Panels · ch02 · picks">
+Tab: <Story | Storyboard | Style | Cast & Places | Panels | Production | Cost> · <where inside it, e.g. "Panels · ch02 · picks">
 Chapters: <ch01 published · ch02 picks · ch03 storyboard approved · ch04–06 not written yet>
 Next gate: <the decision the author owes>
 
@@ -26,7 +26,7 @@ Next gate: <the decision the author owes>
 | Style | empty · samples · locked <date> · stale | |
 | Cast & Places | <n> of <m> characters ready · <n> places | |
 | Panels | see Chapters | |
-| Produce | <brief published · trailer · readers ch01–02> | |
+| Production | <brief published · trailer · readers ch01–02> | |
 
 ## Chapters
 | Ch | Storyboard | Cold read · scenes | Panels | Lettering | Cold read · pages | Pages + readers | Run with it | Stale — why |

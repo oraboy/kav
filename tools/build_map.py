@@ -3,9 +3,9 @@
 
 Tabs: Story (the author's story as Kav understands it: summary, the curve, intention and
 obstacle, Kav's review and the changes it made), Storyboard (each chapter's scenes, links
-and panel splits), Style, Cast & Places, Panels (chapters and the playground), Produce
+and panel splits), Style, Cast & Places, Panels (chapters and the playground), Production, Cost
 (brief, readers, trailer, Instagram) and Notes (the pitch inbox, plus a box to pin a new
-one). A playground has no Storyboard or Produce tab. Open a tab directly with #story,
+one). A playground has no Storyboard or Production tab. Open a tab directly with #story,
 #storyboard, #style, #cast, #panels, #produce or #notes (#ideas and #overview still work).
 
 On the Style, Cast & Places and Panels tabs a square shows a piece and its name, green
@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import html
 import json
+import time
 import re
 import subprocess
 import sys
@@ -629,6 +630,80 @@ def chapter_panel_rows(sd):
     return out
 
 
+def cost_tab(sd):
+    """The Cost tab: what this story has cost so far, from ledger.jsonl (every paid generation is
+    recorded the moment it is requested: redraws, touch-ups and takes nobody picked included)."""
+    rows_ = []
+    for line in read(sd / "ledger.jsonl").splitlines():
+        try:
+            rows_.append(json.loads(line))
+        except ValueError:
+            continue
+    ok = [r for r in rows_ if r.get("outcome") == "ok"]
+    if not ok:
+        return ('<section><h2>Cost</h2><p class="none">Nothing paid for yet. Every picture Kav draws for this story '
+                'is counted here as it is made.</p></section>')
+
+    def step(stage):
+        st = stage or ""
+        if st.startswith(("mugshots:", "touch-up:")):
+            return "Cast"
+        if st.startswith(("locations:", "objects:", "plate:")):
+            return "Places & objects"
+        m = re.match(r"ch(\d+)", st)
+        if m:
+            return f"Panels · chapter {int(m.group(1))}"
+        if st.startswith(("style", "sample", "welcome")):
+            return "Style"
+        if st.startswith("playground"):
+            return "Playground"
+        return "Other"
+
+    def item(stage):
+        parts = (stage or "").split(":")
+        return parts[1] if len(parts) > 1 else (parts[0] or "?")
+
+    def money(x):
+        return f"${x:,.2f}"
+
+    total = sum(r.get("price") or 0 for r in ok)
+    by_step, by_item, by_model = {}, {}, {}
+    for r in ok:
+        pr = r.get("price") or 0
+        st = step(r.get("stage"))
+        for d, k in ((by_step, st), (by_item, (st, item(r.get("stage")))),
+                     (by_model, r.get("lane") or "?")):
+            e = d.setdefault(k, [0, 0.0])
+            e[0] += 1
+            e[1] += pr
+
+    def table(head, data, label):
+        body = "".join(f'<tr><td dir="auto">{esc(label(k))}</td><td>{n}</td><td>{money(c)}</td></tr>'
+                       for k, (n, c) in sorted(data.items(), key=lambda kv: -kv[1][1]))
+        return (f'<h3>{head}</h3><table class="cost"><thead><tr><th></th><th>Pictures</th><th>Cost</th></tr></thead>'
+                f'<tbody>{body}</tbody></table>')
+
+    names = {"seedream": "Seedream 4.5", "nanobanana": "Nano Banana Pro"}
+    latest = "".join(
+        f'<tr><td>{time.strftime("%d %b %H:%M", time.localtime(r.get("at", 0)))}</td><td dir="auto">{esc(step(r.get("stage")))}'
+        f' · {esc(item(r.get("stage")))}{(" · " + esc(r["line"])) if r.get("line") and len(r["line"]) < 30 else ""}</td>'
+        f'<td>{money(r.get("price") or 0)}</td></tr>' for r in sorted(ok, key=lambda r: -r.get("at", 0))[:15])
+    unpriced = sum(1 for r in ok if not r.get("price"))
+    failed = len(rows_) - len(ok)
+    notes = []
+    if unpriced:
+        notes.append(f"{unpriced} picture(s) came from a tool with no known price and count as $0.")
+    if failed:
+        notes.append(f"{failed} request(s) failed and are not counted.")
+    return (f'<section><h2>Cost</h2><p class="costtotal"><b>{money(total)}</b> so far · {len(ok)} pictures</p>'
+            f'<p class="hint">Every picture Kav has drawn for this story, redraws, touch-ups and takes you didn\'t '
+            f'pick included. A provider\'s bill covers the whole account, so it won\'t match. {" ".join(notes)}</p>'
+            + table("By step", by_step, lambda k: k)
+            + table("By item", by_item, lambda k: f"{k[0]} · {k[1]}")
+            + table("By model", by_model, lambda k: names.get(k, k))
+            + f'<h3>Latest</h3><table class="cost latest"><tbody>{latest}</tbody></table></section>')
+
+
 # --- page ----------------------------------------------------------------------
 
 def hints(slug):
@@ -677,6 +752,7 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
 .pickbtn:disabled{opacity:.6}
 .pickrow{display:flex;flex-wrap:wrap;gap:8px}
+.cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.costtotal{font-size:1.4em;margin:4px 0}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
 .opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
 .hint .cmd{display:inline-block}
@@ -819,7 +895,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;if(!lb.hidden){closeLb();return}if(!panel.hidden)closePanel()});
 const tabs=document.querySelectorAll('.tabs button');
 const ids=[...tabs].map(t=>t.dataset.tab);
-const alias={ideas:'notes',overview:'story',map:'story',cast:'cast',places:'cast',locations:'cast',chapters:'panels',publish:'produce'};
+const alias={ideas:'notes',overview:'story',map:'story',cast:'cast',places:'cast',locations:'cast',chapters:'panels',publish:'produce',production:'produce',costs:'cost',spend:'cost'};
 function pick(x){x=(x||'').replace('#','');x=alias[x]&&ids.includes(alias[x])?alias[x]:x;return ids.includes(x)?x:null}
 function show(id,push){tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);document.getElementById('tab-'+t.dataset.tab).hidden=!on});
 panel.hidden=true;try{localStorage.setItem('kav-tab',id)}catch(e){}if(push)history.replaceState(null,'','#'+id)}
@@ -1049,7 +1125,8 @@ def main():
             ("style", "Style", section("style")),
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
-            ("produce", "Produce", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in))]
+            ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in)),
+            ("cost", "Cost", cost_tab(sd))]
     tabs = [(k, tl.get(k, lbl), body) for k, lbl, body in tabs if body is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)
     global DETAIL_PX

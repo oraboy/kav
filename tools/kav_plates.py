@@ -101,11 +101,20 @@ def build_plate(loc, shot, photo, style_pack, seed=11, provider=None, camera=Non
     prompt = FRAME.format(n=len(refs), medium=medium)
     if camera:
         prompt = prompt.replace("from the same viewpoint.", f"{camera.rstrip('.')}.")
-    img, _ = lanes.generate(prompt, refs, lane="seedream",
-                            size=(2304, 1728), seed=seed, provider=provider)
+    import ledger
+    from kav_refs import current_story
     out = plate_path(loc, shot)
+    try:
+        img, via = lanes.generate(prompt, refs, lane="seedream",
+                                  size=(2304, 1728), seed=seed, provider=provider)
+    except Exception as e:
+        ledger.record(current_story(), stage=f"plate:{loc}", tool="kav_plates.py", provider=provider,
+                      lane="seedream", seed=seed, outcome="error", error=e, line=shot)
+        raise
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(img)
+    ledger.record(current_story(), stage=f"plate:{loc}", tool="kav_plates.py", provider=via,
+                  lane="seedream", seed=seed, file=out, line=shot)
     return out
 
 

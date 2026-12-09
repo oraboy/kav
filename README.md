@@ -105,7 +105,7 @@ Kav roughly follows this process, but it adapts to your way of working too. Tell
 3. **Style** — pick a look (Pocket Kav's, or your own); you judge it on your first character's sheet
 4. **Cast & Places** — characters, places and objects, with reference images that keep panels consistent
 5. **Panels** — panel by panel, two options each (A plain, B bolder) to pick from, or "run with it" for the rest; then lettering and pages
-6. **Produce** — readers per chapter, the brief, a trailer deck, Instagram posts
+6. **Production** — readers per chapter, the brief, a trailer deck, Instagram posts
 
 Your story page has a tab for each step, plus Notes for any idea at any time.
 

@@ -1,4 +1,4 @@
-"""The Story, Storyboard and Produce tabs of the story page (Kav 2.0).
+"""The Story, Storyboard and Production tabs of the story page (Kav 2.0).
 
 Read from the story's files: story.md (summary, shape and curve, intention and obstacle,
 the review), storyboard/chNN.md (scenes, links, panel splits, issues), story-state.md

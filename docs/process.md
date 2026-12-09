@@ -84,7 +84,7 @@ Styled reference shots are built once the style is locked. Cast & Places and Sty
 
 **Produces:** `chapters/chNN/panels/` (plan, batches, candidates, reviews, lettering, finished panels) · `chapters/chNN/cold-reads/<date>-pages.md` · `chapters/chNN/pages/`
 
-## 6 · Produce — readers, brief, trailer, Instagram
+## 6 · Production — readers, brief, trailer, Instagram
 
 **Command:** `/kav-produce` (`readers`, `brief`, `trailer`, `post`, `numbers`)
 
