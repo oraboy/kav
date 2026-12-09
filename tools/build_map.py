@@ -532,7 +532,7 @@ def hints(slug):
     return {"cast": ("To add someone", "/kav-cast <name>"),
             "location": ("To add a place", "/kav-cast <place>"),
             "object": ("To add an object", "/kav-cast <object>"),
-            "style": ("To add a look, with 2–5 images", "/kav-style <name>"),
+            "style": ("To add a new look", "/kav-style <name>"),
             "story": ("To change the story", f"/kav-story {slug}"),
             "chapter": ("To draw the next chapter", "/kav-panels <NN>"),
             "play": ("To make another panel", "/kav-panels panel")}
