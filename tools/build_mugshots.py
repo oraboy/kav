@@ -151,6 +151,12 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # direction have to be said again here or they never reach a styled shot.
             if who and seeds:
                 prompt += f" For reference, {name.capitalize()} is {who}."
+        if shot in ("front", "three-quarter", "side"):
+            # Seen on Seedream (Dec 2026): a barefoot side view, a chibi side view, a
+            # mid-angle shot from above. Say the obvious.
+            prompt += (" Camera at eye level. Natural adult body proportions, the head in "
+                       "proportion to the body, never chibi or big-headed. A person is fully "
+                       "dressed, shoes on their feet.")
         if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
             # "an old scar above the ear" came back as a plaster on the forehead: say what a mark is
             prompt += (" Any scar or mark in the description is part of the skin, healed and old, "
