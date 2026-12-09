@@ -93,7 +93,7 @@ Before anything is drawn, every panel gets **two options**, so the author picks 
 
 The author can stop after any panel and come back later: `chapter-state.md` says which panel is next.
 
-**On the Story Tool, each panel is one square, in reading order, named Panel 1, Panel 2… never `s1p3` or `p01-panel3`.** The lettering spec's `"panel"` field must name the take it letters (`candidates/s1p3-2.png`): that is what ties the plan id, the take and the lettered file into one panel. A take Kav redraws on its own judgment goes to `candidates/_aside/`, never left beside the A/B takes, so it is never shown as the alternative. Taps arrive in `picks` as `kind: panel` with these values: `<NN> <id> A|B` (pick), `<NN> next`, `<NN> run one` / `<NN> run two`, `<NN> <id> use A|B` (switch to the other option: letter it, re-lay the page), `<NN> <id> draw A|B` (draw the other option and show both), `<NN> <id> reroll: <what to change>` (redraw that panel with the change, then show it beside the current one).
+**On the Story Tool, each panel is one square, in reading order, named Panel 1, Panel 2… never `s1p3` or `p01-panel3`.** The lettering spec carries `"plan": "<id>"` and its `"panel"` field names the take it letters (`candidates/s1p3-2.png`): that is what ties the plan id, the take and the lettered file into one panel. The Panels tab shows each chapter as its pages, from `pages/layout.json` (rows and cell widths, right to left for an RTL book), with no text on or under the panels; before the layout exists, the plan in rows of three cells. Check it with `python3 tests/test_panels_tab.py <fixture.zip>` after changing the Story Tool. A take Kav redraws on its own judgment goes to `candidates/_aside/`, never left beside the A/B takes, so it is never shown as the alternative. Taps arrive in `picks` as `kind: panel` with these values: `<NN> <id> A|B` (pick), `<NN> next`, `<NN> run one` / `<NN> run two`, `<NN> <id> use A|B` (switch to the other option: letter it, re-lay the page), `<NN> <id> draw A|B` (draw the other option and show both), `<NN> <id> reroll: <what to change>` (redraw that panel with the change, then show it beside the current one).
 
 The author can rewrite an option in their own words; keep their words in the line. Write each panel's options into the batch as `line` / `idea_a` and `line_b` / `idea_b` (Stage C). **Both lines follow every prompting rule** (scene state, faces, cast names, position, no text in the image), and **both must name at least one cast member** so references bind: a B that shows only hands names whose hands ("{Nero}'s hands on the envelope, extreme close-up").
 
@@ -198,6 +198,7 @@ Spec shape (see the tool's examples in `tools/examples/`):
 ```json
 {
   "story": "<slug>",
+  "plan": "s1p1",
   "panel": "chapters/chNN/panels/candidates/s1p1-2.png",
   "size": [2304, 2880],
   "style": {"caption": {"fill": "#1b2740", "color": "#f4ecd6", "size": 76}},
