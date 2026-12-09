@@ -1014,6 +1014,9 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pcell.empty{background:transparent;border:2px dashed #4a505c}
 .pcell:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .pcell .dot{position:absolute;top:8px;inset-inline-start:8px;width:14px;height:14px;border-radius:50%;background:#f0b429;box-shadow:0 0 0 3px #11151c}
+.pcell .req{position:absolute;bottom:8px;inset-inline-end:8px;background:#f0b429;color:#1d2330;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px}
+.reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
+.reqs{background:#fff4d6;color:#5a4300;border-radius:8px;padding:8px 14px;margin:0 0 12px}.reqs h4{color:#5a4300}
 .cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;min-width:170px;display:flex;flex-direction:column;gap:4px}.kv{font-family:var(--display);font-size:3em;line-height:1;font-weight:700}.kl{color:var(--soft);font-size:.95em}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
 .opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
@@ -1116,7 +1119,7 @@ const panel=document.getElementById('panel'),body=document.getElementById('panel
 document.querySelectorAll('.tile,.pcell').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('d-'+b.dataset.id);if(!s)return;
 last=b;body.innerHTML=s.innerHTML;panel.hidden=false;panel.scrollTop=0;
 const a=body.querySelector('.about'),m=body.querySelector('.more');if(a&&m)m.hidden=a.scrollHeight<=a.clientHeight+2;
-panel.querySelector('.close').focus()}));
+panel.querySelector('.close').focus();if(typeof showWaiting==='function')showWaiting()}));
 function closePanel(){panel.hidden=true;if(last)last.focus()}
 const lb=document.getElementById('lb');let lbSet=[],lbAt=0;
 function showLb(i){lbAt=(i+lbSet.length)%lbSet.length;const im=lbSet[lbAt];lb.querySelector('img').src=im.src;
@@ -1156,6 +1159,32 @@ async function pickIt(b){
   }catch(e){await copy()}
   finally{b.disabled=false}
 }
+// Requests the author sent from the Story Tool and Kav hasn't collected yet: shown on the panel
+// and in its drill-down, so the author sees they were received.
+let waiting={};
+function paintWaiting(){
+  document.querySelectorAll('.pcell .req').forEach(x=>x.remove());
+  const total=Object.values(waiting).reduce((a,b)=>a+b.length,0);
+  const ban=document.getElementById('reqbanner');
+  if(ban){ban.hidden=!total;ban.textContent=total?(total===1?'1 request is':total+' requests are')+' waiting for Kav. Kav picks them up on your next message in the chat, even just "go".':''}
+  for(const id in waiting){const c=document.querySelector('.pcell[data-id="'+id+'"]');
+    if(c){const r=document.createElement('span');r.className='req';r.textContent='Sent to Kav';c.append(r)}}
+  showWaiting();
+}
+function showWaiting(){
+  if(panel.hidden||!last)return;const id=last.dataset.id,box=body.querySelector('.reqs');if(box)box.remove();
+  const w=waiting[id];if(!w||!w.length)return;
+  const d=document.createElement('div');d.className='reqs';const h=document.createElement('h4');h.textContent='Sent to Kav, waiting';d.append(h);
+  w.forEach(t=>{const p=document.createElement('p');p.dir='auto';p.textContent=t;d.append(p)});
+  const n=document.createElement('p');n.className='alt';n.textContent='Kav picks this up on your next message in the chat.';d.append(n);
+  const nav=body.querySelector('.pvnav');(nav?nav.after(d):body.prepend(d));
+}
+(async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+  db.collection('picks').onSnapshot(s=>{waiting={};s.docs.forEach(d=>{const v=d.data()||{};if(v.done||v.kind!=='panel')return;
+    const m=String(v.value||'').match(/^(?:ch)?(\\d+)\\s+(s\\d+p\\d+)\\s*(.*)$/);if(!m)return;
+    const id='ch'+m[1].padStart(2,'0')+'-'+m[2];const what=m[3].replace(/^reroll:\\s*/,'Re-roll: ').replace(/^use ([AB])$/,'Use option $1').replace(/^draw ([AB])$/,'Draw option $1').replace(/^([AB])$/,'Pick $1');
+    (waiting[id]=waiting[id]||[]).push(what)});paintWaiting()},()=>{});
+}catch(e){}})();
 function goPanel(id){const t=document.querySelector('.pcell[data-id="'+id+'"],.tile[data-id="'+id+'"]');if(t)t.click()}
 panel.addEventListener('change',e=>{const t=e.target.closest('.pvtoggle');if(!t)return;
   const v=body.querySelector('.pvbig');v.querySelector('.pvl').hidden=!t.checked;v.querySelector('.pvc').hidden=t.checked});
@@ -1383,7 +1412,7 @@ def main():
                 + (f'<div class="grid">{"".join(tile(p) for p in rows[k])}</div>' if rows[k] else '<p class="none">None yet</p>')
                 + "</section>")
 
-    panels = ""
+    panels = '<p id="reqbanner" class="reqbanner" role="status" hidden></p>'
     if not playground:
         for chp in chapters:
             h, pcs = chapter_view(sd, chp)

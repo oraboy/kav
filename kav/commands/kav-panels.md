@@ -275,7 +275,7 @@ Then the chapter. Save to `cold-reads/<date>-pages.md`; update the ledger and `s
 
 Adding a beat at this stage costs images. Make the cheaper version — a caption or a line on an existing panel — one of the two fixes where it honestly solves the issue: worse craft, real money saved, their call.
 
-**GATE on the chapter:** the author reads it end to end in a reader. On lock:
+**GATE on the chapter:** the author reads it end to end in a reader. Before locking, collect the Story Tool (`picks` with `done: false` for this chapter: re-rolls, switches, the other option): a chapter with requests waiting is not locked, whatever the author's last word was. On lock:
 - Update the chapter's rows in `story-state.md`, including its approvals — mark it **on inertia** if the yes came back without comment, and list the defaults that rode along
 - Close the `reader-ledger.md` rows this chapter paid; carry the rest forward as OPEN
 - Append this chapter's events to the locations' History
