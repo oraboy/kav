@@ -965,7 +965,7 @@ def main():
     if playground or play:
         panels += section("play")
     lang = story_page.story_lang(sd)
-    tl = story_page.TABS.get(lang, {})
+    tl = {}  # tab names stay in English whatever the story's language
     tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground)
              + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
             ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
@@ -993,9 +993,9 @@ def main():
 
 def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en"):
     nav = "".join(f'<button role="tab" data-tab="{k}" aria-selected="false">{lbl}</button>' for k, lbl, _ in tabs)
-    nav += (f'<button role="tab" data-tab="notes" aria-selected="false">{story_page.TABS.get(lang, {}).get("notes", "Notes")}'
+    nav += (f'<button role="tab" data-tab="notes" aria-selected="false">Notes'
             f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
-    d = ' dir="rtl"' if story_page.is_rtl(lang) else ""
+    d = ""  # the interface reads left to right; story text carries its own direction (dir="auto")
     panes = "".join(f'<div id="tab-{k}" class="tabpanel" role="tabpanel"{d if k in ("story", "storyboard") else ""} hidden>{body}</div>' for k, _, body in tabs)
     panes += f'<div id="tab-notes" role="tabpanel" hidden>{ideas_html}</div>'
     details = "".join(detail(p) for ps in rows.values() for p in ps)

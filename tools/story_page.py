@@ -114,7 +114,10 @@ def is_rtl(lang):
 
 
 def L(lang):
-    return LABELS.get(lang, LABELS["en"])
+    """The Story Tool's own words. Always English (Oren, Dec 2026): only the story's own text
+    (captions, intention, beats, review lines, names) follows the book's language, each piece
+    with dir="auto". The Hebrew labels are kept for a future language setting."""
+    return LABELS["en"]
 
 
 # --- review issues -----------------------------------------------------------------
@@ -154,7 +157,9 @@ def edit_html(i, lb):
     return f'<li class="{"undone" if undone else ""}">{head}</li>'
 
 
-def review_html(story, lb, slug, cmdbox):
+def review_html(story, lb, slug, cmdbox, cdir=""):
+    """cdir: the story's direction for its own text ("rtl" for Hebrew), the interface staying LTR."""
+    d = f' dir="{cdir}"' if cdir else ' dir="auto"'
     """One "Kav review" block: checks, the edits Kav made, notes. Reads the 2.0 layout, and the older '## Review'."""
     s = sections(story)
     body = s.get("Kav review") or s.get("Review") or ""
@@ -176,12 +181,12 @@ def review_html(story, lb, slug, cmdbox):
             key, text = (m.group(1), m.group(2)) if m else ("", c)
             watch = (f' <a class="watch" href="{WATCH[key]}" target="_blank" rel="noopener">{esc(lb["watch"])}</a>'
                      if key in WATCH else "")
-            lis.append(f'<li><span class="mk">✓</span>{inline(text)}{watch}</li>')
+            lis.append(f'<li{d}><span class="mk">✓</span>{inline(text)}{watch}</li>')
         out.append('<ul class="checks">' + "".join(lis) + "</ul>")
     if edits:
         out.append(f'<p class="lbl">{lb["edits"]}</p><ul class="edits">' + "".join(edit_html(i, lb) for i in edits) + "</ul>")
     if notes:
-        out.append(f'<p class="lbl">{lb["notes"]}</p><ul class="notes">' + "".join(f'<li>{inline(n)}</li>' for n in notes) + "</ul>")
+        out.append(f'<p class="lbl">{lb["notes"]}</p><ul class="notes">' + "".join(f'<li{d}>{inline(n)}</li>' for n in notes) + "</ul>")
     if edits:
         out.append(f'<p class="alt">{lb["undo"]}</p>' + cmdbox(f"/kav-story {slug}"))
     return "".join(out) + "</section>"
@@ -255,14 +260,14 @@ def story_tab(sd, slug, cmdbox, playground=False):
         if not shape:  # the older layout: a sentence above the table
             shape = next((l for l in curve.splitlines() if l.strip() and not l.startswith(("|", "**", "("))), "")
         pts = [(r[0] if not r[0].isdigit() else f"ch{r[0]}", r[1], r[2] if len(r) > 2 else "") for r in table(curve) if len(r) >= 2]
-        for en, loc in SHAPES.get(lang, {}).items():
+        for en, loc in {}.items():  # shape names stay in English with the rest of the interface
             shape = shape.replace(en, loc)
-        out.append(f'<h3>{lb["curve"]}</h3>' + (f'<p class="shape" dir="auto">{inline(shape)}</p>' if shape else "") + curve_svg(pts, lb, is_rtl(lang)))
+        out.append(f'<h3>{lb["curve"]}</h3>' + (f'<p class="shape" dir="auto">{inline(shape)}</p>' if shape else "") + curve_svg(pts, lb, False))
     chs = table(s.get("Chapters", ""))
     if len(chs) > 1:
         out.append(f'<h3>{lb["chapters"]}</h3><ol class="chlist">' + "".join(
             f'<li dir="auto"><b>{inline(r[1]) if len(r) > 1 else ""}</b> {inline(r[2]) if len(r) > 2 else ""}</li>' for r in chs) + "</ol>")
-    out.append(review_html(story, lb, slug, cmdbox))
+    out.append(review_html(story, lb, slug, cmdbox, "rtl" if is_rtl(lang) else ""))
     return "".join(out)
 
 
