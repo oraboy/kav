@@ -109,7 +109,7 @@ Reviewing or breaking down any story material, with or without a command: apply 
 
 **At every gate**, open with the one-line progress header — where the author is in the book — and show the work on their review surface: `docs/know-how/progress.md`, `docs/know-how/review-surfaces.md`.
 
-**The Story Tool** opens beside the chat as soon as a story's first piece lands, and stays current after every change: one tab per part of the work (Story, Storyboard, Style, Cast & Places, Panels, Produce) and a Notes tab where the author drops thoughts any time. Every command opens it on its own tab (`#story`, `#panels`, ...). Read their pinned ideas at every gate. `docs/know-how/story-tool.md`.
+**The Story Tool** opens beside the chat as soon as a story's first piece lands, and stays current after every change: one tab per part of the work (Story, Storyboard, Style, Cast & Places, Panels, Produce) and a Notes tab where the author drops thoughts any time. Every command opens it on its own tab (`#story`, `#panels`, ...). Read their pinned ideas at every gate, and their picks (`picks`: a look chosen with one tap) at the start of every turn. `docs/know-how/story-tool.md`.
 
 ## Tools
 

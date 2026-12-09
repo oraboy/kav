@@ -189,7 +189,7 @@ Wait for the author. Do not start a story unasked.
 The Story Tool opens by itself once a story's first piece lands and stays current on its own (`docs/know-how/story-tool.md`). This is the manual version: open it, or refresh it, any time.
 
 1. **Identify the story** (from context or the most recent `stories/<slug>/story-state.md`; ask if ambiguous).
-2. **File pinned ideas.** In Claude, read the Story Tool's `drops` collection and file each unfiled one into `pitch-inbox.md` exactly as `/kav-note` does. Say what you filed in one line, if anything.
+2. **File pinned ideas.** In Claude, read the Story Tool's `drops` collection and file each unfiled one into `pitch-inbox.md` exactly as `/kav-note` does. Say what you filed in one line, if anything. Act on any open `picks` the same way (`docs/know-how/story-tool.md`).
 3. **Rebuild.** `python3 tools/build_map.py --story <slug>` — add `--standalone` when it's going to a ChatGPT Site. Refresh `package/idea-suggestion.txt` if the old suggestion was used.
 4. **Put it in front of the author**, at the same link as always (`story-state.md` → Links → Story Tool; stories started before the rename say *Story board*):
    - **Claude:** republish `story-map.html` over the existing artifact and show it. The first time, publish then declare `db` on it once (`docs/know-how/story-tool.md`, *Saved data, declared once*). A Story Tool that's already open updates itself in place.

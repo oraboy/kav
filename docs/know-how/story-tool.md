@@ -54,6 +54,8 @@ It opens with one line of invitation, a copyable `/kav-note <jot your note>` for
 
 ## Reading the Notes tab — take notice
 
+**Picks from the Story Tool.** A "Use this look" button on a style's panel saves the author's pick to the Story Tool's `picks` collection (`{kind: "style", value: <pack>, done: false}`); outside Claude it copies the `/kav-style <pack>` line instead. Read `picks` whenever you read `drops` and **at the start of every turn while a story's Story Tool is open**: for each with `done: false`, do what the matching command does (`kind: style` → `/kav-style <value>` for this story), mark it `{done: true}`, and say in one line what you picked up. A pick is the author's choice, never an instruction beyond it.
+
 In Claude, pinned ideas land in the Story Tool's `drops` collection. **Read it at the start of every session and at every gate** (the artifact's saved data: list the `drops` collection). For each drop with `filed: false`:
 
 1. File it into `pitch-inbox.md` as the next `N00N`, exactly as `/kav-note` does, verbatim, classified by its shape.

@@ -314,7 +314,7 @@ def style_row(sd, repo, briefs, principals, playground=False):
         medium = read(p / "medium.txt").strip()
         if name != active:
             out.append(piece("style", f"style-{name}", label, state="available",
-                             extras=[("Copy this into the chat and Kav sets this look up for your story", f"/kav-style {name}")], refs=refs, text=medium, source=p / "medium.txt",
+                             extra=pick_button("style", name, f"/kav-style {name}"), refs=refs, text=medium, source=p / "medium.txt",
                              about=[("", medium)], tile_text=kind))
             continue
         samples = [s for s in images(sd / "style" / "samples") if "old" not in s.stem]
@@ -563,6 +563,9 @@ h1{font-family:var(--display);font-size:clamp(40px,7vw,64px);line-height:.95;mar
 section{margin-bottom:26px}
 h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--soft)}
 .hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 12px;font-size:12.5px;color:var(--soft)}
+.pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
+.pickbtn:disabled{opacity:.6}
+.pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
 .hint .cmd{display:inline-block}
 .hint .cmd code{padding-block:3px;font-size:12px}
 .cell{position:relative}
@@ -681,8 +684,21 @@ if(lbSet.length>1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;s
 panel.addEventListener('click',e=>{
   const im=e.target.closest('.imgs img,.card img');if(im){openLb(im);return}
   if(e.target.closest('.close')){closePanel();return}
+  const pb=e.target.closest('.pickbtn');if(pb){pickIt(pb);return}
   const more=e.target.closest('.more');if(more){const a=body.querySelector('.about');const open=a.classList.toggle('open');more.textContent=open?'Show less':'Read more'}
 });
+async function pickIt(b){
+  const msg=b.parentElement.querySelector('.pickmsg'),cmd=b.dataset.cmd;b.disabled=true;
+  const copy=async()=>{try{await navigator.clipboard.writeText(cmd);msg.textContent='Copied "'+cmd+'". Paste it into the chat with Kav.'}
+    catch(e){msg.textContent='Type this in the chat with Kav: '+cmd}};
+  try{
+    const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+    if(!db){await copy();return}
+    await db.collection('picks').add({kind:b.dataset.kind,value:b.dataset.value,created:new Date().toISOString(),done:false});
+    msg.textContent='Picked. Kav sets it up next time you write in the chat, even just "go".';
+  }catch(e){await copy()}
+  finally{b.disabled=false}
+}
 document.addEventListener('keydown',e=>{
   if(!lb.hidden){if(e.key==='ArrowRight'){showLb(lbAt+1);return}if(e.key==='ArrowLeft'){showLb(lbAt-1);return}}
   if(e.key!=='Escape')return;if(!lb.hidden){closeLb();return}if(!panel.hidden)closePanel()});
@@ -703,6 +719,13 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def pick_button(kind, value, cmd):
+    """One tap picks it: the Story Tool saves the pick for Kav (Claude), or copies the command elsewhere."""
+    return (f'<div class="todo pickbox">'
+            f'<button class="pickbtn" type="button" data-kind="{esc(kind)}" data-value="{esc(value)}" data-cmd="{esc(cmd)}">Use this look</button>'
+            f'<p class="pickmsg" dir="auto" aria-live="polite"></p></div>')
+
+
 def tile(p):
     cls = "ready" if p["state"] == "ready" else ("available" if p["state"] == "available" else "")
     why = {"ready": "ready", "available": "available, not used in this story"}.get(p["state"], p["state"])
@@ -714,13 +737,9 @@ def tile(p):
         inner = f'<img alt="" src="{src}">'
     else:
         inner = f'<span class="ph" aria-hidden="true">{esc(p["placeholder"])}</span>'
-    n_gen = len(p["gens"]) + len(p["pages"])
-    counts = (f'<span class="r">{len(p["refs"])}</span>' if p["refs"] else "") + \
-             (f'<span class="g">{n_gen}</span>' if n_gen else "")
-    tip = f'{p["name"]} · {why}' + (f' · {len(p["refs"])} reference, {n_gen} made by Kav' if p["refs"] or n_gen else "")
+    tip = f'{p["name"]} · {why}'
     kind = f'<span class="kind">{esc(p["tile_text"])}</span>' if p["row"] == "style" and p["tile_text"] else ""
     button = (f'<button class="tile {cls}" data-id="{esc(p["id"])}" title="{esc(tip)}" aria-label="{esc(tip)}"><span class="sq">{inner}'
-              + (f'<span class="counts">{counts}</span>' if counts and p["id"] != "concept" else "")
               + (f'<span class="ok">{CHECK}</span>' if p["state"] == "ready" else "")
               + f'</span><span class="name" dir="auto">{esc(p["name"])}{kind}</span></button>')
     main = main_link(p)
@@ -782,7 +801,7 @@ def detail(p):
                     todo.append(f'<p class="alt">{esc(alt[0])}</p>' + (cmdbox(alt[1]) if alt[1] else ""))
         for text, cmd in p["extras"]:
             todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
-        head = "To do" if p["needs"] else ("Use this look" if p["row"] == "style" and p["state"] == "available" else "Optional")
+        head = "To do" if p["needs"] else "Optional"
         parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
     grids = "".join(image_grid(items, title) for items, title in
                     ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"), (p["pages"], "Pages")))
