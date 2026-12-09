@@ -872,8 +872,7 @@ def cost_tab(sd):
     return (f'<section><h2>Cost</h2><div class="kpis"><div class="kpi"><span class="kv">{money(total)}</span><span class="kl">Spent so far</span></div>'
             f'<div class="kpi"><span class="kv">{len(ok)}</span><span class="kl">Images</span></div>'
             f'<div class="kpi"><span class="kv">{money(total / len(ok))}</span><span class="kl">Average per image</span></div></div>'
-            f'<p class="hint">Every image Kav has drawn for this story, redraws, touch-ups and takes you didn\'t '
-            f'pick included. A provider\'s bill covers the whole account, so it won\'t match. {" ".join(notes)}</p>'
+            f'<p class="hint">A log of all image generations for this story{(". " + " ".join(notes)) if notes else ""}</p>'
             + table("By step", by_step, lambda k: k)
             + table("By item", by_item, lambda k: f"{k[0]} · {k[1]}")
             + table("By model", by_model, lambda k: names.get(k, k))
