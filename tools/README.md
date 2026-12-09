@@ -22,6 +22,10 @@ Browser renders use Chrome, Chromium or Edge, found automatically or set with `K
 
 `python3 tools/pocket_styles.py` brings every look in Pocket Kav's gallery into `styles/` as a normal pack (two pictures, Pocket Kav's own medium line, a README with who made it). `--list` shows which are here. Free; needs internet. `--project <id>` reads through an existing Pocket Kav project instead of opening one.
 
+## draw_place.py — a place or object from its prompt
+
+`python3 tools/draw_place.py --story <slug> --place <name>` (or `--object <name>`) draws it from the card's **Prompt (from the read)** in the story's look, with no people, saves it as `locations/<name>/<name>-NN.png` (objects: `objects/<name>/…`, alone on a plain ground) and registers it in `briefs.json`. `--prompt` draws from a new description; `--dry-run` shows the prompt.
+
 ## pocket_cast.py — a Pocket Kav project's cast and places
 
 `python3 tools/pocket_cast.py --story <slug> --project <id> [--list]` brings a Pocket Kav project's characters (photos as `source-NN.jpg`, look line as the prompt) and places (look line as the prompt; pictures only with `--plates <look>`) into a story. Keeps existing cards unless `--overwrite`. Free; needs internet.
