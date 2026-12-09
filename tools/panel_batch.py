@@ -88,6 +88,8 @@ def line_for(panel, k):
 
 def takes(panel, n, mode=None):
     """How many takes a panel gets: one on "run with it", two for a two-option panel by default."""
+    if mode == "run2":  # run with it, two options: Kav picks, the other stays as the alternative
+        return 2 if panel.get("line_b") else 1
     if mode == "run":
         return 1
     if "n" in panel:
@@ -227,6 +229,8 @@ def main():
     lane = spec.get("lane", "seedream")
     n = int(spec["n"]) if "n" in spec else None
     mode = spec.get("mode")
+    if mode == "run" and int(spec.get("takes", 1)) == 2:
+        mode = "run2"
     out_dir = REPO / "stories" / story / "chapters" / chapter / "panels" / "candidates"
     out_dir.mkdir(parents=True, exist_ok=True)
     only = set(spec.get("only", [])) | ({x.strip() for x in a.only.split(",") if x.strip()} if a.only else set())

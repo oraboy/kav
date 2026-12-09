@@ -631,12 +631,174 @@ def play_row(sd):
     return panel_pieces(sd / "chapters" / "play" / "panels", "play", "play-", "/kav-panels panel")
 
 
+def _short(line, n=110):
+    line = re.sub(r"\{([^}]+)\}", r"\1", line or "").strip()
+    first = re.split(r"(?<=[.;])\s", line)[0]
+    return (first[: n - 1] + "…") if len(first) > n else first
+
+
+def chapter_panels(d, n):
+    """A chapter's panels as the author reads them: one square per panel, in reading order, named
+    "Panel 3", showing the chosen picture (lettered once it is). Plan ids (s1p3), takes
+    (candidates/s1p3-2.png) and lettered files (p01-panel3.png) are one panel: the lettering
+    spec's "panel" field names the take it letters, which ties them together."""
+    if not d.is_dir():
+        return []
+    try:
+        from panel_batch import option_of
+    except Exception:  # pragma: no cover
+        def option_of(panel, k):
+            return ("A" if k % 2 else "B") if panel.get("line_b") else None
+    spec_of, order, picked, run = {}, [], {}, set()
+    for bf in sorted(d.glob("batch-*.json"), key=lambda f: f.stat().st_mtime):
+        try:
+            spec = json.loads(read(bf) or "{}")
+        except ValueError:
+            continue
+        for pn in spec.get("panels", []):
+            if pn["id"] not in spec_of:
+                order.append(pn["id"])
+            spec_of[pn["id"]] = {**spec_of.get(pn["id"], {}), **{k: v for k, v in pn.items() if v not in (None, "")}}
+            if pn.get("picked"):
+                picked[pn["id"]] = str(pn["picked"])
+            if spec.get("mode") == "run":
+                run.add(pn["id"])
+    for r in sorted((d / "reviews").glob("*.json")) if (d / "reviews").is_dir() else []:
+        try:
+            for pid, st in (json.loads(read(r) or "{}").get("panels") or {}).items():
+                if st.get("pick") and not st.get("reroll"):
+                    picked[pid] = str(st["pick"])
+        except (ValueError, AttributeError):
+            continue
+    takes = {}
+    for f in sorted((d / "candidates").glob("*-*.png")) if (d / "candidates").is_dir() else []:
+        pid, _, k = f.stem.rpartition("-")
+        if k.isdigit():
+            takes.setdefault(pid, {})[int(k)] = f
+    lettered, chosen = {}, {}
+    for js in sorted((d / "lettering").glob("*.json")) if (d / "lettering").is_dir() else []:
+        try:
+            src = Path(json.loads(read(js) or "{}").get("panel", "")).stem
+        except ValueError:
+            continue
+        pid, _, k = src.rpartition("-")
+        out = d / f"{js.stem}.png"
+        if pid and k.isdigit() and out.is_file():
+            lettered[pid], chosen[pid] = out, int(k)
+    # reading order: the page layout when there is one, else the plan's scene/panel numbers
+    lay = d.parent / "pages" / "layout.json"
+    page_order = []
+    try:
+        for pg in json.loads(read(lay) or "{}").get("pages", []):
+            for row_ in pg.get("rows", []):
+                page_order += [c[0] for c in row_]
+    except (ValueError, AttributeError, IndexError):
+        page_order = []
+    by_letter = {v.stem: k for k, v in lettered.items()}
+
+    def key(pid):
+        lp = next((stem for stem, i in by_letter.items() if i == pid), None)
+        if lp in page_order:
+            return (0, page_order.index(lp), 0)
+        m = re.match(r"s(\d+)p(\d+)", pid)
+        return (1, int(m.group(1)), int(m.group(2))) if m else (2, 0, 0)
+
+    ids = sorted(set(order) | set(takes) | set(lettered), key=key)
+    ids = [i for i in ids if re.match(r"s\d+p\d+", i) or i in spec_of]
+    cmd = f"/kav-panels {n}"
+    out, drawing_marked = [], False
+    for idx, pid in enumerate(ids):
+        pn = spec_of.get(pid, {})
+        tk = takes.get(pid, {})
+        two = bool(pn.get("line_b"))
+        letter = lambda k: option_of(pn, k) or "A"  # noqa: E731
+        cur = chosen.get(pid)
+        if cur is None and pid in picked:
+            pk = picked[pid]
+            cur = int(pk) if pk.isdigit() else next((k for k in tk if letter(k) == pk.upper()), None)
+        if cur is None and pid in run and tk:
+            cur = min(tk)
+        cur_img = tk.get(cur) if cur else None
+        cur_opt = letter(cur) if cur else None
+        alt_opt = ("B" if cur_opt == "A" else "A") if cur_opt else None
+        alt_k = next((k for k in sorted(tk) if cur and k != cur and letter(k) == alt_opt), None) if two or len(tk) > 1 else None
+        if alt_k is None and cur and not two:
+            alt_k = next((k for k in sorted(tk) if k != cur), None)
+        alt_img = tk.get(alt_k) if alt_k else None
+        idea = lambda o: pn.get(f"idea_{o.lower()}") or _short(pn.get("line" if o == "A" else "line_b", ""))  # noqa: E731
+        caption = re.sub(r"(?im)^\s*caption\s*:\s*", "", pn.get("text", "")).strip()
+        name = f"Panel {idx + 1}"
+        prev_id = f"{d.parent.name}-{ids[idx - 1]}" if idx > 0 else ""
+        next_id = f"{d.parent.name}-{ids[idx + 1]}" if idx + 1 < len(ids) else ""
+        extra, needs, face, tile_text = "", [], None, ""
+        where = f"{n} {pid}"
+        if lettered.get(pid) or cur_img:
+            face = lettered.get(pid) or cur_img
+            tile_text = idea(cur_opt) if cur_opt else ""
+            if not lettered.get(pid):
+                needs = [need(PENDING, "Chosen. Kav still has to add the text", None)]
+            nav = ('<div class="pvnav">'
+                   + (f'<button type="button" class="pvgo" data-go="{esc(prev_id)}">‹ Previous</button>' if prev_id else "<span></span>")
+                   + f'<span>{esc(name)} of {len(ids)}</span>'
+                   + (f'<button type="button" class="pvgo" data-go="{esc(next_id)}">Next ›</button>' if next_id else "<span></span>")
+                   + "</div>")
+            main_l = thumb(lettered[pid], DETAIL_PX) if lettered.get(pid) else None
+            main_c = thumb(cur_img, DETAIL_PX) if cur_img else None
+            imgs = ""
+            if main_l:
+                imgs += f'<img class="pvl" alt="{esc(name)}, lettered" src="{main_l}">'
+            if main_c:
+                imgs += f'<img class="pvc" alt="{esc(name)}, without lettering" src="{main_c}"{" hidden" if main_l else ""}>'
+            toggle = ('<label class="pvtog"><input type="checkbox" class="pvtoggle" checked> Show the lettering</label>'
+                      if main_l and main_c else "")
+            opt = f"Option {cur_opt}: {idea(cur_opt)}" if cur_opt and idea(cur_opt) else ""
+            alt = ""
+            if alt_img:
+                alt = (f'<h4>The other option</h4><div class="pvalt"><img alt="The other option" src="{thumb(alt_img, 260)}">'
+                       f'<div><p dir="auto"><b>Option {esc(alt_opt)}:</b> {esc(idea(alt_opt))}</p>'
+                       f'<p class="alt">To switch, tap "Use this one". Kav letters it and puts it on the page.</p>'
+                       + pick_buttons([("Use this one", "panel", f"{where} use {alt_opt}", f"{cmd} use {alt_opt} for {pid}")])
+                       + "</div></div>")
+            elif alt_opt and (pn.get("line_b") if alt_opt == "B" else pn.get("line")):
+                alt = (f'<h4>The other option</h4><p dir="auto"><b>Alternative option:</b> {esc(idea(alt_opt))}</p>'
+                       f'<p class="alt">Not drawn yet. Tap "Draw it" and it shows here, beside this one, for you to choose.</p>'
+                       + pick_buttons([("Draw it", "panel", f"{where} draw {alt_opt}", f"{cmd} draw the other option for {pid}")]))
+            reroll = ('<h4>Re-roll</h4><p class="alt">Say what to change, and Kav draws this panel again.</p>'
+                      + pick_buttons([("Re-roll", "panel", f"{where} reroll:", f"{cmd} reroll {pid}:")],
+                                     field="What should change? e.g. closer on his face, no smile"))
+            extra = (nav + f'<div class="imgs pvbig">{imgs}</div>{toggle}'
+                     + (f'<p class="pvcap" dir="auto">{esc(caption)}</p>' if caption else "")
+                     + (f'<p class="alt" dir="auto">{esc(opt)}</p>' if opt else "") + alt + reroll)
+        elif tk:
+            face = tk[min(tk)]
+            tile_text = "Waiting for your pick"
+            needs = [need("Waiting for your pick", "Pick A or B, or tell Kav what to change. Then: next panel, or run with it", None)]
+            figs = "".join(f'<figure class="opt"><img alt="" src="{thumb(f, DETAIL_PX // 2 + 40)}"><figcaption dir="auto">'
+                           f'{esc(letter(k))} · {esc(idea(letter(k)))}</figcaption></figure>' for k, f in sorted(tk.items()))
+            btns = [(f"Pick {letter(k)}", "panel", f"{where} {letter(k)}", f"{cmd} pick {pid} {letter(k)}") for k in sorted(tk)]
+            btns += [("Next panel", "panel", f"{n} next", f"{cmd} next panel"),
+                     ("Run with it: one option each", "panel", f"{n} run one", f"{cmd} run with it, one option"),
+                     ("Run with it: two options, Kav picks", "panel", f"{n} run two", f"{cmd} run with it, two options")]
+            extra = (f'<h4>Waiting for your pick</h4><div class="imgs">{figs}</div>'
+                     + (f'<p class="pvcap" dir="auto">{esc(caption)}</p>' if caption else "") + pick_buttons(btns))
+        elif pid in run and not drawing_marked:
+            drawing_marked = True
+            tile_text = "Drawing now…"
+            needs = [need("Being drawn now", "Kav is drawing this panel now. It shows here when it's ready", None)]
+        else:
+            needs = [need("Not drawn", "Not drawn yet", None)]
+            extra = f'<p class="alt" dir="auto">{esc(idea("A"))}</p>' if idea("A") else ""
+        out.append(piece(f"panels-{d.parent.name}", f"{d.parent.name}-{pid}", name, needs=needs, face=face,
+                         extra=extra, tile_text=tile_text, placeholder=str(idx + 1)))
+    return out
+
+
 def chapter_panel_rows(sd):
     """Every chapter with panels drawn: its panels in reading order, as a row of its own."""
     out = []
     for d in sorted((sd / "chapters").glob("ch[0-9]*")) if (sd / "chapters").is_dir() else []:
         n = re.match(r"ch(\d+)", d.name).group(1)
-        pieces = panel_pieces(d / "panels", f"panels-{d.name}", f"{d.name}-", f"/kav-panels {n}", n)  # n keeps "01"
+        pieces = chapter_panels(d / "panels", n)  # n keeps "01"
         if pieces:
             out.append((d.name, int(n), pieces))
     return out
@@ -764,6 +926,14 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
 .pickbtn:disabled{opacity:.6}
 .pickrow{display:flex;flex-wrap:wrap;gap:8px}
+#panel:has(.pvbig){width:min(900px,100%)}
+.pvnav{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;gap:8px}
+.pvgo{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+#panel .imgs.pvbig{display:block}#panel .pvbig img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.pvtog{display:block;margin:8px 0}
+.pvcap{font-size:1.05em;margin:8px 0}
+.pvalt{display:flex;gap:12px;align-items:flex-start}.pvalt img{width:130px;height:auto;border-radius:6px}
+.pickin{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;background:var(--surface);color:var(--ink)}
 .cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.costtotal{font-size:1.4em;margin:4px 0}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
 .opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
@@ -888,21 +1058,31 @@ panel.addEventListener('click',e=>{
   const im=e.target.closest('.imgs img,.card img');if(im){openLb(im);return}
   if(e.target.closest('.close')){closePanel();return}
   const pb=e.target.closest('.pickbtn');if(pb){pickIt(pb);return}
+  const go=e.target.closest('.pvgo');if(go){goPanel(go.dataset.go);return}
   const more=e.target.closest('.more');if(more){const a=body.querySelector('.about');const open=a.classList.toggle('open');more.textContent=open?'Show less':'Read more'}
 });
 async function pickIt(b){
-  const msg=b.parentElement.querySelector('.pickmsg'),cmd=b.dataset.cmd;b.disabled=true;
+  const box=b.closest('.pickbox'),msg=box.querySelector('.pickmsg'),inp=box.querySelector('.pickin');
+  let cmd=b.dataset.cmd,value=b.dataset.value;
+  if(inp){const t=inp.value.trim();if(!t){msg.textContent='Say what to change first.';inp.focus();return}cmd+=' '+t;value+=' '+t}
+  b.disabled=true;
   const copy=async()=>{try{await navigator.clipboard.writeText(cmd);msg.textContent='Copied "'+cmd+'". Paste it into the chat with Kav.'}
     catch(e){msg.textContent='Type this in the chat with Kav: '+cmd}};
   try{
     const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
     if(!db){await copy();return}
-    await db.collection('picks').add({kind:b.dataset.kind,value:b.dataset.value,created:new Date().toISOString(),done:false});
+    await db.collection('picks').add({kind:b.dataset.kind,value:value,created:new Date().toISOString(),done:false});
     msg.textContent='Picked. Kav sets it up next time you write in the chat, even just "go".';
   }catch(e){await copy()}
   finally{b.disabled=false}
 }
+function goPanel(id){const t=document.querySelector('.tile[data-id="'+id+'"]');if(t)t.click()}
+panel.addEventListener('change',e=>{const t=e.target.closest('.pvtoggle');if(!t)return;
+  const v=body.querySelector('.pvbig');v.querySelector('.pvl').hidden=!t.checked;v.querySelector('.pvc').hidden=t.checked});
 document.addEventListener('keydown',e=>{
+  if(lb.hidden&&!panel.hidden&&!e.target.closest('input[type=text]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    const gs=[...body.querySelectorAll('.pvgo')];const g=gs.find(x=>x.textContent.includes(e.key==='ArrowRight'?'Next':'Previous'));
+    if(g){goPanel(g.dataset.go);return}}
   if(!lb.hidden){if(e.key==='ArrowRight'){showLb(lbAt+1);return}if(e.key==='ArrowLeft'){showLb(lbAt-1);return}}
   if(e.key!=='Escape')return;if(!lb.hidden){closeLb();return}if(!panel.hidden)closePanel()});
 const tabs=document.querySelectorAll('.tabs button');
@@ -922,10 +1102,12 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
-def pick_buttons(items):
+def pick_buttons(items, field=None):
     """One tap answers Kav: the Story Tool saves the pick for Kav (Claude), or copies the command elsewhere.
-    items: (label, kind, value, cmd)."""
-    return ('<div class="todo pickbox"><div class="pickrow">'
+    items: (label, kind, value, cmd). With a field, its text is added to the value and the command."""
+    return ('<div class="todo pickbox">'
+            + (f'<input class="pickin" type="text" dir="auto" placeholder="{esc(field)}">' if field else "")
+            + '<div class="pickrow">'
             + "".join(f'<button class="pickbtn" type="button" data-kind="{esc(k)}" data-value="{esc(v)}" '
                       f'data-cmd="{esc(c)}">{esc(lbl)}</button>' for lbl, k, v, c in items)
             + '</div><p class="pickmsg" dir="auto" aria-live="polite"></p></div>')
