@@ -368,6 +368,12 @@ def plan_refs(brief, spec, style_pack=None, max_refs=None):
     for obj in brief.get("objects", []):
         p = next((root() / "objects" / f"{obj}{e}" for e in (".png", ".jpg", ".jpeg", ".webp")
                   if (root() / "objects" / f"{obj}{e}").exists()), None)
+        folder = root() / "objects" / obj
+        if not p and folder.is_dir():
+            # draw_place.py and photo intake keep an object in its own folder:
+            # objects/<obj>/<obj>-NN.png. Missing this left the statuette unbound (Dec 2026).
+            found = sorted(x for x in folder.iterdir() if x.suffix.lower() in IMG_EXT)
+            p = found[0] if found else None
         if p:
             objects.append((obj, p))
     style = style_pack_images(style_pack, limit=style_budget(len(chars), bool(loc))) if style_pack else []
@@ -457,8 +463,9 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
         n += 1
         desc = spec.get("objects", {}).get(obj, {}).get("description", "")
         lines.append(f"Image {n} is a photograph of a real physical object — the "
-                     f"{obj.replace('-', ' ')}." + (f" {desc}" if desc else ""))
-    if brief.get("objects"):
+                     f"{obj.replace('-', ' ')}: this exact object, its shape, parts and "
+                     f"colours unchanged, never a generic one like it." + (f" {desc.rstrip('.')}." if desc else ""))
+    if plan["objects"]:
         # framing these as photographs of real things, rather than objects to draw,
         # is what makes lettering on them carry across verbatim
         lines.append("Place those objects into the scene exactly as they appear, unchanged, as "

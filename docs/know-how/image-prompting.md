@@ -31,6 +31,8 @@ The prompt names each by index *and* role: *"Image 1 shows <name>: …"*, *"Imag
 - **Keep real place names out of the line** once the photo binds — the name becomes invented signage.
 - **Wide panels:** put the subject in the centre third; the phone crop keeps only the middle.
 - **Never put story dialogue in the line.** Lettering is post-process.
+- **Name a real surface where the caption goes** ("the dark ceiling above him", "an empty wall"). "Empty dark space above him for a caption" came back as a solid black box (Dec 2026).
+- **One mention per person.** "{Nero}'s hand holds the statuette … {Nero} small behind it" drew two Neros. For a foreground object, name the hand without the character ("a hand holds…") and name the character once, where they stand.
 
 ## Choosing a model
 
@@ -61,6 +63,7 @@ The wording decides whether it works, by a wide margin. "An object to place in t
 > Image N is a photograph of a real physical object. Place this exact object into the scene unchanged, as though it were photographed there. Any lettering on it is copied verbatim, glyph for glyph, in the same script and spelling — it is never re-typeset, translated, or replaced with different words.
 
 - This is how a lane that can't spell gets correct non-Latin text without a lane change: Seedream won't spell it from a prompt, but it carries text off an object photo. Treat signage as pick-from-two, not one-shot.
+- **An object binds from `objects/<name>.png` or its folder `objects/<name>/`** (where `draw_place.py` and photo intake put it). Check the panel's sidecar: an object listed with no object image in `refs` drew a generic one (an Oscar for the winged-quill statuette, Dec 2026).
 - **Photograph objects alone.** A dress photographed on a model gave the character wearing it the model's haircut; the flat-lay dress came through exactly.
 - **Making a sign:** render it with PIL and a font that covers the script. PIL applies bidi itself — pass the logical string, don't pre-reverse it. Verify by checking the first glyph sits on the correct edge.
 

@@ -26,7 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kav_env import REPO, resolve  # noqa: E402
 from kav_refs import set_story  # noqa: E402
 
-FONT_CANDIDATES = ["/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf",
+# Fonts with Hebrew and Arabic glyphs first: idea names are in the story's language, and
+# Helvetica drew Hebrew as empty boxes (Dec 2026).
+FONT_CANDIDATES = ["/System/Library/Fonts/Supplemental/Arial Unicode.ttf", "/Library/Fonts/Arial Unicode.ttf",
+                   "/System/Library/Fonts/Supplemental/Arial.ttf",
+                   "/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf",
                    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf",
                    "DejaVuSans.ttf", "Arial.ttf"]
 
@@ -89,6 +93,26 @@ def takes(panel, n, mode=None):
     if "n" in panel:
         return int(panel["n"])
     return n if n is not None else 2
+
+
+def visual(text):
+    """Right-to-left runs in display order, for Pillow builds without text shaping (raqm)."""
+    import re as _re
+    if not _re.search(r"[\u0590-\u08FF]", text):
+        return text
+    try:
+        from PIL import features
+        if features.check("raqm"):
+            return text
+    except Exception:
+        pass
+    try:
+        from bidi.algorithm import get_display
+        return get_display(text)
+    except Exception:
+        # reverse each RTL run in place, and the run order within RTL stretches
+        parts = _re.split(r"(\s*[·:]\s*)", text)
+        return "".join(x[::-1] if _re.search(r"[\u0590-\u08FF]", x) else x for x in parts)
 
 
 def load_font(size):
@@ -162,7 +186,7 @@ def contact_sheet(out_dir, panels, n, name, mode=None):
     for p in panels:
         head = (f"A: {p.get('idea_a') or p['line'][:50]}  ·  B: {p.get('idea_b') or p['line_b'][:50]}"
                 if p.get("line_b") and mode != "run" else p["line"][:110])
-        d.text((pad, y), f"{p['id']} · {p.get('ar', '9:16')} · {head}", fill=(240, 235, 220), font=font)
+        d.text((pad, y), visual(f"{p['id']} · {p.get('ar', '9:16')} · {head}"), fill=(240, 235, 220), font=font)
         y += 32
         x = pad
         for k in range(1, cols + 1):
