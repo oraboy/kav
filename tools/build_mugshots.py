@@ -79,24 +79,26 @@ def seed_images(name, extra=None):
 # A sheet in the story's look, the Pocket Kav way (kav-workshop/src/draw.ts, Dec 2026).
 # Pocket's sheets were clearly better than 2.0's first ones, and the differences were all
 # strategy, not wording patches:
-#   * model: Nano Banana Pro for sheets (it redraws a photo in the look in one pass, where
-#     Seedream hands back the photo with a filter); panels stay on the book's lane;
+#   * model: Pocket used Nano Banana Pro; on real side-by-side tests (Dec 2026) Seedream with
+#     this method came out about as well at a quarter of the cost, so Seedream is the default
+#     and Nano Banana Pro is the author's choice (--lane nanobanana);
 #   * order: the two style images first, the photos last;
 #   * pose: the close-up is NOT the photo's pose (turned ~30 degrees), or the model copies
 #     the photo, angle and all;
 #   * the full-body poses see ONE image, the finished close-up, never the photos: the photo's
-#     camera angle then has nothing to leak into;
+#     camera angle then has nothing to leak into. A tight face close-up as the only seed pulled
+#     the camera down (seen Dec 2026), so the close-up is chest up and the poses say eye level;
 #   * with the author's photo, the photo says who this is; the story's description is left
 #     out (it can disagree with the person in the photo), only the author's notes are kept;
 #   * no photo: first a plain studio photo from the description, then the same path.
 # ---------------------------------------------------------------------------------------
-SHEET_LANE = "nanobanana"
+SHEET_LANE = "seedream"  # the author can choose nanobanana (--lane); ~4x the cost, little gain on real tests
 POCKET_POSE = {
     "person": {
         "face": "New pose: the character is turned about thirty degrees to one side, seen from the chest up, eyes on the viewer, with a calm closed-mouth expression.",
-        "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, arms relaxed at the sides, wearing shoes, clear empty space above the head and below the feet, nothing cropped.",
-        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, arms relaxed at the sides, wearing shoes, clear empty space above the head and below the feet, nothing cropped.",
-        "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, arms relaxed at the sides, wearing shoes, clear empty space above the head and below the feet, nothing cropped.",
+        "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
     },
     "animal": {
         "face": "New pose: the animal's head and chest, turned slightly to one side, calm, mouth closed.",
@@ -330,9 +332,8 @@ def main():
     ap.add_argument("--describe", help="who they are, if briefs.json does not say")
     ap.add_argument("--force", action="store_true", help="rebuild shots that already exist")
     ap.add_argument("--style-pack", help="render the set in a style pack, into cast/<name>/<pack>/")
-    ap.add_argument("--lane", choices=["nanobanana", "seedream"],
-                    help="image model (default: nanobanana for a sheet in a style pack, as Pocket Kav did; "
-                         "seedream for a plain photo sheet)")
+    ap.add_argument("--lane", default="seedream", choices=["nanobanana", "seedream"],
+                    help="image model (default: seedream; nanobanana, as Pocket Kav used, costs ~4x)")
     ap.add_argument("--draft", action="store_true",
                     help="save under .../draft/ instead of the bindable production-reference folder")
     ap.add_argument("--provider", choices=list(lanes.PROVIDERS),
@@ -346,7 +347,7 @@ def main():
     if not names:
         sys.exit("Name a character: --char <name>")
     print(f"[root] {root().relative_to(REPO)}")
-    lane = a.lane or (SHEET_LANE if a.style_pack else "seedream")
+    lane = a.lane
     provider = lanes.resolve(lane, a.provider)
     failed = sum(build(n, provider, a.describe, a.extra, a.force, a.style_pack, lane, a.shots, a.seed,
                        a.draft)
