@@ -423,10 +423,15 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
     at = {}                    # where each character's images actually start
     for name in chars:
         shots = plan["characters"][name]
+        desc = spec["characters"].get(name, "")
+        if not shots:
+            # no picture of them yet: describe them, and never point at an image index
+            # that belongs to something else (the style plate would become "the character")
+            lines.append(f"{title(name)} has no reference image; draw them from this description: {desc.strip().rstrip('.')}.")
+            continue
         first = n + 1
         at[name] = first
-        n += max(1, len(shots))
-        desc = spec["characters"].get(name, "")
+        n += len(shots)
         if n == first:
             lines.append(f"Image {first} shows {title(name)}: {desc}.")
         else:
@@ -469,15 +474,17 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
     for name in chars:
         # point at where this character's images really start: with more than one mug
         # shot each, a positional guess sends the model to the wrong face
-        scene = scene.replace("{" + name + "}", f"{title(name)} (the character in image {at[name]})")
+        scene = scene.replace("{" + name + "}", f"{title(name)} (the character in image {at[name]})" if name in at
+                              else title(name))
 
     parts = [preamble, scene] if lines else [scene]
 
     # identity is the first thing a style pack erodes: anchor it explicitly
-    if chars:
-        who = " and ".join(title(c) for c in chars)
+    pictured = [c for c in chars if c in at]
+    if pictured:
+        who = " and ".join(title(c) for c in pictured)
         parts.append(
-            f"{who} must remain recognisably the same {'characters' if len(chars) > 1 else 'character'} "
+            f"{who} must remain recognisably the same {'characters' if len(pictured) > 1 else 'character'} "
             f"as in their reference images: keep each face's structure, eye shape and spacing, nose, "
             f"mouth, jawline, hairline, hair colour and hair texture, and their apparent age. The "
             f"rendering changes how they are drawn; it never changes who they are."
@@ -512,14 +519,15 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
         # underperform. Every slot is assigned instead, so there is nothing left for the
         # style refs to fill. The named medium is the verbal reinforcement.
         medium = style_medium(style_pack)
-        as_medium = f"as a {medium}" if medium else "in the style of the style-reference images"
+        as_medium = f"as a {medium.strip().rstrip('.')}" if medium else "in the style of the style-reference images"
         n_content = n          # n counts content images only; style images come after
         span = "image 1" if n_content == 1 else f"images 1 to {n_content}"
         parts.append(
             f"Render the entire final image {as_medium}, matching the style pack's line quality, "
             f"colour palette, shading, texture and level of abstraction throughout, including the "
             f"background. The final image shows only the scene described above; its subject, "
-            f"composition and setting come entirely from {span}."
+            + (f"composition and setting come entirely from {span}." if n_content else
+               "composition and setting come entirely from the scene described, not from the style images.")
         )
     elif spec.get("defaults", {}).get("register"):
         parts.append(spec["defaults"]["register"])

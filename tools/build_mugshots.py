@@ -11,6 +11,7 @@ Pass --draft to save an exploratory set under .../draft/, which the pipeline nev
 binds. The lane and the lifecycle stage are independent. Needs FAL_KEY.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -32,8 +33,9 @@ SHOTS = {
                       "neutral relaxed expression", "1:1"),
     "smile": ("head-and-shoulders, facing the camera, smiling — the smile reaching the eyes, "
               "warm and self-possessed rather than a broad cheerful grin", "1:1"),
-    "full-body": ("full body with the entire figure inside the frame — clear empty space above the "
-                  "head and below the feet, nothing cropped. A person stands squarely facing the "
+    "full-body": ("full body, head to shoes, with the entire figure inside the frame — both feet "
+                  "visible on the ground, clear empty space above the head and below the feet, "
+                  "nothing cropped at the knees or thighs. A person stands squarely facing the "
                   "camera, arms relaxed at the sides, everyday clothes; an animal stays an animal, "
                   "standing naturally on all fours, whole body and head visible", "9:16"),
 }
@@ -66,6 +68,7 @@ def seed_images(name, extra=None):
 def build(name, provider=None, describe=None, extra=None, force=False, style_pack=None, lane="seedream",
           shots=None, seed=7, draft=False):
     seeds = seed_images(name, extra)
+    describe = describe or load_spec()["characters"].get(name, "")  # the card's prompt, via briefs.json
     if not seeds and not describe:
         sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
                  f"or pass --from <image> or --describe '<text>'")
@@ -117,7 +120,15 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # text-only, the medium line alone carrying the look.
             images += style_pack_images(style_pack, limit=0 if shot == "full-body" else 2)
             medium = style_medium(style_pack) or "illustration in the style of the style images"
-            prompt = (f"Redraw this exact character — the very same subject as in the reference "
+            if not seeds:  # drawn from the description alone: there is no photo to keep
+                desc = who.strip().rstrip(".")
+                desc = desc[:1].lower() + desc[1:] if desc[:2] in ("A ", "An") else desc
+                prompt = (f"Draw {name.capitalize()}, {desc}, as a {medium.rstrip('.')}. {posture}. Plain flat "
+                          f"background, nothing else in frame — exactly one subject. The style "
+                          f"images are references for rendering technique only (line, shading, "
+                          f"palette): ignore any people, animals, props or settings they show.")
+            else:
+                prompt = (f"Redraw this exact character — the very same subject as in the reference "
                       f"photographs, whether a person or an animal — as a {medium}. Keep the face "
                       f"or muzzle structure, eye shape and spacing, nose, mouth, jawline or head "
                       f"shape, hair or fur colour, markings and apparent age exactly; never "
@@ -129,10 +140,14 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
                       f"this image.")
             # The styled prompt replaces the plain one, so the description and the smile
             # direction have to be said again here or they never reach a styled shot.
-            if who:
+            if who and seeds:
                 prompt += f" For reference, {name.capitalize()} is {who}."
             if direction and shot == "smile":
                 prompt += " " + direction
+        if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
+            # "an old scar above the ear" came back as a plaster on the forehead: say what a mark is
+            prompt += (" Any scar or mark in the description is part of the skin, healed and old, "
+                       "exactly where the description puts it; never a bandage, plaster or fresh wound.")
         size = SEEDREAM_SIZES[ratio] if lane == "seedream" else None
         stage = f"mugshots:{name}" + (f":{style_pack}" if style_pack else "")
         try:
