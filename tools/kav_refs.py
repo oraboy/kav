@@ -488,7 +488,9 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
         parts.append(
             f"{who} must remain recognisably the same {'characters' if len(pictured) > 1 else 'character'} "
             f"as in their reference images: keep each face's structure, eye shape and spacing, nose, "
-            f"mouth, jawline, hairline, hair colour and hair texture, and their apparent age. The "
+            f"mouth, jawline, hairline, hair colour and hair texture, and their apparent age; and "
+            f"their clothes and shoes as in their references unless the scene says otherwise. Each "
+            f"appears exactly once. The "
             f"rendering changes how they are drawn; it never changes who they are, and where the style "
             f"description names a feature (an eye or hair colour) that differs from a character's own, "
             f"the character's own wins."

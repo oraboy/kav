@@ -190,7 +190,21 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             continue
         pose = POCKET_POSE[kind][shot]
         face = folder / "face.png"
-        if shot != "face" and face.is_file():
+        front = folder / "front.png"
+        if shot in ("three-quarter", "side") and front.is_file() and face.is_file():
+            # Chained, as Pocket's single full-body view was: the outfit is copied from the finished
+            # full-body front, not re-invented per view from a chest-up close-up. Drawn separately,
+            # Maya's three views wore three outfits (Dec 2026).
+            images, ratio = [front, face], "9:16"
+            wear = "fur, markings and colours" if animal else "clothes, shoes, colours and accessories"
+            prompt = (f"Image 1 is this character's full-body reference, already drawn in the target style; image 2 is "
+                      f"a close-up of the same character's face. Draw the very same character again, in exactly the "
+                      f"same drawing style as image 1: the same line weight, colours, shading and level of "
+                      f"simplification. Exactly the same {wear} as in image 1, item for item, the same everywhere on "
+                      f"the body; the face, hair and markings exactly as in image 2. Only the angle changes. {pose} "
+                      f"Plain flat empty light-grey background. {alone} The character: {pose_look}{rules} No border "
+                      f"or frame line; the image runs edge to edge. No text, letters or labels anywhere.")
+        elif shot != "face" and face.is_file():
             images, ratio = [face], "9:16"
             same = ("" if animal else " The outfit is exactly the one in image 1 and the description, down to "
                     "the trousers and shoes.")
