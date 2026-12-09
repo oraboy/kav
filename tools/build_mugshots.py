@@ -137,48 +137,39 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
     kind = "animal" if animal else "person"
     stage = f"mugshots:{name}:{style_pack}"
     seeds = seed_images(name, extra)
-    # A starting photo Kav made from the description is marked, so later runs still send the
-    # description (it is not the author's photo) and --force can make a better one.
-    marker = cast_dir() / name / "source.made"
-    made = marker.exists()
-    if made and force and not extra:
-        seeds = []
-    if not seeds:
-        if not who:
-            sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
-                     f"or pass --from <image> or --describe '<text>'")
-        # Pocket's sourceJob: a plain studio photo from the description, so the sheet starts from a face.
-        src = cast_dir() / name / "source.png"
-        src.parent.mkdir(parents=True, exist_ok=True)
-        # Seedream text-to-image follows what comes first and treats a pose line at the end as a
-        # suggestion: a long outfit description gave a full-body shot from above (Dec 2026). So the
-        # framing leads, and is said again at the end.
-        if animal:
-            frame = ("A close-up portrait photograph of one animal's head and chest, camera at the animal's "
-                     "eye level, the head filling the upper half of a square frame, facing the camera, calm.")
-            tail = "Head and chest only, eye level, never the whole body, never seen from above."
-        else:
-            frame = ("A passport-style head-and-shoulders portrait photograph of one person: camera at eye level, "
-                     "straight on, the face filling the upper half of a square frame, cropped at mid-chest, "
-                     "neutral relaxed expression, mouth closed.")
-            tail = ("Head and shoulders only, cropped at mid-chest, camera exactly at eye level: never full body, "
-                    "never seen from above or below.")
-        look = who + (" " + note if note else "")
-        extra_rules = " Dressed exactly as the description says; where it names no sleeves, long sleeves." if not animal else ""
-        if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
-            extra_rules += (" Any scar or mark is old and fully healed, pale and flat, part of the skin exactly where "
-                            "the description puts it; never a fresh cut, a wound, blood or a bandage.")
-        prompt = (f"{frame} The subject: {look}{extra_rules} Even soft studio lighting, plain light-grey seamless "
-                  f"background, sharp focus, photorealistic, no props, no text. {tail}")
-        if _gen(name, stage, prompt, [], "seedream", "1:1", seed, lanes.resolve("seedream"), src, "source"):
-            return 1
-        marker.write_text("drawn by Kav from the description, not the author's photo\n")
-        seeds, made = [src], True
-    # lookOf: with the author's own photo, the photo says who this is.
-    if seeds and not made:
-        look = f"as in the reference, and: {note}" if note else "exactly as in the reference."
-    else:
-        look = who + (" " + note if note else "")
+    # A starting photo an earlier version made from the description is not the author's photo:
+    # leave it out. With no photo, the close-up is drawn straight from the description in the look.
+    # A text-to-image "reference photo" first (Pocket's sourceJob) came back on Seedream as a
+    # full body seen from above twice in a row (Dec 2026), whatever the framing words said, and
+    # every view copied that camera; drawn in the look with the style images, the close-up came
+    # out right.
+    if (cast_dir() / name / "source.made").exists():
+        seeds = [p for p in seeds if p.name != "source.png"]
+    if not seeds and not who:
+        sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
+                 f"or pass --from <image> or --describe '<text>'")
+    desc = (who + (" " + note if note else "")).strip()
+    desc = desc + ("" if not desc or desc[-1] in ".!?" else ".")
+    # With a photo, the photo wins on the face. The author's photos are often head and shoulders,
+    # so dropping the description (as Pocket did) lost Maya's jeans, Guy's beard and the cat's eyes
+    # (Dec 2026): it still settles clothes, shoes and every feature it names.
+    settles = "markings and any feature" if animal else "clothes, shoes and any feature"
+    look = (f"the face as in the photograph; for the {settles} named here, this description: {desc}"
+            if desc else "exactly as in the photograph.") if seeds else desc
+    # the poses see only the close-up, never the photograph
+    pose_look = (f"the face as in image 1; for the {settles} named here, this description: {desc}"
+                 if desc else "exactly as in image 1.") if seeds else desc
+    rules = ""
+    eyes = re.search(r"\b([a-z]+(?:[- ][a-z]+)?)\s+eyes\b", who, re.I)
+    if eyes and eyes.group(1).lower() not in ("his", "her", "their", "the", "its"):
+        # the style's figures have their own eye colour, and it won over "green eyes" (Dec 2026)
+        rules += f" The eyes are {eyes.group(1).lower()}, whatever colour the style's figures have."
+    if not animal:
+        rules += (" Dressed exactly as the description says, the same outfit in every view; where it "
+                  "names no sleeves, long sleeves.")
+    if re.search(r"\b(scar|mark|birthmark|tattoo|nick|notch)", who, re.I):
+        rules += (" Any scar, nick or mark is old and fully healed, pale and flat, part of the skin exactly where "
+                  "the description puts it; never a fresh cut, a wound, blood, a plaster or a bandage.")
     folder = cast_dir() / name / style_pack
     if draft:
         folder = folder / "draft"
@@ -201,13 +192,15 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
         face = folder / "face.png"
         if shot != "face" and face.is_file():
             images, ratio = [face], "9:16"
+            same = ("" if animal else " The outfit is exactly the one in image 1 and the description, down to "
+                    "the trousers and shoes.")
             prompt = (f"Image 1 is this character already drawn in the target style. Draw the very same character "
                       f"again, in exactly the same drawing style as image 1: the same line weight, the same way of "
                       f"drawing the eyes, nose and mouth, the same colours and shading, the same level of "
                       f"simplification. Keep the face, hair{', fur' if animal else ', clothes'} and markings exactly "
                       f"as in image 1. The whole figure is drawn in the same technique as image 1, the face and skin "
                       f"included: no photographic skin, no realistic shading anywhere. {pose} Plain flat empty "
-                      f"light-grey background. {alone} The character: {look} No text, letters or labels anywhere.")
+                      f"light-grey background. {alone} The character: {pose_look}{rules}{same} No border or frame line; the image runs edge to edge. No text, letters or labels anywhere.")
         else:
             if shot != "face":
                 print(f"  {shot}: no face close-up yet, drawing it from the photos")
@@ -220,19 +213,27 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             style_span = ("" if not s else "Image 1 is an illustration that defines the art style. " if s == 1
                           else f"Images 1 to {s} are illustrations that define the art style. ")
             plural = len(photos) > 1
-            photo_span = (f"Image {s + 1} is a photograph" if not plural else f"Images {s + 1} to {n} are photographs")
-            prompt = (f"{style_span}{photo_span} of {'an animal' if animal else 'a person'}. Create a brand-new "
-                      f"hand-drawn illustration in exactly that art style, showing the {kind} from the "
-                      f"photograph{'s' if plural else ''} as a character in that illustrated world, as if the same "
-                      f"artist had drawn them from life: a {medium}. It is a drawing, never a photograph with a "
-                      f"filter: the face, skin and hair are drawn in the style's own technique like everything "
-                      f"else, with no photographic skin and no realistic shading anywhere. The character's head and "
-                      f"face are simplified and stylised exactly like the figures in the style images, with the same "
-                      f"proportions, the same eyes, nose and mouth, and the same colouring; the clothes and hair are "
-                      f"drawn the same way. {pose} Keep the {kind} recognisable: the same "
-                      f"{'muzzle, eye shape, fur colour and markings' if animal else 'hair shape and colour, face shape, facial hair, apparent age and clothes'} "
-                      f"as in the photograph. Plain flat empty light-grey background. {alone} The people, animals and "
-                      f"places in the style images do not appear. The character: {look} No text, letters or labels anywhere.")
+            close = ("" if shot != "face" else " Only the head and chest are in the frame: no legs or paws." if animal
+                     else " Only the head and upper chest are in the frame: no legs, feet or shoes, nothing below the chest.")
+            tail = (f" Plain flat empty light-grey background. {alone} The people, animals and places in the style "
+                    f"images do not appear. The character: {look}{rules}{close} No border or frame line; the image "
+                    f"runs edge to edge. No text, letters or labels anywhere.")
+            drawing = (f"It is a drawing: the face, skin and hair are drawn in the style's own technique like everything "
+                       f"else, with no photographic skin and no realistic shading anywhere. The character's head and face "
+                       f"are simplified and stylised like the figures in the style images, with the same proportions and "
+                       f"the same way of drawing the eyes, nose and mouth; the clothes and hair are drawn the same way.")
+            if photos:
+                photo_span = (f"Image {s + 1} is a photograph" if not plural else f"Images {s + 1} to {n} are photographs")
+                prompt = (f"{style_span}{photo_span} of {'an animal' if animal else 'a person'}. Create a brand-new "
+                          f"hand-drawn illustration in exactly that art style, showing the {kind} from the "
+                          f"photograph{'s' if plural else ''} as a character in that illustrated world, as if the same "
+                          f"artist had drawn them from life: a {medium}. {drawing} Never a photograph with a filter. "
+                          f"{pose} Keep the {kind} recognisable: the same "
+                          f"{'muzzle, eye shape, fur colour and markings' if animal else 'hair shape and colour, face shape, facial hair and apparent age'} "
+                          f"as in the photograph.{tail}")
+            else:
+                prompt = (f"{style_span}Create a brand-new hand-drawn illustration in exactly that art style of one "
+                          f"{kind}, a character in that illustrated world: a {medium}. {drawing} {pose}{tail}")
         failed += _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot)
     return failed
 
