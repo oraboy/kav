@@ -22,7 +22,9 @@ from kav_refs import (cast_dir, current_story, load_spec, root, set_story,  # no
 import lanes  # noqa: E402
 import ledger  # noqa: E402
 
-SEEDREAM_SIZES = {"1:1": (2048, 2048), "9:16": (1152, 2048), "4:3": (2048, 1536)}
+# Seedream 4.5 needs at least 2560x1440 pixels in total. 1152x2048 was below it, and the 9:16
+# views came back with a thin strip along the top (Dec 2026).
+SEEDREAM_SIZES = {"1:1": (2048, 2048), "9:16": (1440, 2560), "4:3": (2304, 1728)}
 
 # Frontal comes first: it is the view most often missing and the one selfies and close
 # two-shots depend on.

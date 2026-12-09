@@ -52,6 +52,9 @@ def main():
             print(f"  {shot}: no file at {src}, skipping")
             continue
         w, h = Image.open(src).size
+        if w * h < 2560 * 1440:      # Seedream 4.5's minimum; smaller sizes come back with a strip
+            k = (2560 * 1440 / (w * h)) ** 0.5
+            w, h = round(w * k), round(h * k)
         img, via = lanes.generate(FRAME.format(instruction=a.instruction.rstrip(".")), [src],
                                   lane="seedream", size=(w, h), seed=a.seed, provider=provider)
         (out_dir / f"{shot}.png").write_bytes(img)

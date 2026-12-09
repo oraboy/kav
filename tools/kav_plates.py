@@ -102,7 +102,7 @@ def build_plate(loc, shot, photo, style_pack, seed=11, provider=None, camera=Non
     if camera:
         prompt = prompt.replace("from the same viewpoint.", f"{camera.rstrip('.')}.")
     img, _ = lanes.generate(prompt, refs, lane="seedream",
-                            size=(1536, 1152), seed=seed, provider=provider)
+                            size=(2304, 1728), seed=seed, provider=provider)
     out = plate_path(loc, shot)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(img)
