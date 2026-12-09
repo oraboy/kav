@@ -184,8 +184,9 @@ def contact_sheet(out_dir, panels, n, name, mode=None):
     big = load_font(38)
     y = pad
     for p in panels:
-        head = (f"A: {p.get('idea_a') or p['line'][:50]}  ·  B: {p.get('idea_b') or p['line_b'][:50]}"
-                if p.get("line_b") and mode != "run" else p["line"][:110])
+        line = p.get("line") or p.get("idea_a") or ("picked earlier" if p.get("picked") else "")
+        head = (f"A: {p.get('idea_a') or line[:50]}  ·  B: {p.get('idea_b') or p['line_b'][:50]}"
+                if p.get("line_b") and mode != "run" else line[:110])
         d.text((pad, y), visual(f"{p['id']} · {p.get('ar', '9:16')} · {head}"), fill=(240, 235, 220), font=font)
         y += 32
         x = pad

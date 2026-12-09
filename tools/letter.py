@@ -18,6 +18,7 @@ color, size, weight, slant}, fonts [stylesheet URLs], overlays:
 """
 import argparse
 import json
+import re
 import math
 import sys
 from pathlib import Path
@@ -31,9 +32,12 @@ import chrome  # noqa: E402
 # Round for balloons, Karantina for captions, both OFL, loaded from Google Fonts on every
 # render; a spec's "fonts" list adds further stylesheets on top.
 DEFAULT_FONTS = [
-    "https://fonts.googleapis.com/css2?family=Varela+Round&family=Karantina:wght@700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Varela+Round&family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap",
 ]
 BALLOON_STACK = "'Varela Round', 'Raanana', 'Arial Hebrew', sans-serif"
+# Hebrew balloons: in Varela Round ח and ת look alike, and two cold readers read "למדיח" as
+# "למדית" (Dec 2026). Rubik 500 keeps them apart. Used when a balloon in the default face is Hebrew.
+HEBREW_BALLOON_STACK = "'Rubik', 'Varela Round', 'Arial Hebrew', sans-serif"
 DEFAULT_STYLE = {
     "speech": {
         "fill": "white", "stroke": "black", "stroke_w": 8,
@@ -156,9 +160,13 @@ def text_div(o, t):
     if o["type"] == "text" and o.get("font") == "balloon":
         font = BALLOON_STACK
     color = o.get("color", t["color"])
+    weight = o.get("weight", t["weight"])
+    if font == BALLOON_STACK and re.search(r"[\u0590-\u05FF]", lines):
+        font = HEBREW_BALLOON_STACK
+        weight = 500 if weight == "normal" else weight
     common = (
         f"font-family:{font};font-size:{size}px;color:{color};"
-        f"font-weight:{o.get('weight', t['weight'])};font-style:{t['slant']};line-height:1.2;"
+        f"font-weight:{weight};font-style:{t['slant']};line-height:1.2;"
     )
     if o["type"] == "balloon":
         # Spiky/scalloped edges eat into the box; shrink the text area.
