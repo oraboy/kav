@@ -73,7 +73,8 @@ LABELS = {
            "approved": "approved", "draft": "waiting for your approval", "noboard": "No storyboard yet.",
            "nostory": "No story yet. Give Kav your story (the whole thing, an outline, or chapter 1) and it reads it here.",
            "undo": "To undo an edit or see its other option, tell Kav in the chat:", "undone": "undone",
-           "playground": "A playground has no review and no storyboard: make panels freely."},
+           "playground": "A playground has no review and no storyboard: make panels freely.",
+           "watch": "Watch the idea behind this check", "original": "The original story"},
     "he": {"protagonist": "גיבור/ה", "intention": "כוונה", "obstacle": "מכשול", "curve": "עקומת המזל",
            "tap": "גבוה יותר זה טוב יותר לגיבור/ה. הקישו על נקודה כדי לראות מה מזיז את העקומה שם.",
            "chapters": "פרקים", "review": "הסקירה של Kav", "edits": "שינויים שעשיתי", "notes": "הערות",
@@ -82,8 +83,13 @@ LABELS = {
            "approved": "מאושר", "draft": "ממתין לאישור שלך", "noboard": "עוד אין סטוריבורד.",
            "nostory": "עוד אין סיפור. תנו ל-Kav את הסיפור (כולו, תקציר, או פרק 1) והוא יקרא אותו כאן.",
            "undo": "כדי לבטל שינוי או לראות אפשרות אחרת, כתבו ל-Kav בצ'אט:", "undone": "בוטל",
-           "playground": "למגרש משחקים אין סקירה ואין סטוריבורד: יוצרים פאנלים בחופשיות."},
+           "playground": "למגרש משחקים אין סקירה ואין סטוריבורד: יוצרים פאנלים בחופשיות.",
+           "watch": "לצפייה ברעיון שמאחורי הבדיקה", "original": "הסיפור המקורי"},
 }
+# Where each check comes from: a short video (the same ones Pocket Kav links).
+WATCH = {"io": "https://www.youtube.com/watch?v=hBaKMedzaXc",      # Aaron Sorkin on intention and obstacle
+         "flow": "https://www.youtube.com/watch?v=vGUNqq3jVLg",    # Trey Parker and Matt Stone: therefore and but
+         "curve": "https://www.youtube.com/watch?v=oP3c1h8v2ZQ"}   # Kurt Vonnegut on the shapes of stories
 SHAPES = {"he": {"Man in a Hole": "אדם בבור", "Boy Meets Girl": "נער פוגש נערה", "Cinderella": "סינדרלה",
                "From Bad to Worse": "מרע לגרוע"}}
 TABS = {"en": {}, "he": {"story": "סיפור", "storyboard": "סטוריבורד", "style": "סגנון", "cast": "דמויות ומקומות",
@@ -164,7 +170,14 @@ def review_html(story, lb, slug, cmdbox):
     notes = [l.strip().lstrip("-*").strip() for l in sub.get("notes", "").splitlines() if l.strip().startswith(("-", "*"))]
     out = [f'<section class="kavreview"><h3>{lb["review"]}</h3>']
     if checks:
-        out.append('<ul class="checks">' + "".join(f'<li dir="auto"><span class="mk">✓</span>{inline(c)}</li>' for c in checks) + "</ul>")
+        lis = []
+        for c in checks:  # "io: …", "flow: …", "curve: …" get the video behind the check
+            m = re.match(r"(io|flow|moment|captions|curve)\s*:\s*(.*)", c, flags=re.S)
+            key, text = (m.group(1), m.group(2)) if m else ("", c)
+            watch = (f' <a class="watch" href="{WATCH[key]}" target="_blank" rel="noopener">{esc(lb["watch"])}</a>'
+                     if key in WATCH else "")
+            lis.append(f'<li dir="auto"><span class="mk">✓</span>{inline(text)}{watch}</li>')
+        out.append('<ul class="checks">' + "".join(lis) + "</ul>")
     if edits:
         out.append(f'<p class="lbl">{lb["edits"]}</p><ul class="edits">' + "".join(edit_html(i, lb) for i in edits) + "</ul>")
     if notes:
@@ -256,6 +269,9 @@ def story_tab(sd, slug, cmdbox, playground=False):
 def scene_parts(sc):
     name, _, body = sc.partition("\n")
     caption = field(body, "Caption") or field(body, "Text") or field(body, "What happens")
+    thought = field(body, "Thought")
+    if thought:  # the protagonist's thought, on its own line under the event (Pocket Kav)
+        caption = caption + "\n" + thought
     seen = field(body, "What we see") or (field(body, "What happens") if field(body, "Text") else "")
     return name.strip(), body, caption, seen
 
@@ -298,12 +314,18 @@ def storyboard_tab(sd, slug, cmdbox):
                 added = field(sb, "Added")
                 count = f" · {n} {lb['panels']}" if n > 1 else ""
                 html_ += ('<li class="scene">' + pill
-                          + f'<p class="cap" dir="auto">{inline(caption) or inline(name)}</p>'
+                          + f'<p class="cap" dir="auto">{"<br>".join(inline(x) for x in caption.splitlines() if x.strip()) or inline(name)}</p>'
                           + (f'<details class="seen"><summary>{lb["seen"]}{count}</summary>{seen_html}</details>' if seen_html else "")
                           + (f'<p class="added" dir="auto"><span class="tag">{lb["added"]}</span> {inline(added)}</p>' if added else "")
                           + "</li>")
             body.append(html_ + "</ol>")
         out.append(f'<section class="chapter">{"".join(body)}</section>')
+    src = read(sd / "source-story.md").strip()
+    if src:  # the author's text, untouched, folded at the bottom
+        src = re.sub(r"^\*Drafted by Kav.*$", "", src, flags=re.M).strip()
+        out.append(f'<details class="original"><summary>{esc(lb["original"])}</summary>'
+                   + "".join('<p dir="auto">' + "<br>".join(inline(x) for x in par.splitlines()) + "</p>" for par in re.split(r"\n\s*\n", src) if par.strip())
+                   + "</details>")
     return "".join(out)
 
 
@@ -397,6 +419,10 @@ li.scene .cap{font-size:16px;line-height:1.55;margin:0;white-space:pre-line}
 details.seen{margin:4px 0 2px}
 details.seen summary{cursor:pointer;font-size:13px;color:var(--soft)}
 details.seen p{font-size:14px;color:var(--ink);margin:4px 0}
+details.original{margin:22px 0 8px;border-top:1px solid var(--line,#ddd);padding-top:10px}
+details.original summary{cursor:pointer;font-weight:600}
+details.original p{font-size:14px;line-height:1.6;margin:8px 0}
+a.watch{font-size:12px;margin-inline-start:8px;color:var(--soft);white-space:nowrap}
 li.scene .split{font-size:13.5px;color:var(--soft)}
 li.scene .added{font-size:13px;color:#a0620f;margin:2px 0 0}
 ul.readers-list{list-style:none;padding:0;margin:0}

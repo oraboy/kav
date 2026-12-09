@@ -39,7 +39,7 @@ One board per chapter. A "storyboard" in Kav 2.0 is a chapter's scene list.
 1. **The chapter's intention and obstacle** (for a one-chapter story, the story's own).
 2. **The scenes,** by Pocket Kav's rules: each has a **caption** (the narrator line that carries the story) and **what we see** (the picture). Read in order, the captions alone tell the chapter. Added scenes say why.
 3. **Link the scenes.** Each scene after the first is *therefore*, *but*, *then* or *cut*. *Then* and *cut* are budgeted (`docs/know-how/story-craft.md`).
-4. **Suggest the panels.** A scene often takes several panels ("dinner → argument → fight → she leaves and slams the door"). Kav lists them under *what we see* and explains the split in one line **only when a scene gets more than one panel**.
+4. **One panel per scene.** Each scene is one frozen instant, as in Pocket Kav. A scene gets more panels only when the author asks ("draw that fight out over three panels"); Kav then lists them under *what we see* and explains the split in one line.
 5. **Cold read before the board is shown.** A context-starved reader gets the captions and nothing else. Kav fixes what confused it and lists the edit in the one Kav review under the story (`docs/know-how/cold-read.md`).
 6. **The author approves, edits, or says "Run with it"** (§5).
 

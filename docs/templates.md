@@ -73,7 +73,7 @@ Next gate: <the decision the author owes>
 
 ## source-story.md
 
-The author's text, exactly as given: pasted, uploaded or typed. Kav changes it only through a review fix, logged in `story.md` under its issue and listed to the author; any change can be undone. Before the first change, copy the file once to `source-story.original.md`, so the author's first version is always kept. Work the fix into the author's sentences: change as few words as possible, and do not leave a repeat or a seam. A story pasted whole is saved as given. An outline and chapters that arrive later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
+The author's text, exactly as given: pasted, uploaded or typed. **Kav never changes it.** Kav's edits go into its own read-out (the intention and obstacle, the curve, the storyboard's captions, links and scenes), never into this file; the Storyboard tab shows it folded at the bottom as "The original story". Only the author changes it, by writing a new version. A story pasted whole is saved as given. An outline and chapters that arrive later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
 
 ---
 
@@ -136,8 +136,8 @@ Everything Kav writes here is in the **story's language** (a Hebrew story gets H
 
 ## Story
 **Protagonist:** <the name, as the story spells it>
-**Intention:** <one back-cover sentence: the protagonist and the want underneath>
-**Obstacle:** <"The obstacle is: …" (Hebrew: "המכשול הוא: …"), what blocks it and how, ≤20 words>
+**Intention:** <one back-cover sentence: the protagonist, the want underneath, why it matters to them and what is lost if they fail ("…wants to write poetry again, because without poems he no longer knows who he is">
+**Obstacle:** <"The obstacle is: …" (Hebrew: "המכשול הוא: …"), what blocks it and how as the story opens, ≤20 words; never the ending's lesson>
 **Declared unknowns:** <optional: what the reader is deliberately never told>
 
 ## Curve
@@ -157,8 +157,12 @@ Everything Kav writes here is in the **story's language** (a Hebrew story gets H
 
 ## Kav review
 ### Checks
-- ✓ <a check that passes, in one line: "The protagonist's intention and obstacle are clear and dramatic">
-- ✓ <"Good scene flow: scenes follow with therefore or but"> · <"Each scene is one moment one picture can show"> · <"The captions alone tell the story"> · <"The curve follows Man in a Hole">
+- ✓ io: <a check that passes, in one line: "The protagonist's intention and obstacle are clear and dramatic">
+- ✓ flow: <"Good scene flow: scenes follow with therefore or but">
+- ✓ moment: <"Each scene is one moment one picture can show">
+- ✓ captions: <"The captions alone tell the story">
+- ✓ curve: <"The curve follows Man in a Hole">
+(The key before the colon stays in English; the page drops it and adds the video behind io, flow and curve. Leave out a check that fails: it goes under Notes.)
 
 ### Edits I made
 #### R001 · <ch01 · S3 | story> · <what I changed, in one line>   `[applied: A | applied: B | edited | undone] <date>`
@@ -187,7 +191,8 @@ In the story's language, except the field labels.
 ## Scenes
 
 ### S1 · <short title>
-**Caption:** <the narrator line lettered on the scene, 1–2 short sentences; read in order, the captions alone tell the story>
+**Caption:** <the narrator line lettered on the scene, 1–2 short sentences; read in order, the captions alone tell the story. Quote a character's key line word for word from the author's text>
+**Thought:** <optional: the protagonist's thought or realisation, a full sentence on its own line ("והוא חושב ש…")>
 **What we see:** <the instant one picture shows: place, who is there, what each does, expression>
 **Panels:** 1
 
@@ -195,8 +200,8 @@ In the story's language, except the field labels.
 **Link:** <therefore | but | then | cut>
 **Hinge:** <therefore/but only: the exact words of S1's caption this follows from or goes against>
 **Caption:** …
-**What we see:** 1. <instant> 2. <instant> 3. <instant>
-**Panels:** 3 — <why, one line, only when more than one panel>
+**What we see:** <the instant>
+**Panels:** 1
 **Added:** <only for a scene not in the author's text: the gap it closes>
 
 ## Guns
