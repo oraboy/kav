@@ -17,7 +17,7 @@ Show this, verbatim, as the first thing the author reads:
 >
 > Stories can come from real life or from your imagination. Use your own photos for the cast and the places, or let Kav draw a world that does not exist. You choose the visual style: anime, film noir, watercolor, or any style that you can show.
 >
-> **How it works:** give Kav your story (the whole thing, an outline, or just chapter 1). Kav reviews it and suggests fixes, two for each issue. Then it builds the storyboard, sets up the look, the cast and the places, and draws the panels with two options each. You pick, refine, overrule and direct.
+> **How it works:** give Kav your story (the whole thing, an outline, or just chapter 1). Kav reviews it, tightens what doesn't work, and tells you exactly what it changed. You undo anything you don't like. Then it builds the storyboard, sets up the look, the cast and the places, and draws the panels with two options each. You pick, refine, overrule and direct.
 >
 > **What you get:** a phone reader for each chapter, full pages, Instagram carousels and a trailer to share.
 >
@@ -117,7 +117,7 @@ Suggest the default for the host you are running in, take their answer, and don'
 
 The story page has one tab per step. Show it as a short list:
 
-1. **Story** — you give Kav your story (the whole thing, an outline, or chapter 1). Kav reads it back and reviews it, with two fixes for every issue. `/kav-story <slug>`
+1. **Story** — you give Kav your story (the whole thing, an outline, or chapter 1). Kav reviews it, tightens it, and lists every change; undo any you don't like. `/kav-story <slug>`
 2. **Storyboard** — each chapter broken into scenes, and each scene into panels. A first-time reader checks it before any image money is spent.
 3. **Style** — pick or build a look, test it on cheap samples. `/kav-style`, `/kav-style lock`
 4. **Cast & Places** — the characters, places and objects, each with reference images that keep the panels consistent. `/kav-cast`
@@ -191,7 +191,7 @@ The Story Tool opens by itself once a story's first piece lands and stays curren
 2. **File pinned ideas.** In Claude, read the Story Tool's `drops` collection and file each unfiled one into `pitch-inbox.md` exactly as `/kav-note` does. Say what you filed in one line, if anything.
 3. **Rebuild.** `python3 tools/build_map.py --story <slug>` — add `--standalone` when it's going to a ChatGPT Site. Refresh `package/idea-suggestion.txt` if the old suggestion was used.
 4. **Put it in front of the author**, at the same link as always (`story-state.md` → Links → Story Tool; stories started before the rename say *Story board*):
-   - **Claude:** republish `story-map.html` over the existing artifact (`capabilities: {"db": {}}`) and show it. A Story Tool that's already open updates itself in place.
+   - **Claude:** republish `story-map.html` over the existing artifact and show it. The first time, publish then declare `db` on it once (`docs/know-how/story-tool.md`, *Saved data, declared once*). A Story Tool that's already open updates itself in place.
    - **ChatGPT / Codex:** there are no artifacts, so the Story Tool lives on its own small ChatGPT Site — the Story Tool's, never the book's (`/kav-produce readers` owns that one). Build with `--standalone` into `stories/<slug>/board-site/dist/index.html`, register the Site once with the `sites-building` and `sites-hosting` skills, deploy **owner-only**, and keep its link in `story-state.md`. Every refresh redeploys the same Site; the author reloads the page.
    - **Local only:** serve it and give the address, and say it only opens on this machine.
 5. With a tab name, link straight to that tab: the Story Tool's link with `#<tab>` on the end (`#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce`, `#notes`; `ideas` means `notes`).

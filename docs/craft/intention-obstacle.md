@@ -12,7 +12,7 @@ This document defines **why anything happens** in a story: what each character i
 
 **Intent and obstacle are specific and storyboardable**, never an aspiration or a mood. "Wants to be loved" is a mood. "Intends to ask her to the harvest dance before her family moves away" is an intent.
 
-**Kav reads the intention and obstacle out of the author's story; it does not invent them.** Where the story has none, or a weak one, that is a review issue with two fixes for the author to pick from (`docs/know-how/story-craft.md`).
+**Kav reads the intention and obstacle out of the author's story; it does not invent them.** Where the story has none, or a weak one, that is a review issue: Kav applies a fix and lists it for the author to pick from (`docs/know-how/story-craft.md`).
 
 **Two levels.** One pair for the story, one pair per chapter (`story-hierarchy.md`).
 

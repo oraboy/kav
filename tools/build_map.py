@@ -2,7 +2,7 @@
 """Render a story's Story Tool: one page with a tab for each part of the work.
 
 Tabs: Story (the author's story as Kav understands it: summary, the curve, intention and
-obstacle, Kav's review with two fixes per issue), Storyboard (each chapter's scenes, links
+obstacle, Kav's review and the changes it made), Storyboard (each chapter's scenes, links
 and panel splits), Style, Cast & Places, Panels (chapters and the playground), Produce
 (brief, readers, trailer, Instagram) and Notes (the pitch inbox, plus a box to pin a new
 one). A playground has no Storyboard or Produce tab. Open a tab directly with #story,
@@ -394,18 +394,18 @@ def story_row(sd, slug, ch_ids, playground=False, cast_names=(), pack=""):
         # A playground has no pitch, storyboard or chapters: say what it is, and nothing is missing.
         who = ", ".join(cast_names) or "your photos"
         what = clean(line or synopsis) or f"A Kav playground: comics from photos of {who}" + (f" in the {pack} style." if pack else ".")
-        return [piece("story", "concept", "Concept", text=concept_text, source=(sd / "story.md") if story else None,
+        return [piece("story", "concept", "Story", text=concept_text, source=(sd / "story.md") if story else None,
                       about=[("", what), ("", "This is a playground, so there is no storyboard to develop. "
                                               "Every panel you make is in the Playground row.")], tile_text=what)]
     needs = []
     if not line and not synopsis:
         needs.append(need(DESCRIPTION, "Tell Kav the story in a line, and roughly what happens", k))
-    elif not (re.search(r"\*\*Status:\*\*\s*accepted", story, re.I) or
+    elif not (re.search(r"\*\*Status:\*\*\s*(accepted|reviewed)", story, re.I) or
               re.search(r"locked", story.split("## Pitch", 1)[1][:600] if "## Pitch" in story else "", re.I)):
         needs.append(need("In progress", "The story's shape isn't settled yet", k))
     brief = [("brief", u) for _, u in links_in(state_md, r"brief")][-1:]
     cover = sd / "package" / "cover.png"
-    out = [piece("story", "concept", "Concept", needs=needs, gens=[cover] if cover.is_file() else [], face=None,
+    out = [piece("story", "concept", "Story", needs=needs, gens=[cover] if cover.is_file() else [], face=None,
                  text=concept_text, source=sd / "story.md", links=brief,
                  about=[("", clean(line)), ("Synopsis", clean(synopsis))], tile_text=clean(line or synopsis))]
 

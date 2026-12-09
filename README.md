@@ -100,7 +100,7 @@ More at <a href="https://oraboy.github.io/kav-samples/">Stories made with Kav</a
 
 Kav roughly follows this process, but it adapts to your way of working too. Tell it what you want to do.
 
-1. **Story** — you bring your story (the whole thing, an outline then chapter 1, or chapter 1 only). Kav saves it untouched, reads it back, and reviews it with three lenses; every issue comes with two fixes for you to pick from
+1. **Story** — you bring your story (the whole thing, an outline then chapter 1, or chapter 1 only). Kav saves it, reviews it with three lenses, tightens what doesn't work and lists every change; undo any you don't like
 2. **Storyboard** — each chapter broken into scenes and panels, cold-read, then approved by you
 3. **Style** — pick or build a look, test it on cheap samples, lock it
 4. **Cast & Places** — characters, places and objects, with reference images that keep panels consistent

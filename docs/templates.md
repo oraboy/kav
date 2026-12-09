@@ -21,7 +21,7 @@ Next gate: <the decision the author owes>
 ## Tabs
 | Tab | Status | Notes / open questions |
 |---|---|---|
-| Story | empty · reading · in review · accepted <date> · stale | <n> issues open |
+| Story | empty · reading · reviewed <date> · stale | <n> changes made, <n> undone |
 | Storyboard | see Chapters | |
 | Style | empty · samples · locked <date> · stale | |
 | Cast & Places | <n> of <m> characters ready · <n> places | |
@@ -73,7 +73,7 @@ Next gate: <the decision the author owes>
 
 ## source-story.md
 
-The author's text, exactly as given: pasted, uploaded or typed. **Kav never edits it on its own.** When the author picks a fix, the change is made here by the author's choice and logged in `story.md` under the issue. Before the first change, copy the file once to `source-story.original.md`, so the author's first version is always kept. Work the fix into the author's sentences: change as few words as possible, and do not leave a repeat or a seam. A story pasted whole is saved as given. An outline and chapters that arrive later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
+The author's text, exactly as given: pasted, uploaded or typed. Kav changes it only through a review fix, logged in `story.md` under its issue and listed to the author; any change can be undone. Before the first change, copy the file once to `source-story.original.md`, so the author's first version is always kept. Work the fix into the author's sentences: change as few words as possible, and do not leave a repeat or a seam. A story pasted whole is saved as given. An outline and chapters that arrive later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
 
 ---
 
@@ -129,7 +129,7 @@ Same `<name>` as the photo folder `locations/<name>/` and the `briefs.json` entr
 ```markdown
 # <Story name> (<slug>)
 **Start:** <full story | outline then chapter 1 | chapter 1 only> · **Drafted by:** <the author | Kav, from the author's lines (side door)>
-**Status:** <reading | in review | accepted <date>>
+**Status:** <reading | reviewed <date>>
 
 ## Summary
 **Pitch line:** <one sentence>
@@ -162,7 +162,7 @@ The story uses <Man in a Hole | Boy Meets Girl | Cinderella | From Bad to Worse 
 - <specific, 2–4 lines>
 
 ### Issues
-#### R001 · <Sorkin | Vonnegut | South Park | cold read> · <the issue in a line>   `[open | fixed: A | fixed: B | fixed: edited | dismissed] <date>`
+#### R001 · <Sorkin | Vonnegut | South Park | cold read> · <the issue in a line>   `[applied: A | applied: B | edited | undone] <date>`
 <one or two sentences, pointing at the place in the author's text>
 - **Fix A:** <the smallest change that solves it>
 - **Fix B:** <a different way to solve it>
@@ -172,7 +172,7 @@ The story uses <Man in a Hole | Boy Meets Girl | Cinderella | From Bad to Worse 
 
 ## reader-ledger.md
 
-What the reader has actually been told, and where. Seeded when the story review is accepted (every name and pre-story fact the story leans on, all rows OPEN), filled chapter by chapter, checked by every cold read. Rules: `docs/know-how/cold-read.md`.
+What the reader has actually been told, and where. Seeded right after the story review (every name and pre-story fact the story leans on, all rows OPEN), filled chapter by chapter, checked by every cold read. Rules: `docs/know-how/cold-read.md`.
 
 **OPEN is a neutral state, not a defect.** The ledger is a composition tool: one table showing what the reader is carrying unresolved. A book with no OPEN rows has no questions in it. Only a cold read can say whether a given gap is pulling the reader forward or pushing them out.
 

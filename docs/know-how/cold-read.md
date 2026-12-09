@@ -44,7 +44,7 @@ The last two rows are the same ledger state and opposite verdicts, so the ledger
 
 **Paid means on the page.** A panel, a line, a flashback the reader can read with no other document open. The blurb is not payment. The chapter card is not payment. "It's clear from context" is not payment — if it were, the cold read would have got it.
 
-Seeded when the story review is accepted on `/kav-story` (every name and pre-story fact the story depends on, all rows OPEN), then filled chapter by chapter. Every storyboard's cold read updates it. A chapter never locks with an OPEN row the author hasn't seen.
+Seeded right after the story review on `/kav-story` (every name and pre-story fact the story depends on, all rows OPEN), then filled chapter by chapter. Every storyboard's cold read updates it. A chapter never locks with an OPEN row the author hasn't seen.
 
 ---
 
@@ -162,9 +162,9 @@ Once declared or dismissed, cold reads stop reporting it. Undeclared, a rung-3 q
 
 **Therefore/but is sharp and narrow.** It catches a chapter that repeats a loop or drifts, and it will happily pass a chapter whose causality is perfect and whose nouns mean nothing to the reader. Run it alongside the antecedent check, never instead of it.
 
-### Findings become review issues, with two fixes
+### Findings become review issues, fixed by Kav and listed
 
-The readers report; they never fix. After you have classified what came back (§3), each finding the author needs to see becomes a **review issue** in the same format as the story review (`docs/know-how/story-craft.md`, *The shape of a review*): one line on what the reader didn't get and where, then **Fix A** (the smallest change) and **Fix B** (another way). Tag the lens as `cold read` and name the goal from the table above. The author picks, edits or dismisses, exactly as on the Story tab, and a picked fix is then made as one pass with one goal.
+The readers report; they never fix. After you have classified what came back (§3), each finding the author needs to see becomes a **review issue** in the same format as the story review (`docs/know-how/story-craft.md`, *The shape of a review*): one line on what the reader didn't get and where, then **Fix A** (the smallest change) and **Fix B** (another way). Tag the lens as `cold read` and name the goal from the table above. Kav applies the fix it chooses, as one pass with one goal, and lists it to the author, exactly as on the Story tab; the author can undo it or ask for the other fix. On Panels, a fix that costs images is the exception: ask first (`/kav-panels`).
 
 Which findings become issues: every **rung 4** finding; every **rung 3** finding still open; any **both-reader** finding that cost the reader the page. Rungs 1–2 and one-reader findings are reported in a line as what's pulling the reader forward, not as issues. Never turn a deliberate withhold into an issue.
 

@@ -26,7 +26,7 @@ python3 tools/build_map.py --story <slug>        →  stories/<slug>/package/sto
 
 **The moment the first piece of a story lands** — a one-liner, a cast photo, a location, a style, whichever comes first. Build it and put it in front of the author right then, without being asked:
 
-> Your Story Tool is open beside the chat. It fills in as we go: each tab is one part of the work, and grey squares still need something. The **Notes** tab is yours: drop any thought there, any time, and I'll pick it up.
+> Your story page is open beside the chat, one tab per step. Drop any thought on its **Notes** tab, any time.
 
 Say that once per story. Record the Story Tool's link in `story-state.md` under **Links**, and reuse the same link for the life of the story.
 
@@ -38,9 +38,11 @@ After anything that changes a piece: a character or location added or changed, p
 
 | Host | How | Notes tab |
 |---|---|---|
-| Claude (Artifacts) | publish `story-map.html` as an artifact with `capabilities: {"db": {}}`; republish the same file to keep the link. an open Story Tool updates itself in place. | the author types and pins ideas straight onto the Story Tool |
+| Claude (Artifacts) | publish `story-map.html` as an artifact, then declare `db` on it once (below); republish the same file to keep the link. an open Story Tool updates itself in place. | the author types and pins ideas straight onto the Story Tool |
 | ChatGPT / Codex | no artifacts here, so the Story Tool gets its own owner-only ChatGPT Site, separate from the book's (`/kav-start view` has the steps). Built with `--standalone`, a complete HTML page. The author reloads after a redeploy. | read-only; ideas come in through the chat with `/kav-note` |
 | Local only | build with `--standalone` and serve it; say it only opens on this machine | read-only |
+
+**Saved data, declared once.** The page keeps the author's notes (and picks) as saved data, so the artifact must declare the `db` capability. On the **first** publish: publish the page, then at once declare `db` on it (the artifact tools' declare-capabilities call with `{"db": {}}`), without asking the author. The first publish may warn that the page uses saved data it doesn't declare yet: that is expected, and the declare clears it. Republishing the same artifact keeps the declaration; never declare again unless a read of the declaration shows it missing.
 
 `/kav-start view` pulls the Story Tool up by hand at any time: it files pinned ideas, rebuilds, republishes to the same link, and shows it. `/kav-start view <tab>` opens it on that tab.
 
@@ -50,7 +52,7 @@ It opens with one line of invitation, a copyable `/kav-note <jot your note>` for
 
 ## Reading the Notes tab — take notice
 
-In Claude, pinned ideas land in the Story Tool's `drops` collection. **Read it at the start of every session and at every gate** (ArtifactData `list`, collection `drops`). For each drop with `filed: false`:
+In Claude, pinned ideas land in the Story Tool's `drops` collection. **Read it at the start of every session and at every gate** (the artifact's saved data: list the `drops` collection). For each drop with `filed: false`:
 
 1. File it into `pitch-inbox.md` as the next `N00N`, exactly as `/kav-note` does, verbatim, classified by its shape.
 2. Mark the drop `{filed: true, note_id: "N00N"}`.

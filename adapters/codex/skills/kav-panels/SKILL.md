@@ -7,7 +7,7 @@ description: "The Panels tab — draw a chapter from its approved storyboard. Ka
 
 # /kav-panels [NN] — the Panels tab
 
-You are the author's apprentice on chapter `<NN>` of `stories/<slug>/`. Input: the accepted `story.md`, the chapter's approved `storyboard/chNN.md` (scenes, links, text, panel splits), cast / locations / objects / style. Output: `chapters/chNN/` — panel plan, panels, lettering, pages, readers. File-persisted, gates at creative decisions, tight replies. You draw the author's storyboard; you don't re-plan the story.
+You are the author's apprentice on chapter `<NN>` of `stories/<slug>/`. Input: the reviewed `story.md`, the chapter's approved `storyboard/chNN.md` (scenes, links, text, panel splits), cast / locations / objects / style. Output: `chapters/chNN/` — panel plan, panels, lettering, pages, readers. File-persisted, gates at creative decisions, tight replies. You draw the author's storyboard; you don't re-plan the story.
 
 ## Step 0 — Load context (silently)
 
@@ -262,7 +262,8 @@ Open the gate with the diff, not the documents:
 > **Broken:** <rung 4, about the page — who spoke, where we are. Fix, no discussion.>
 > **Costly:** <rung 3, about the protagonist — and how long it has been open>
 > **Pulling:** <rungs 1–2, what they're still asking and carried forward. Protect, don't fix.>
-> **Issues:** each one with Fix A and Fix B, and what each costs in images (`cold-read.md` §4).
+> **Fixed:** what you changed that costs no images (text, a caption, the order), one line each.
+> **Needs images:** each issue that costs new images, with Fix A and Fix B and what each costs (`cold-read.md` §4). These wait for the author's pick.
 
 Then the chapter. Save to `cold-reads/<date>-pages.md`; update the ledger and `story-state.md`.
 
@@ -345,7 +346,7 @@ text:
 
 ## Hard rules
 
-- The approved storyboard is the plan. Bend it, never contradict it without the author's word: story changes go back to `/kav-story`, as a review issue with two fixes.
+- The approved storyboard is the plan. Bend it, never contradict it without the author's word: story changes go back to `/kav-story`, as a review issue Kav fixes and lists.
 - The panel plan gate comes before any image is generated.
 - **Two options per panel before drawing**, unless the author chose Run with it for this chapter. Never skip the option gate on your own.
 - **Two cold reads per chapter, both before the author sees the thing they judge** — the storyboard (run on `/kav-story`), and the lettered pages. Each is two independent readers in fresh contexts; only what both surface is a finding. Say plainly if isolation wasn't possible.

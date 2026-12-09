@@ -89,9 +89,14 @@ def issues_html(items):
         return '<p class="none">No issues.</p>'
     out = []
     for i in items:
-        open_ = i["status"].split()[0].lower() == "open"
-        state = "open" if open_ else ("dismissed" if "dismiss" in i["status"].lower() else "fixed")
-        fixes = "".join(f'<li><b>{k}</b> <span dir="auto">{inline(v)}</span></li>' for k, v in (("A", i["a"]), ("B", i["b"])) if v)
+        st = i["status"].lower()
+        open_ = st.split()[0] == "open"
+        state = "open" if open_ else ("dismissed" if ("dismiss" in st or "undone" in st) else "fixed")
+        used = "B" if re.search(r"(applied|fixed):\s*b\b", st) else ("A" if re.search(r"(applied|fixed):\s*a\b", st) else "")
+        fixes = "".join(
+            f'<li class="{"used" if k == used else ("other" if used else "")}"><b>{k}</b> <span dir="auto">{inline(v)}</span>'
+            + ('<span class="tag">applied</span>' if k == used else ('<span class="tag">other option</span>' if used else ""))
+            + "</li>" for k, v in (("A", i["a"]), ("B", i["b"])) if v)
         out.append(f'<li class="issue {state}"><div class="ih"><span class="iid">{esc(i["id"])}</span>'
                    f'<span class="lens">{esc(i["lens"])}</span><span class="st">{esc(i["status"])}</span></div>'
                    f'<p class="it" dir="auto">{inline(i["title"])}</p>'
@@ -168,13 +173,15 @@ def story_tab(sd, slug, cmdbox, playground=False):
         holds = re.search(r"###\s*What holds\s*\n(.*?)(?=\n###|\Z)", review, re.S)
         items = issues(review)
         n_open = sum(i["status"].lower().startswith("open") for i in items)
-        out.append(f'<h3>Kav\'s review <span class="pill">{n_open} open</span></h3>')
+        n_applied = sum(bool(re.match(r"(applied|fixed|edited)", i["status"].lower())) for i in items)
+        out.append("<h3>Kav's review " + (f'<span class="pill">{n_applied} change{"s" if n_applied != 1 else ""} made</span>' if n_applied else "")
+                   + (f'<span class="pill">{n_open} open</span>' if n_open else "") + "</h3>")
         if holds:
             out.append('<ul class="holds">' + "".join(f'<li dir="auto">{inline(l.lstrip("-* "))}</li>'
                                                      for l in holds.group(1).splitlines() if l.strip()) + "</ul>")
         out.append(issues_html(items))
         if n_open:
-            out.append('<p class="alt">Pick A or B for each open issue, edit one, or dismiss it, in the chat:</p>'
+            out.append('<p class="alt">Tell Kav what to do with the open issues, in the chat:</p>'
                        + cmdbox(f"/kav-story {slug}"))
     return "".join(out)
 
@@ -276,6 +283,7 @@ svg.curve .mid{stroke:var(--line);stroke-dasharray:4 4}
 ul.holds{margin:0 0 10px;padding-inline-start:20px}
 ul.holds li{font-size:14.5px;line-height:1.5;margin-bottom:4px}
 ul.issues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.fixes li.other{opacity:.62}ul.fixes .tag{margin-inline-start:8px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--soft)}ul.fixes li.used .tag{background:var(--ready);color:#fff}
 li.issue{background:var(--surface);border-radius:10px;padding:12px 14px;border-inline-start:4px solid var(--wait)}
 li.issue.open{border-inline-start-color:#d98a1f}
 li.issue.fixed{border-inline-start-color:var(--ready)}

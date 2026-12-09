@@ -20,9 +20,9 @@ The author gives the story in one of three ways: a **full story**, an **outline 
    - **Sorkin** — is there an intention and an obstacle, and does the obstacle bite?
    - **Vonnegut** — does the fortune curve have a shape, and does each chapter sit where the shape needs it?
    - **South Park** — does each scene follow the last with *therefore* or *but*, not *and then*?
-4. **Show the review:** a short list of what holds, then the open issues. **Each issue comes with two fixes.** The author picks one, edits one, or dismisses the issue. Kav changes the story only after the author picks.
+4. **Tighten and show a short review:** the story in two or three lines, the curve, and what Kav changed, one line each. Kav makes these calls itself; the author raises what they don't like, and can undo any change or ask for the other option.
 
-**Gate:** the author accepts the review (with or without fixes).
+**No gate:** Kav goes straight on to the chapter 1 storyboard.
 **Produces:** `source-story.md` · `story.md` (summary, start style, curve, story intention and obstacle, review log) · `pitch-inbox.md`
 
 ### Side doors
@@ -40,7 +40,7 @@ One board per chapter. A "storyboard" in Kav 2.0 is a chapter's scene list.
 2. **Name the chapter's point on the curve** and its own intention and obstacle.
 3. **Link the scenes.** Each scene after the first is *therefore*, *but*, *then* or *cut*. *Then* and *cut* are budgeted (`docs/know-how/story-craft.md`).
 4. **Suggest the panels.** In comics a scene often takes several panels ("dinner → argument → fight → she leaves and slams the door"). Kav suggests the split. It explains the split in one line **only when a scene gets more than one panel**.
-5. **Cold read before the board is shown.** A context-starved reader gets the scenes and their text and nothing else. What confused it comes back as review issues, each with two fixes (`docs/know-how/cold-read.md`). The reader ledger absorbs the unpaid facts.
+5. **Cold read before the board is shown.** A context-starved reader gets the scenes and their text and nothing else. What confused it becomes a review issue that Kav fixes on the board and lists (`docs/know-how/cold-read.md`). The reader ledger absorbs the unpaid facts.
 6. **The author approves, edits, or says "Run with it"** (§5).
 
 **Gate:** the board, per chapter.
@@ -101,7 +101,7 @@ The author drops a note any time, in the chat or on the Story Tool. Kav reads th
 ## Standing rules
 
 - Interactive always. Gates at every creative decision; nothing generated past one. "Run with it" skips the option stop for one chapter, never the author's review.
-- **The story is the author's.** Kav reviews and suggests. Every issue comes with two fixes, and nothing changes until the author picks.
+- **The story is the author's; Kav makes the apprentice's calls.** Every change is listed, the author's first version is kept, and any change can be undone or swapped for the other option.
 - **Each stage diagnoses its own output before the author sees it.** The agent can see the story; the reader can't, so the check has to come from something context-starved. Diagnosis and repair are never the same call.
 - **Errors escalate upstream.** No lettering pass saves a weak storyboard, and a nicer panel never fixes a missing scene.
 - Every step persists to a file immediately. Staleness is tracked and logged, never silently absorbed.

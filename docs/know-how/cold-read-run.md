@@ -89,7 +89,7 @@ The author decides. A good story leaves the reader asking for a long time; it ju
 
 ## Step 5 — One pass, then verify
 
-The author picks a fix (A, B, an edit) or dismisses each issue. Run the picked fixes as passes, **one goal per pass** (`cold-read.md` §4). Not two goals at once. Not "and while I'm in there".
+Apply the fix you choose for each issue (the author can undo it or ask for the other one). Run the fixes as passes, **one goal per pass** (`cold-read.md` §4). Not two goals at once. Not "and while I'm in there".
 
 - Fix at the altitude the bug lives at. A beat that can't be written without explaining it is a scene-list problem; a chapter intention that doesn't follow is a storyboard problem. Escalate rather than papering over (`cold-read.md` §6). Say which altitude you're working at before you touch a file.
 - Adding a beat after images exist marks the affected panels stale, and the new beat needs its own panels. Say what that costs in images before the author agrees.

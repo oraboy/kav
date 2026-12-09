@@ -10,20 +10,20 @@ Read `source-story.md` (the canon), `story.md` (start style, curve, bigger curve
 
 A review is short. The author reads it in a minute.
 
-1. **What holds** — two to four lines, specific: what in this story already works and should be kept. This is not flattery; it tells the author what not to break when they fix something.
+1. **What holds** — kept in `story.md` (two to four lines): what already works and must not break. It is for Kav's own fixes; the review message leaves it out.
 2. **Issues** — one entry per issue, most important first, at most five at a time. Each issue:
 
 ```markdown
-#### R003 · Sorkin · The obstacle can't defeat the intention   `[open]`
+#### R003 · Sorkin · The obstacle can't defeat the intention   `[applied: A] <date>`
 <one or two sentences: what does not work, pointing at the place in the author's text>
 - **Fix A:** <the smallest change that solves it, in the author's terms>
 - **Fix B:** <a different way to solve it — another direction, not a variation of A>
 ```
 
 Rules for issues and fixes:
-- **Two fixes, always.** A is the smallest change that solves it. B solves it another way. Both are concrete ("Jen already packed a bag in scene 2"), never advice ("raise the stakes").
+- **Two fixes, always, in the file.** Kav applies the one it chooses and lists the change; the other waits until the author asks. A is the smallest change that solves it. B solves it another way. Both are concrete ("Jen already packed a bag in scene 2"), never advice ("raise the stakes").
 - **Fixes keep the author's story.** They change as little as they can, keep the author's events, people and words, and are written in the story's language when they quote or propose text. Never solve an issue by inventing a deadline, a stake or a character unless that is exactly what the fix offers, said plainly.
-- **The author picks.** Fix A, Fix B, an edit of either, or **dismiss**. Record the outcome on the issue (`[fixed: A]`, `[fixed: edited]`, `[dismissed]`) with the date. Only then change the story files. A dismissed issue is never raised again unless the author reopens it, and it counts as declared: later cold reads do not raise it again either.
+- **Kav makes the call; the author can overrule.** Kav applies its choice and records it on the issue (`[applied: A]` or `[applied: B]`) with the date. The author can undo it (`[undone]`), ask for the other fix (`[applied: B]`), or give their own words (`[edited]`). An undone or dismissed issue is never raised again unless the author reopens it, and it counts as declared: later cold reads do not raise it again either. (Kav 2.0 stories made before this change used `[open]`, `[fixed: A]` and `[dismissed]`; they still read the same.)
 - **Issues are about the reader**, not taste. "I would have done it differently" is not an issue. "A reader can't tell why she leaves" is.
 - **Nothing is an issue that the start style excuses.** A "chapter 1 only" story with no ending is not incomplete; an outline is allowed to be thin where the author has not written yet.
 
@@ -123,4 +123,4 @@ Two things are checked every time, because they are where books measurably fail:
 
 ## Changing the frame
 
-A failed check is sometimes the frame's fault. Changing the shape, the bigger curve, or the story's intention and obstacle is a `story.md` decision: put it to the author as an issue with two fixes, and log the outcome in `story-state.md`. Never bend it quietly.
+A failed check is sometimes the frame's fault. Changing the shape, the bigger curve, or the story's intention and obstacle is a `story.md` decision: it is a **bigger change**: make it as an issue with two fixes, list it first in the review, and log it in `story-state.md`. Never bend it quietly.

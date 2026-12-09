@@ -150,7 +150,7 @@ python3 tools/review.py <batch.json> [--port 8765] [--host 127.0.0.1] [--no-open
   `{"batch", "story", "chapter", "submittedAt", "panels": {"<id>": {"pick": "2"|null, "reroll": bool, "comment": str, "text": str}}}`
   The page then shows "Saved — tell your AI 'picks in'". If a review file already exists, it pre-fills the page. Stop the server with Ctrl+C.
 - **`--static out.html`:** writes a standalone page instead, with images linked by relative path. Its Submit button shows the JSON to copy.
-- **`--artifact out.html`:** writes one self-contained page, images embedded as 1000px JPEGs, for an author whose review surface is `artifact`. Publish it as a Claude artifact with `capabilities: {"db": {}}`. Submit saves the same JSON to the artifact's store as the document `reviews/<batch-stem>`, and an earlier save pre-fills the page. The agent reads that document back and writes `CH/panels/reviews/<batch-stem>.json`. If the store can't be reached, Submit shows the JSON to copy.
+- **`--artifact out.html`:** writes one self-contained page, images embedded as 1000px JPEGs, for an author whose review surface is `artifact`. Publish it as a Claude artifact, then declare `db` on it once. Submit saves the same JSON to the artifact's store as the document `reviews/<batch-stem>`, and an earlier save pre-fills the page. The agent reads that document back and writes `CH/panels/reviews/<batch-stem>.json`. If the store can't be reached, Submit shows the JSON to copy.
 
 ## cell_crop.py
 
@@ -234,9 +234,18 @@ python3 tools/build_cover.py --story <slug> --portrait-char <name> --scene-image
 - **Scene image:** a path relative to the cwd, the repo or `S`.
 - **Output:** `S/package/cover.png` at 1200x630.
 
+## new_story.py
+
+Sets up a new story's folder in one step: `cast/`, `locations/`, `objects/`, `storyboard/`, `style/moodboard/`, `chapters/`, `package/`, `story.json`, an empty `briefs.json`, and `story-state.md` and `pitch-inbox.md` from `docs/templates.md`. Refuses an existing story; warns when a similar slug exists.
+
+```
+python3 tools/new_story.py the-last-bus --title "The Last Bus" --lang en --start "full story"
+python3 tools/new_story.py my-dog --playground
+```
+
 ## build_map.py
 
-Builds the Story Tool: one page with a tab per part of the work: **Story** (summary, fortune curve, I/O, Kav's review with two fixes per issue) and **Storyboard** (scenes, links, panel splits), both drawn by `story_page.py`; **Style**, **Cast & Places** and **Panels** (a named square per piece; green check when ready, grey with the reason when not; details carry copyable next-step commands); **Produce** (brief, readers, trailer, Instagram); and **Notes** (the notes in `pitch-inbox.md`, plus a drop box). Open a tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`.
+Builds the Story Tool: one page with a tab per part of the work: **Story** (summary, fortune curve, I/O, Kav's review: the changes it made, each with its other option) and **Storyboard** (scenes, links, panel splits), both drawn by `story_page.py`; **Style**, **Cast & Places** and **Panels** (a named square per piece; green check when ready, grey with the reason when not; details carry copyable next-step commands); **Produce** (brief, readers, trailer, Instagram); and **Notes** (the notes in `pitch-inbox.md`, plus a drop box). Open a tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`.
 
 ```
 python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
@@ -247,7 +256,7 @@ python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
 - `--standalone` writes a complete HTML document, for the Story Tool's own ChatGPT Site or any static host. Artifacts don't need it.
 - `--suggest "<text>"` sets the example note on the Notes tab; by default it's read from `S/package/idea-suggestion.txt`.
 - Detail images step down in size until the page fits under 14 MB (artifacts cap at 16 MB).
-- **Publishing:** as a Claude artifact with `capabilities: {"db": {}}` so the author can pin ideas; pinned ideas sit in the artifact's `drops` collection until filed. Elsewhere the Notes tab is read-only. See `docs/know-how/story-tool.md`.
+- **Publishing:** as a Claude artifact, with `db` declared once right after the first publish, so the author can pin ideas; pinned ideas sit in the artifact's `drops` collection until filed. Elsewhere the Notes tab is read-only. See `docs/know-how/story-tool.md`.
 - **Any story folder:** `--story` also takes a path, so a story in another clone can be mapped without touching it (pair it with `--out`).
 - `build_ideas.py` renders the Notes tab on its own, for a standalone Story Tool.
 

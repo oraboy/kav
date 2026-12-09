@@ -8,7 +8,7 @@ Making a book runs over weeks and many sessions. The author should never have to
 Story ▸ Storyboard ▸ Style ▸ Cast & Places ▸ Panels ▸ Produce
 ```
 
-- **Story** — the author's text, read back and reviewed (`/kav-story`). Done when the author accepts the review.
+- **Story** — the author's text, read back and reviewed (`/kav-story`). Done when Kav has reviewed and tightened it (no gate: Kav goes straight on to the storyboard).
 - **Storyboard** — one board per chapter. Done per chapter when the author approves the board (or says "run with it").
 - **Style** and **Cast & Places** — the look and the references. Either order; both before Panels.
 - **Panels** — one chapter at a time: **plan → picks → lettering → review → publish**.
