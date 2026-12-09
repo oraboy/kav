@@ -176,7 +176,7 @@ def review_html(story, lb, slug, cmdbox):
 
 # --- the fortune curve ---------------------------------------------------------------
 
-def curve_svg(points, lb):
+def curve_svg(points, lb, rtl=False):
     """points: [(label, score 0-100, beat)]. A smooth line, numbered dots; tap a dot for its beat. No numbers on show."""
     pts = []
     for label, score, beat in points:
@@ -190,6 +190,8 @@ def curve_svg(points, lb):
     n = len(pts)
     xy = [(pad + (w - 2 * pad) * (i / (n - 1) if n > 1 else 0.5), pad + 10 + (h - 2 * pad - 10) * (1 - sc / 100))
           for i, (_, sc, _) in enumerate(pts)]
+    if rtl:  # read right to left, like the page: the first scene sits on the right
+        xy = [(w - x, y) for x, y in xy]
     d = f"M{xy[0][0]:.1f} {xy[0][1]:.1f}"
     for i in range(n - 1):  # Catmull-Rom to Bezier, so the shape reads as a shape
         p0, p1, p2 = xy[i - 1] if i else xy[i], xy[i], xy[i + 1]
@@ -242,7 +244,7 @@ def story_tab(sd, slug, cmdbox, playground=False):
         pts = [(r[0] if not r[0].isdigit() else f"ch{r[0]}", r[1], r[2] if len(r) > 2 else "") for r in table(curve) if len(r) >= 2]
         for en, loc in SHAPES.get(lang, {}).items():
             shape = shape.replace(en, loc)
-        out.append(f'<h3>{lb["curve"]}</h3>' + (f'<p class="shape" dir="auto">{inline(shape)}</p>' if shape else "") + curve_svg(pts, lb))
+        out.append(f'<h3>{lb["curve"]}</h3>' + (f'<p class="shape" dir="auto">{inline(shape)}</p>' if shape else "") + curve_svg(pts, lb, is_rtl(lang)))
     chs = table(s.get("Chapters", ""))
     if len(chs) > 1:
         out.append(f'<h3>{lb["chapters"]}</h3><ol class="chlist">' + "".join(
