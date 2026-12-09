@@ -183,7 +183,15 @@ def cast_row(sd, briefs, pack):
     for k in chars:
         if k not in claimed and k not in stems:
             out.append(cast_piece(sd, k, "", [k], chars, pack, sd / "briefs.json"))
-    return out
+    # the protagonist first, then main and recurring characters, then the rest
+    prot = (field(read(sd / "story.md"), "Protagonist") or "").strip().lower()
+    def rank(p):
+        t = p["text"]
+        if prot and (p["name"].strip().lower() == prot or p["id"] == f"cast-{prot}"):
+            return 0
+        return 1 if re.search(r"role:\**\s*main|class:\**\s*principal", t, re.I) else (
+            2 if re.search(r"role:\**\s*recurring", t, re.I) else 3)
+    return sorted(out, key=rank)
 
 
 def change_extras(c, has_picture, prompt, pron):
@@ -224,12 +232,11 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     skip = ("To skip this step", f"{c} complete as is")
     needs = []
     prompt = field(text, "Prompt (from the read)")
-    if prompt:
-        about.append(("Kav's prompt", prompt))
     if drafts and draft_notes.strip():
         about.append(("Kav's notes on the sheet", clean(draft_notes)))
     if not refs and prompt:
-        needs.append(need(IMAGES, "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
+        needs.append(need(IMAGES, "No picture yet. Kav draws their sheet in the story's look from the prompt" if pack
+                          else "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
     elif not refs:
         needs.append(need(IMAGES, "To complete this character, run this and drop a few photos in the chat, or any picture that shows the look", c))
     if not as_is:
@@ -241,7 +248,7 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     elif pack and drafts:
         needs.insert(0, need(PENDING, f"Waiting for your approval: their sheet in the {pack} look. "
                              "Approve it, or change it (below)", f"{c} approve"))
-    elif principal and pack and keys and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
+    elif principal and pack and keys and refs and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
         needs.append(need(PENDING, "Next: Kav draws their sheet in the story's look", c))
     elif principal and refs and not pack and not gens:
         # portraits are drawn in the story's style, so they wait for one
@@ -251,8 +258,10 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     face = next((g for g in drafts if g.name == "front.png"), None) or \
         next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
         next((g for g in gens if g.name == "front.png"), None)
+    drawn_from = "" if refs or not (prompt or look) else (
+        f'<h4>Drawn from this prompt</h4><p class="prompt" dir="auto">{esc(prompt or clean(look))}</p>')
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
-                 about=about, extras=extras, draft_cmd=None)
+                 about=about, extras=extras, draft_cmd=None, extra=drawn_from)
 
 
 # --- locations and objects -------------------------------------------------------
@@ -837,9 +846,13 @@ def detail(p):
             todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
         head = "To do" if p["needs"] else ("Change the picture" if p["row"] in ("cast", "location", "object") else "Optional")
         parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
-    grids = "".join(image_grid(items, title) for items, title in
-                    ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"), (p["pages"], "Pages")))
-    parts += [p["extra"], grids] if p["extra"] else [grids]
+    order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
+             ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"))) + ((p["pages"], "Pages"),)
+    grids = "".join(image_grid(items, title) for items, title in order)
+    if p["row"] == "cast":  # the sheet, then what it was drawn from (a reference, or the prompt)
+        parts += [grids, p["extra"]]
+    else:
+        parts += [p["extra"], grids] if p["extra"] else [grids]
     if p["source"] and (p["text"].strip() or Path(p["source"]).is_file()):
         body = p["text"].strip() or read(p["source"]).strip()
         parts.append(f'<details><summary>{esc(p["source"])}</summary><pre dir="auto">{esc(body[:5000])}</pre></details>')
