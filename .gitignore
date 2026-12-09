@@ -25,3 +25,14 @@ stories/*
 # style packs are the author's own (except the README)
 styles/*
 !styles/README.md
+# starter looks ship as recipes; their drawn plates stay local
+!styles/ink/
+!styles/bold/
+!styles/linocut/
+!styles/gouache/
+!styles/retro-anime/
+styles/ink/*.jpg
+styles/bold/*.jpg
+styles/linocut/*.jpg
+styles/gouache/*.jpg
+styles/retro-anime/*.jpg
