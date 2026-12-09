@@ -186,6 +186,16 @@ def cast_row(sd, briefs, pack):
     return out
 
 
+def change_extras(c, has_picture, prompt, pron):
+    """How to change a character's or place's picture, said plainly, each with what to type."""
+    out = [("Upload a photo: copy this into the chat, then drop the photo in", c)]
+    if has_picture:
+        out.append((f"Change the picture you have: say what to change", f"{c} change: <what to change, e.g. older, shorter hair>"))
+    out.append((f"Start over from a new description: Kav draws {pron} again from it",
+                f"{c} new prompt: <how {pron} should look>"))
+    return out
+
+
 def cast_piece(sd, stem, text, keys, chars, pack, src):
     # Kav 2.0 cards say "Role: main | recurring | background"; 1.x files said "Character class: principal".
     principal = bool(re.search(r"class:\**\s*principal|role:\**\s*(main|recurring)", text, re.I))
@@ -211,8 +221,7 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     if prompt:
         about.append(("Kav's prompt", prompt))
     if not refs and prompt:
-        needs.append(need(IMAGES, "Upload a photo: run this and drop it in the chat", c,
-                          ("Or let Kav draw it from its prompt", f"{c} use the prompt")))
+        needs.append(need(IMAGES, "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
     elif not refs:
         needs.append(need(IMAGES, "To complete this character, run this and drop a few photos in the chat, or any picture that shows the look", c))
     if not as_is:
@@ -222,12 +231,12 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
     elif principal and pack and keys and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
-        needs.append(need(PENDING, f"Kav still has to build their portraits in the {pack} style", f"/kav-style {pack} lock"))
+        needs.append(need(PENDING, "Next: Kav draws their sheet in the story's look", c))
     elif principal and refs and not pack and not gens:
         # portraits are drawn in the story's style, so they wait for one
         needs.append(need(PENDING, "Kav draws their portraits once the story has a visual style. Choose the style next",
                           "/kav-style <name>"))
-    extras = []
+    extras = change_extras(c, bool(refs or gens), prompt, "them")
     face = next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
         next((g for g in gens if g.name == "front.png"), None)
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
@@ -276,8 +285,7 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
     needs = []
     prompt = field(text, "Prompt (from the read)")
     if not refs and prompt:
-        needs.append(need(IMAGES, "Upload a photo: run this and drop it in the chat", c,
-                          ("Or let Kav draw it from its prompt", f"{c} use the prompt")))
+        needs.append(need(IMAGES, "No picture yet. Let Kav draw it from its prompt", f"{c} use the prompt"))
     elif not refs:
         needs.append(need(IMAGES, "To complete this place, run this and drop its photos in the chat" if loc
                           else "To complete this object, run this and drop a photo of it, alone, in the chat", c))
@@ -287,7 +295,8 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set it up for drawing", c))
     row = "location" if loc else "object"
-    return piece(row, f"{row}-{stem}", name, needs=needs, refs=refs, gens=gens, face=refs[0] if refs else None,
+    extras = change_extras(c, bool(refs or gens), prompt, "it")
+    return piece(row, f"{row}-{stem}", name, needs=needs, refs=refs, gens=gens, face=refs[0] if refs else None, extras=extras,
                  text=text, source=src, about=[("", clean(what)), ("Whose turf", turf), ("Kav's prompt", prompt)])
 
 
@@ -573,6 +582,7 @@ h1{font-family:var(--display);font-size:clamp(40px,7vw,64px);line-height:.95;mar
 section{margin-bottom:26px}
 h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--soft)}
 .hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 12px;font-size:12.5px;color:var(--soft)}
+#panel h4.sub{margin-top:14px}
 .pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
 .pickbtn:disabled{opacity:.6}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
@@ -809,9 +819,11 @@ def detail(p):
             for alt in n["alts"]:
                 if alt:
                     todo.append(f'<p class="alt">{esc(alt[0])}</p>' + (cmdbox(alt[1]) if alt[1] else ""))
+        if p["needs"] and p["extras"] and p["row"] in ("cast", "location", "object"):
+            todo.append('<h4 class="sub">Change the picture</h4>')
         for text, cmd in p["extras"]:
             todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
-        head = "To do" if p["needs"] else "Optional"
+        head = "To do" if p["needs"] else ("Change the picture" if p["row"] in ("cast", "location", "object") else "Optional")
         parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
     grids = "".join(image_grid(items, title) for items, title in
                     ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"), (p["pages"], "Pages")))

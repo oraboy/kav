@@ -93,6 +93,9 @@ One instruction per call; look at the result.
 The Story Tool's to-do lines give the author these ready to copy. `<name>` is the display name on the Story Tool; match it against each sheet's heading and file name, and ask if two match.
 
 - `/kav-cast <name> <one line>` — write the line into the sheet's **Who they are**, verbatim. Nothing else changes.
+- `/kav-cast <name>` then a photo — the author's photo replaces the current source (*Running intake* / *Taking a place in*); redraw the sheet in the look.
+- `/kav-cast <name> change: <what>` (or a bare line that says how the picture should differ, e.g. "/kav-cast Nero older, shorter hair") — change the current picture: redraw from it with that one change (a detail: `touch_up.py`; more than a detail: a new source from the old one plus the change), show it, and on yes redraw the sheet.
+- `/kav-cast <name> new prompt: <description>` — replace the card's **Prompt** and the `briefs.json` line with the author's words (English for the prompt; keep their meaning), draw a new source from it, show it, and on yes redraw the sheet.
 - `/kav-cast <name> use the prompt` — draw this character (or place) from its **Prompt (from the read)**, as in *The first round* above, for this one only.
 - `/kav-cast <name> complete as is` — the author's decision that this character is deep enough. Write `*Complete as is — the author's call, <date>.*` under the heading; the Story Tool stops asking for more. Never argue it.
 
