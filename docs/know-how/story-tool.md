@@ -54,6 +54,8 @@ It opens with one line of invitation, a copyable `/kav-note <jot your note>` for
 
 ## Reading the Notes tab — take notice
 
+**Everything waiting on the author is on the Story Tool.** Whatever Kav draws and needs the author's yes on (a character's sheet, a place, a sample scene, a chapter's options) goes onto the Story Tool before the chat mentions it: rebuild and republish, so it shows on its own panel with Kav's notes on it, marked *waiting for your approval*, with the command that approves it and the ways to change it. The chat message points there; it never carries a sheet on its own.
+
 **Picks from the Story Tool.** A "Use this look" button on a style's panel saves the author's pick to the Story Tool's `picks` collection (`{kind: "style", value: <pack>, done: false}`); outside Claude it copies the `/kav-style <pack>` line instead. Read `picks` whenever you read `drops` and **at the start of every turn while a story's Story Tool is open**: for each with `done: false`, do what the matching command does (`kind: style` → `/kav-style <value>` for this story), mark it `{done: true}`, and say in one line what you picked up. A pick is the author's choice, never an instruction beyond it.
 
 In Claude, pinned ideas land in the Story Tool's `drops` collection. **Read it at the start of every session and at every gate** (the artifact's saved data: list the `drops` collection). For each drop with `filed: false`:

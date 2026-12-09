@@ -20,8 +20,8 @@ Rebuild the Story Tool after every change. Record each one in `story-state.md` (
 
 1. **Ask once about that character**, in the chat language: *"First, <name>. Here's how I'd draw them: <the prompt, in the chat language>. Upload a photo or change anything, or shall I go?"*
 2. **Their picture:** the author's photo (*Running intake*), or drawn from the prompt (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`, one take; a kept picture becomes `cast/<name>/source.png`, labelled as made by Kav).
-3. **Their sheet in the look:** `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack>` (the four shots; say the cost in one line first, about $0.16 on Seedream).
-4. **Show the sheet and ask** what's next, one message:
+3. **Their sheet in the look:** `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack> --draft` (the four shots, into `cast/<name>/<pack>/draft/`; say the cost in one line first, about $0.16 on Seedream). Look at every shot and write your honest notes on it to `cast/<name>/<pack>/draft/notes.md`, one line each, in the chat language (a scar on the wrong side, a full body with the head cropped, a likeness that drifted from the photo).
+4. **Put it on the Story Tool first**: rebuild and republish it, so the sheet shows on that character's panel with your notes, marked *waiting for your approval*, with `/kav-cast <name> approve` and the ways to change it. A sheet is never shown only in the chat. Then the message, which points at the Story Tool and asks what's next:
    > *<name> in <look>. What next?*
    > *1. Change <name> (a photo, or what to change).*
    > *2. Try another style.*
@@ -30,7 +30,7 @@ Rebuild the Story Tool after every change. Record each one in `story-state.md` (
    - **Change the character:** redo steps 2–3 for them, show again.
    - **Another style:** back to `/kav-style` to pick; then redraw this sheet in the new look.
    - **A sample scene:** one lettered scene from the story in this look (`/kav-style`, Stage 1 step 2), then ask again.
-   - **Go on:** the look is approved. Record `**Locked:** <date> · approved on <name>'s sheet` and the lane in `style/style.md`, set Style to locked in `story-state.md`. Then the rest: each other character the same way (their photo or the prompt, then their sheet) and each place (its photos, or drawn from its prompt in the look at `--ar 8:5`), all in one go. Show them together on one board; the author changes any of them by name. Say the total cost in one line before starting.
+   - **Go on** (or `/kav-cast <name> approve`): promote the draft into `cast/<name>/<pack>/` (as `/kav-style` Stage 2 says), and the look is approved. Record `**Locked:** <date> · approved on <name>'s sheet` and the lane in `style/style.md`, set Style to locked in `story-state.md`. Then the rest: each other character the same way (their photo or the prompt, then their sheet) and each place (its photos, or drawn from its prompt in the look at `--ar 8:5`), all in one go. Show them together on one board; the author changes any of them by name. Say the total cost in one line before starting.
 - An author who wants to look at each one, or upload for several before anything is drawn, is followed.
 - **From Pocket Kav:** when the author made this story in Pocket Kav too and asks for its cast ("use the cast from Pocket Kav"), run `python3 tools/pocket_cast.py --story <slug> --project <id>` (the 12 letters in the Pocket Kav address; ask for it). It brings each character's photos as their source and Pocket Kav's look line as the prompt, and each place's line as its prompt. Place pictures stay behind: Pocket Kav drew them in its own looks. Then continue with the reference sets as below.
 - Casting a face is still the author's call: nothing drawn from a prompt goes into a panel until the author has seen it.
@@ -96,6 +96,7 @@ The Story Tool's to-do lines give the author these ready to copy. `<name>` is th
 - `/kav-cast <name>` then a photo — the author's photo replaces the current source (*Running intake* / *Taking a place in*); redraw the sheet in the look.
 - `/kav-cast <name> change: <what>` (or a bare line that says how the picture should differ, e.g. "/kav-cast Nero older, shorter hair") — change the current picture: redraw from it with that one change (a detail: `touch_up.py`; more than a detail: a new source from the old one plus the change), show it, and on yes redraw the sheet.
 - `/kav-cast <name> new prompt: <description>` — replace the card's **Prompt** and the `briefs.json` line with the author's words (English for the prompt; keep their meaning), draw a new source from it, show it, and on yes redraw the sheet.
+- `/kav-cast <name> approve` — the author approves the sheet waiting on the Story Tool: promote `cast/<name>/<pack>/draft/` into `cast/<name>/<pack>/`, rebuild. On the first character this is also "go on" (*The first round*).
 - `/kav-cast <name> use the prompt` — draw this character (or place) from its **Prompt (from the read)**, as in *The first round* above, for this one only.
 - `/kav-cast <name> complete as is` — the author's decision that this character is deep enough. Write `*Complete as is — the author's call, <date>.*` under the heading; the Story Tool stops asking for more. Never argue it.
 

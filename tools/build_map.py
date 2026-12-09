@@ -208,6 +208,12 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
         gens += [d / f"{s}.png" for s in SHOTS if (d / f"{s}.png").is_file()]
     refs += [sd / r for r in re.findall(r"cast/images/[\w.\-]+", text) if (sd / r).is_file()]
     refs, gens = unique(refs), unique(gens)
+    # A sheet Kav drew and the author hasn't approved yet: shown first, with Kav's own notes on it.
+    drafts = [sd / "cast" / k / pack / "draft" / f"{s}.png" for k in keys or [stem] for s in SHOTS
+              if pack and (sd / "cast" / k / pack / "draft" / f"{s}.png").is_file()
+              and not (sd / "cast" / k / pack / "front.png").is_file()]
+    draft_notes = "\n".join(read(sd / "cast" / k / pack / "draft" / "notes.md").strip() for k in keys or [stem] if pack)
+    gens = drafts + gens
 
     name = heading(text, stem)
     one_liner = field(text, "Who they are") or field(text, "What they are") or field(text, "Bio")
@@ -220,6 +226,8 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     prompt = field(text, "Prompt (from the read)")
     if prompt:
         about.append(("Kav's prompt", prompt))
+    if drafts and draft_notes.strip():
+        about.append(("Kav's notes on the sheet", clean(draft_notes)))
     if not refs and prompt:
         needs.append(need(IMAGES, "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
     elif not refs:
@@ -230,6 +238,9 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
                               f"{c} <who they are, in one line>", skip))
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
+    elif pack and drafts:
+        needs.insert(0, need(PENDING, f"Waiting for your approval: their sheet in the {pack} look. "
+                             "Approve it, or change it (below)", f"{c} approve"))
     elif principal and pack and keys and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
         needs.append(need(PENDING, "Next: Kav draws their sheet in the story's look", c))
     elif principal and refs and not pack and not gens:
@@ -237,7 +248,8 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
         needs.append(need(PENDING, "Kav draws their portraits once the story has a visual style. Choose the style next",
                           "/kav-style <name>"))
     extras = change_extras(c, bool(refs or gens), prompt, "them")
-    face = next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
+    face = next((g for g in drafts if g.name == "front.png"), None) or \
+        next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
         next((g for g in gens if g.name == "front.png"), None)
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
                  about=about, extras=extras, draft_cmd=None)
