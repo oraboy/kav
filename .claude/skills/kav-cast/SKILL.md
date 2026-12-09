@@ -84,7 +84,7 @@ Only a story that is meant to look photographic, with no style pack at all, gets
 python3 tools/touch_up.py --story <slug> --char <name> --shot front --instruction "<one detail>"
 ```
 
-One instruction per call; look at the result.
+One instruction per call; look at the result. On a sheet still waiting for approval, add `--pack <pack> --draft`; the result lands in `touch/` beside it, and replaces the shot once you've looked at it.
 
 7. **Update the Story Tool** (`docs/know-how/story-tool.md`) — or open it, if this is the story's first piece — then offer the fork in one line: another character, or move on.
 

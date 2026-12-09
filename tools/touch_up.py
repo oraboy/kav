@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--shot", "--shots", dest="shots", default="face",
                     help="shot(s) to touch up, comma list (face,front,three-quarter,side); default face")
     ap.add_argument("--pack", help="style-pack subfolder of the set (cast/<name>/<pack>/); default the plain set")
+    ap.add_argument("--draft", action="store_true", help="touch up the draft sheet (cast/<name>/<pack>/draft/) waiting for approval")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--provider", choices=list(lanes.PROVIDERS),
                     help="who runs the Seedream edit (default: $KAV_PROVIDER, else the first configured)")
@@ -40,6 +41,8 @@ def main():
     provider = lanes.resolve("seedream", a.provider)
 
     folder = cast_dir() / a.char / a.pack if a.pack else cast_dir() / a.char
+    if a.draft:
+        folder = folder / "draft"
     out_dir = folder / "touch"
     out_dir.mkdir(parents=True, exist_ok=True)
     done = 0

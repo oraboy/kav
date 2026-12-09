@@ -489,7 +489,9 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
             f"{who} must remain recognisably the same {'characters' if len(pictured) > 1 else 'character'} "
             f"as in their reference images: keep each face's structure, eye shape and spacing, nose, "
             f"mouth, jawline, hairline, hair colour and hair texture, and their apparent age. The "
-            f"rendering changes how they are drawn; it never changes who they are."
+            f"rendering changes how they are drawn; it never changes who they are, and where the style "
+            f"description names a feature (an eye or hair colour) that differs from a character's own, "
+            f"the character's own wins."
         )
 
     # A place erodes the same way a face does, and for the same reason: nothing in the

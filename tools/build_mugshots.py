@@ -151,6 +151,12 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # direction have to be said again here or they never reach a styled shot.
             if who and seeds:
                 prompt += f" For reference, {name.capitalize()} is {who}."
+        if who:
+            # The pack's medium line can name default features ("large glossy brown eyes"); it
+            # turned Nero's green eyes brown (Dec 2026). The character's own description wins.
+            prompt += (" Where the character description and the style description disagree about "
+                       "the character's own features (eye colour, hair, skin, age, build), the "
+                       "character description wins.")
         # A sheet is a neutral reference: the character alone on an empty, plain ground. A style
         # line that mentions backgrounds ("gradient-washed backgrounds") put a psychedelic
         # rainbow behind Nero (Dec 2026), so the style is said to apply to the character only.
