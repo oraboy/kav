@@ -23,6 +23,7 @@ Rebuild the Story Tool after every change. Record each one in `story-state.md` (
 
 - **Photos or a changed prompt** for some: take those in (*Running intake* or *Taking a place in* below; a changed prompt replaces the card's line and `briefs.json`), and use the prompts for the rest unless the author says to wait.
 - **"Use the prompts"** (or "go"): draw one picture per character and place from its prompt, in the story's style when one is picked (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`; a place at `--ar 8:5`). Show them together in one board, each labelled as made by Kav from the prompt. Say the cost first in one line (one image each). The author keeps, redraws ("Maya older, shorter hair") or replaces any with a photo; a kept picture becomes the source (`cast/<name>/source.png`, `locations/<name>/<name>-01.png`) and the card's status changes to `draft`. Then the reference set, as below.
+- **From Pocket Kav:** when the author made this story in Pocket Kav too and asks for its cast ("use the cast from Pocket Kav"), run `python3 tools/pocket_cast.py --story <slug> --project <id>` (the 12 letters in the Pocket Kav address; ask for it). It brings each character's photos as their source and Pocket Kav's look line as the prompt, and each place's line as its prompt. Place pictures stay behind: Pocket Kav drew them in its own looks. Then continue with the reference sets as below.
 - Casting a face is still the author's call: nothing drawn from a prompt goes into a panel until the author has seen it.
 
 ## Characters
