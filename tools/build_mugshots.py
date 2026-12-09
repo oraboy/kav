@@ -112,11 +112,35 @@ POCKET_POSE = {
 ANIMAL_RE = r"\b(cat|kitten|dog|puppy|horse|bird|fox|rabbit|mouse|animal|parrot|goat|cow|donkey)\b"
 
 
+def _clean_top(out):
+    """Paint a stray line along the top edge in the background colour.
+
+    Seedream leaves a thin line or strip along the top of some tall views (Dec 2026), even at
+    full size. A sheet view has an empty margin of about a tenth of the frame above the head,
+    so the top 2.5% is background only: any row there that differs is that line.
+    """
+    try:
+        from PIL import Image
+        im = Image.open(out).convert("RGB")
+        w, h = im.size
+        band, ref_row = max(2, int(h * 0.025)), int(h * 0.05)
+        ref = sorted(im.getpixel((x, ref_row)) for x in range(0, w, max(1, w // 64)))
+        bg = ref[len(ref) // 2]
+        if max(sum(abs(a - b) for a, b in zip(p, bg)) for p in ref[len(ref) // 4: 3 * len(ref) // 4]) > 30:
+            return  # not a plain background under the band: leave the picture alone
+        im.paste(bg, (0, 0, w, band))
+        im.save(out)
+    except Exception as e:  # never lose a generated picture over a cosmetic fix
+        print(f"  (top-edge clean skipped: {e})")
+
+
 def _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot):
     size = SEEDREAM_SIZES[ratio] if lane == "seedream" else None
     try:
         img, via = lanes.generate(prompt, images, lane=lane, ar=ratio, size=size, seed=seed, provider=provider)
         out.write_bytes(img)
+        if shot in ("front", "three-quarter", "side"):
+            _clean_top(out)
         ledger.record(current_story(), stage=stage, tool="build_mugshots.py", provider=via,
                       lane=lane, ar=ratio, seed=seed, file=out, line=shot)
         print(f"  {shot} -> {out}  ({lane} via {via})")
