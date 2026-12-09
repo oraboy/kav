@@ -4,7 +4,7 @@
 A cast member starts as one or two loose images (a portrait, an inspiration photo) or
 only a description. That is not enough to render them from any angle: a three-quarter
 portrait carries no frontal information, so a selfie invents the face. This turns what
-exists into a consistent set of views (front, three-quarter, smile, full-body) written
+exists into a character sheet (a face close-up, then front, three-quarter and side, full body) written
 to stories/<slug>/cast/<name>/<shot>.png, or cast/<name>/<pack>/<shot>.png with
 --style-pack. Seed images are cast/<name>/source*.{png,jpg,jpeg,webp} plus --from.
 Pass --draft to save an exploratory set under .../draft/, which the pipeline never
@@ -27,17 +27,19 @@ SEEDREAM_SIZES = {"1:1": (2048, 2048), "9:16": (1152, 2048)}
 # Frontal comes first: it is the view most often missing and the one selfies and close
 # two-shots depend on.
 SHOTS = {
-    "front": ("head-and-shoulders, facing the camera straight on, looking directly into the lens, "
-              "neutral relaxed expression, mouth closed", "1:1"),
-    "three-quarter": ("head-and-shoulders turned about 30 degrees from camera, eyes still on the lens, "
-                      "neutral relaxed expression", "1:1"),
-    "smile": ("head-and-shoulders, facing the camera, smiling — the smile reaching the eyes, "
-              "warm and self-possessed rather than a broad cheerful grin", "1:1"),
-    "full-body": ("full body, head to shoes, with the entire figure inside the frame — both feet "
-                  "visible on the ground, clear empty space above the head and below the feet, "
-                  "nothing cropped at the knees or thighs. A person stands squarely facing the "
-                  "camera, arms relaxed at the sides, everyday clothes; an animal stays an animal, "
-                  "standing naturally on all fours, whole body and head visible", "9:16"),
+    # A character sheet, as in the Kav workshop deck: a face close-up, then three poses, all
+    # full body (front, mid angle, side). More expressions, poses and outfits come later as
+    # sections of their own.
+    "face": ("a close-up of the face and neck only, facing the camera straight on, eyes on the "
+             "lens, neutral relaxed expression, mouth closed", "1:1"),
+    "front": ("full body, head to shoes, standing facing the camera straight on, arms relaxed at "
+              "the sides, both feet visible on the ground, clear empty space above the head and "
+              "below the feet, nothing cropped; an animal stands naturally, whole body visible", "9:16"),
+    "three-quarter": ("full body, head to shoes, standing turned about 45 degrees from the camera, "
+                      "arms relaxed, both feet visible, nothing cropped; an animal stands at the same "
+                      "angle, whole body visible", "9:16"),
+    "side": ("full body, head to shoes, seen exactly from the side in profile, standing, arms "
+             "relaxed, both feet visible, nothing cropped; an animal in full side view", "9:16"),
 }
 
 FRAME = ("A plain reference photograph of this exact character for a character sheet — the very "
@@ -92,11 +94,12 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
         if shot not in wanted:
             continue
         out = folder / f"{shot}.png"
-        if not seeds and shot != "front" and (folder / "front.png").is_file():
-            # Drawn from a description alone, the four shots would be four strangers: once the
-            # front exists, it is the face the other three are drawn from.
-            seeds = [folder / "front.png"]
-            print(f"  {shot}: seeded from this sheet's front")
+        if shot != "face" and (folder / "face.png").is_file() and folder / "face.png" not in seeds:
+            # Once the sheet's face exists (already in the story's look), the three poses are
+            # drawn from it, so the four views are one person. From a description alone, the
+            # poses would otherwise be four strangers.
+            seeds = [folder / "face.png"] + list(seeds)
+            print(f"  {shot}: drawn from this sheet's face close-up")
         if out.exists() and not force:
             print(f"  {shot} exists, skipping (--force to rebuild)")
             continue
@@ -104,7 +107,7 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
         if who:
             prompt += f" For reference, {name.capitalize()} is {who}."
         direction = spec.get("mugshot_direction", {}).get(name, "")
-        if direction and shot == "smile":
+        if direction and shot == "face":
             prompt += " " + direction
         images = list(seeds)
         # A provider's reference cap is a silent one: fal keeps the LAST 10 images and says
@@ -112,7 +115,7 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
         # first and keep whatever sorted last. Trim here instead, keeping the earliest seeds
         # (the ones the author put first) and leaving room for the style references.
         cap = lanes.max_refs(provider or lanes.resolve(lane), lane)
-        n_style = 0 if not style_pack else (0 if shot == "full-body" else 2)
+        n_style = 0 if not style_pack else (2 if shot == "face" else 0)
         if cap and len(images) + n_style > cap:
             keep = max(1, cap - n_style)
             print(f"  {shot}: {len(images)} seed images, {cap}-image cap on this lane — "
@@ -123,7 +126,7 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # composition, the same shape as the style stills, which invites the model to
             # pull in their whole scene. Headshots keep 2 style refs; full-body goes
             # text-only, the medium line alone carrying the look.
-            images += style_pack_images(style_pack, limit=0 if shot == "full-body" else 2)
+            images += style_pack_images(style_pack, limit=2 if shot == "face" else 0)
             medium = style_medium(style_pack) or "illustration in the style of the style images"
             if not seeds:  # drawn from the description alone: there is no photo to keep
                 desc = who.strip().rstrip(".")
@@ -148,8 +151,6 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # direction have to be said again here or they never reach a styled shot.
             if who and seeds:
                 prompt += f" For reference, {name.capitalize()} is {who}."
-            if direction and shot == "smile":
-                prompt += " " + direction
         if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
             # "an old scar above the ear" came back as a plaster on the forehead: say what a mark is
             prompt += (" Any scar or mark in the description is part of the skin, healed and old, "
@@ -187,7 +188,7 @@ def main():
                     help="save under .../draft/ instead of the bindable production-reference folder")
     ap.add_argument("--provider", choices=list(lanes.PROVIDERS),
                     help="who runs the lane (default: $KAV_PROVIDER, else the first configured)")
-    ap.add_argument("--shots", help="comma list of shots (front,three-quarter,smile,full-body); default all")
+    ap.add_argument("--shots", help="comma list of shots (face,front,three-quarter,side); default all")
     ap.add_argument("--seed", type=int, default=7,
                     help="generation seed (default 7). Change it to reroll a shot that drifted")
     a = ap.parse_args()

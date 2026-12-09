@@ -277,7 +277,8 @@ def style_medium(name):
     return f.read_text(encoding="utf-8").strip() if f.exists() else ""
 
 
-MUGSHOT_ORDER = ["front", "three-quarter", "smile", "full-body"]
+# the character sheet (face close-up, then three full-body poses); 2.0 sets before Dec 2026 used smile and full-body
+MUGSHOT_ORDER = ["face", "front", "three-quarter", "side", "smile", "full-body"]
 
 REF_BUDGET = None          # a runner may override how many views per character
 
@@ -333,11 +334,12 @@ def portrait_path(name, pack=None):
     """The best single front-facing image of a character, for covers and cast slides."""
     base = cast_dir() / name
     candidates = []
-    if pack:
-        candidates.append(base / pack / "front.png")
-    candidates.append(base / "front.png")
+    for shot in ("face", "front"):  # the sheet's close-up first; older sets only have front
+        if pack:
+            candidates.append(base / pack / f"{shot}.png")
+        candidates.append(base / f"{shot}.png")
     if base.is_dir():
-        candidates += sorted(base.glob("*/front.png"))
+        candidates += sorted(base.glob("*/face.png")) + sorted(base.glob("*/front.png"))
         candidates += sorted(p for p in base.glob("source*") if p.suffix.lower() in IMG_EXT)
     for c in candidates:
         if c.exists():

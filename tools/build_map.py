@@ -33,7 +33,7 @@ from build_ideas import COPY_ICON, cmdbox, ideas_section  # noqa: E402
 import story_page  # noqa: E402
 
 IMG = (".png", ".jpg", ".jpeg", ".webp")
-SHOTS = ("front", "three-quarter", "smile", "full-body")
+SHOTS = ("face", "front", "three-quarter", "side", "smile", "full-body")  # the sheet, then 2.0-beta leftovers
 IMAGES, DESCRIPTION, PENDING = "Reference images missing", "Description missing", "Kav processing pending"
 _thumbs, _hashes = {}, {}
 
@@ -194,6 +194,11 @@ def cast_row(sd, briefs, pack):
     return sorted(out, key=rank)
 
 
+def done(folder):
+    """An approved sheet in this look: its face close-up, or an older set's front."""
+    return (folder / "face.png").is_file() or (folder / "front.png").is_file()
+
+
 def change_extras(c, has_picture, prompt, pron):
     """How to change a character's or place's picture, said plainly, each with what to type."""
     out = [("Upload a photo: copy this into the chat, then drop the photo in", c)]
@@ -219,7 +224,7 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     # A sheet Kav drew and the author hasn't approved yet: shown first, with Kav's own notes on it.
     drafts = [sd / "cast" / k / pack / "draft" / f"{s}.png" for k in keys or [stem] for s in SHOTS
               if pack and (sd / "cast" / k / pack / "draft" / f"{s}.png").is_file()
-              and not (sd / "cast" / k / pack / "front.png").is_file()]
+              and not done(sd / "cast" / k / pack)]
     draft_notes = "\n".join(read(sd / "cast" / k / pack / "draft" / "notes.md").strip() for k in keys or [stem] if pack)
     gens = drafts + gens
 
@@ -234,10 +239,10 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     prompt = field(text, "Prompt (from the read)")
     if drafts and draft_notes.strip():
         about.append(("Kav's notes on the sheet", clean(draft_notes)))
-    if not refs and prompt:
+    if not refs and not drafts and prompt:
         needs.append(need(IMAGES, "No picture yet. Kav draws their sheet in the story's look from the prompt" if pack
                           else "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
-    elif not refs:
+    elif not refs and not drafts:
         needs.append(need(IMAGES, "To complete this character, run this and drop a few photos in the chat, or any picture that shows the look", c))
     if not as_is:
         if not one_liner and (text or not look):
@@ -246,19 +251,19 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
     elif pack and drafts:
-        needs.insert(0, need(PENDING, f"Waiting for your approval: their character sheet in the {pack} look, four "
-                             "views of the same person (front, three-quarter, smile, full body). Approving makes "
+        needs.insert(0, need(PENDING, f"Waiting for your approval: their character sheet in the {pack} look: a face close-up "
+                             "and three poses (front, mid angle, side). Approving makes "
                              "this their fixed look in every panel. Approve it, or change it (below)", f"{c} approve"))
-    elif principal and pack and keys and refs and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
+    elif principal and pack and keys and refs and not all(done(sd / "cast" / k / pack) for k in keys):
         needs.append(need(PENDING, "Next: Kav draws their sheet in the story's look", c))
     elif principal and refs and not pack and not gens:
         # portraits are drawn in the story's style, so they wait for one
         needs.append(need(PENDING, "Kav draws their portraits once the story has a visual style. Choose the style next",
                           "/kav-style <name>"))
     extras = change_extras(c, bool(refs or gens), prompt, "them")
-    face = next((g for g in drafts if g.name == "front.png"), None) or \
+    face = next((g for g in drafts + gens if g.name == "face.png"), None) or \
         next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
-        next((g for g in gens if g.name == "front.png"), None)
+        next((g for g in drafts + gens if g.name == "front.png"), None)
     drawn_from = "" if refs or not (prompt or look) else (
         f'<h4>Drawn from this prompt</h4><p class="prompt" dir="auto">{esc(prompt or clean(look))}</p>')
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
@@ -371,7 +376,7 @@ def style_row(sd, repo, briefs, principals, playground=False):
             needs.append(need(PENDING, "Next, the cast: Kav draws your first character in this look, and you decide "
                               "from there (change them, try another style, or go on)", "/kav-cast",
                               ("Want to see a sample scene in this look first?", f"/kav-style {name} sample")))
-        missing = [k for k in principals if not (sd / "cast" / k / name / "front.png").is_file()]
+        missing = [k for k in principals if not done(sd / "cast" / k / name)]
         if missing and locked:
             needs.append(need(PENDING, f"Characters still to draw in this look: {', '.join(missing)}", "/kav-cast"))
         look = field(style, "The look") or medium
@@ -605,6 +610,14 @@ section{margin-bottom:26px}
 h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--soft)}
 .hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 12px;font-size:12.5px;color:var(--soft)}
 #panel h4.sub{margin-top:14px}
+.sheet{background:#fffdf8;border:1px solid var(--line,#ddd);border-radius:10px;padding:12px;margin-bottom:12px}
+.sheet .sec+.sec{margin-top:10px}
+.sheet .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+#panel .sheet .imgs{display:flex;gap:8px;flex-wrap:wrap}
+.sheet figure{margin:0;text-align:center}
+.sheet figcaption{font-size:12px;color:var(--soft);margin-top:2px}
+#panel .sheet .face img{width:150px;height:150px;object-fit:cover}
+#panel .sheet .poses img{width:110px;height:196px;object-fit:cover}
 .pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
 .pickbtn:disabled{opacity:.6}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
@@ -820,6 +833,37 @@ def image_grid(items, title):
     return f'<h4>{title}</h4><div class="imgs">{"".join(figs)}</div>' if figs else ""
 
 
+POSE_LABELS = {"front": "Front", "three-quarter": "Mid angle", "side": "Side"}
+
+
+def sheet_html(items, title):
+    """A character sheet laid out as one sheet, in labelled sections, as in the Kav workshop deck."""
+    def fig(i, label):
+        u = thumb(i, DETAIL_PX)
+        if not u:
+            return ""
+        line, prompt = made_from(_SD, i)
+        return (f'<figure><img alt="{esc(label)}" loading="lazy" src="{u}" data-line="{esc(line[:600])}" '
+                f'data-prompt="{esc(prompt[:4000])}"><figcaption>{esc(label)}</figcaption></figure>')
+    by = {}
+    for i in items:
+        by.setdefault(Path(i).stem, i)
+    face = fig(by["face"], "Face") if "face" in by else ""
+    poses = "".join(fig(by[k], v) for k, v in POSE_LABELS.items() if k in by)
+    other = "".join(fig(i, Path(i).stem.replace("-", " ").capitalize()) for i in items
+                    if Path(i).stem not in ("face", *POSE_LABELS))
+    if not (face or poses or other):
+        return ""
+    body = ""
+    if face:
+        body += f'<div class="sec"><p class="lbl">Face close-up</p><div class="imgs face">{face}</div></div>'
+    if poses:
+        body += f'<div class="sec"><p class="lbl">Poses</p><div class="imgs poses">{poses}</div></div>'
+    if other:
+        body += f'<div class="sec"><p class="lbl">Other views</p><div class="imgs">{other}</div></div>'
+    return f'<h4>{title}</h4><div class="sheet">{body}</div>'
+
+
 def detail(p):
     parts = [f'<button class="close" aria-label="Close">×</button><h3 dir="auto">{esc(p["name"])}</h3>']
     if p["links"]:
@@ -849,7 +893,7 @@ def detail(p):
         parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
     order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
              ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"))) + ((p["pages"], "Pages"),)
-    grids = "".join(image_grid(items, title) for items, title in order)
+    grids = "".join((sheet_html if title == "Character sheet" else image_grid)(items, title) for items, title in order)
     if p["row"] == "cast":  # the sheet, then what it was drawn from (a reference, or the prompt)
         parts += [grids, p["extra"]]
     else:
