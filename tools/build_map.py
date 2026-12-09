@@ -382,7 +382,7 @@ def style_row(sd, repo, briefs, principals, playground=False):
         look = field(style, "The look") or medium
         out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, gens=samples,
                          face=samples[0] if samples else (refs[0] if refs else None), text=style,
-                         source=sd / "style" / "style.md", about=[("", clean(look))], tile_text=f"{kind} · in use"))
+                         source=sd / "style" / "style.md", about=[("", clean(look))], tile_text=f"✓ Selected · {kind}"))
     if not out:
         out.append(piece("style", "style-none", "Style",
                          needs=[need(IMAGES, "Pick one of Pocket Kav's looks, or add 2–5 images of your own", "/kav-style")]))
@@ -646,7 +646,9 @@ border-radius:6px;background:rgba(255,255,255,.92);color:#1d2330;box-shadow:0 1p
 .tile:hover{transform:translateY(-2px)}
 .tile:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:10px}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
-.tile:not(.ready):not(.available) img{filter:grayscale(1) opacity(.7)}
+.tile:not(.ready):not(.available):not(.selected) img{filter:grayscale(1) opacity(.7)}
+.tile.selected .sq{box-shadow:0 0 0 4px var(--ink,#1c2230)}
+.tile.selected .kind{color:var(--ink,#1c2230);font-weight:600}
 .tile .ph{width:100%;height:100%;display:grid;place-items:center;font-family:var(--display);font-size:44px;color:var(--wait)}
 .tile .txt{position:absolute;inset:0;padding:12px;font-size:13px;line-height:1.45;color:var(--ink);unicode-bidi:plaintext;text-align:start;
 display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
@@ -783,6 +785,8 @@ def pick_button(kind, value, cmd):
 
 def tile(p):
     cls = "ready" if p["state"] == "ready" else ("available" if p["state"] == "available" else "")
+    if p["row"] == "style" and p["tile_text"].startswith("✓ Selected"):
+        cls += " selected"  # the story's look: marked, in full colour, whatever its progress
     why = {"ready": "ready", "available": "available, not used in this story"}.get(p["state"], p["state"])
     src = thumb(p["face"], 320) if p["face"] else None
     if p["id"] == "concept" and p["tile_text"]:
