@@ -90,7 +90,7 @@ After approval, offer the next steps in one line: Style, then Cast & Places (whe
 
 **Full story:** each further chapter, one at a time, on the author's word (or all at once if they ask). **Outline then chapter 1:** each chapter when the author writes it. **Chapter 1 only:** when the next chapter arrives, add it to `source-story.md`, update the curve and drop the Interim line once the story is whole. Each chapter gets the same treatment as chapter 1: its board, its cold read, its edits in the one Kav review (tagged with the chapter), and a short message asking to approve it.
 
-**After approval** the chapter goes to Panels: `/kav-panels <NN>` draws it from this board (two options per panel, or one per panel on Run with it).
+**After approval** the chapter goes to Panels: `/kav-panels <NN>` draws it from this board (panel 1 in two options for the author to pick, then the next, or the rest on its own after "run with it").
 
 ## Write me a story (side door)
 

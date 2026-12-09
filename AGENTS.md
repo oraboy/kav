@@ -78,7 +78,7 @@ The story page has one tab per step, in process order. The author can open any t
 | **Storyboard** | One board per chapter: the chapter's point on the curve, its intention and obstacle, and its scenes. A cold read runs before the board is shown. Kav suggests how each scene breaks into panels, and explains the split only when a scene gets more than one panel. |
 | **Style** | Pick or register a style. It is judged on the first character's sheet in Cast; a sample scene on request. |
 | **Cast & Places** | One card per character, place and object: a 1–2 line summary, the reference photos and the styled reference shots that keep panels consistent. |
-| **Panels** | Two options per panel, A (the plain reading) and B (a bolder one), explained before drawing. The author tweaks, picks or asks again. Lettering follows, with a check pass. Or **Run with it**: one image per panel for the whole chapter, alternatives on request. |
+| **Panels** | Panel by panel: each drawn in two options, A (the plain reading) and B (a bolder one); the author picks, then the next panel, or says **run with it** and Kav draws the rest. Lettering follows, with a check pass. Or **Run with it**: one image per panel for the whole chapter, alternatives on request. |
 | **Produce** | Chapter readers, the brief, the trailer and Instagram posts. |
 | **Notes** | The author's notes, any time. Kav reads them at every step. |
 

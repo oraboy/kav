@@ -1,6 +1,6 @@
 ---
 name: kav-panels
-description: The Panels tab — draw a chapter from its approved storyboard. Kav shows two options for every panel before drawing (A the plain reading, B a bolder one), the author tweaks and picks, then lettering, the pages cold read, pages and readers. Or "Run with it": one image per panel for the whole chapter, alternatives on request. Also one panel on its own (a playground or a one-off), and a cold read on demand. Use when the author types /kav-panels [chapter], says "draw chapter N", "next chapter", "run with it", "draw this scene", "make a panel", "picks are in", "cold read chapter 3", or wants to continue a chapter in progress. Interactive with gates; never autopilot.
+description: The Panels tab — draw a chapter from its approved storyboard. Panel by panel: Kav draws panel 1 in two options (A the plain reading, B a bolder one), the author picks, then the next panel the same way, or "Run with it" and Kav draws the rest of the chapter on its own; then lettering, the pages cold read, pages and readers. "Run with it" on the board skips the stops from the first panel: one image per panel, alternatives on request. Also one panel on its own (a playground or a one-off), and a cold read on demand. Use when the author types /kav-panels [chapter], says "draw chapter N", "next chapter", "run with it", "draw this scene", "make a panel", "picks are in", "cold read chapter 3", or wants to continue a chapter in progress. Interactive with gates; never autopilot.
 argument-hint: "[NN | panel | coldread [NN | book]]"
 ---
 
@@ -40,7 +40,7 @@ The story work is done on `/kav-story`: the chapter's scenes, links, text and pa
 
 A 1.x story with a chapter card but no scene list: run `/kav-story <slug> chNN` first to build the board.
 
-**Run with it.** If the board says **Run with it: yes**, the author has chosen to skip the option stop: go through Stages B to E without stopping for options, with one image per panel, and bring back the lettered, assembled chapter for review. Alternatives are drawn only where the author then asks for them.
+**Panel by panel, then Run with it.** The chapter is drawn one panel at a time (Stage B2): panel 1 in both options, the author picks, then panel 2, and so on, until the author says **run with it**, and Kav draws the rest of the chapter on its own. If the board already says **Run with it: yes**, the author has chosen that from the first panel: go through Stages B to E without stopping for options, with one image per panel, and bring back the lettered, assembled chapter for review. Alternatives are drawn only where the author then asks for them.
 
 ## Stage B — Panel plan → `panels/plan.md` (GATE)
 
@@ -76,20 +76,24 @@ Before anything is drawn, every panel gets **two options**, so the author picks 
 - **A — the plain reading.** The event, with the people it needs in frame.
 - **B — the bolder reading.** The same moment, so the same text fits either, but a different picture: it differs from A in **at least three of six** things, and goes far on each: **whose panel** (one person's reaction alone, in place of the event) · **what's in frame** (only the hands and the object, a figure from behind, a silhouette, the object huge in the foreground) · **distance** (an extreme close-up on the detail that carries the meaning, or a far wide shot) · **point of view** (from above, from the ground, through someone's eyes) · **the instant** (a beat earlier, or a beat later inside the same moment) · **the light** (backlit, a long shadow, one lit face in a dark frame). When A is medium or wide with everyone in it, B is usually an extreme close-up or a single figure. Place every figure anew; don't carry A's layout over.
 
-For each scene, show the author every panel's two options as **one short name each, in the story's language** (3–7 words: "Both boys counting the bills" · "Rami's hands on the money"), plus one line on what changes between them. Keep it to the scene's panels, all scenes of the batch in one message:
+**Write both options for every panel of the chapter into the plan now**, but draw and show them **one panel at a time**. Don't list the whole chapter's options for approval, and don't offer to draw them all at once: that is too fast (Oren, Dec 2026). The rhythm is the cast step's, first one together, then carry on:
 
-> **Your story ▸ Panels ▸ ch01 · options**
-> **S2 · the fight** (3 panels: dinner → argument → the door)
-> s2p1 A: Jen and Nero at the table · B: Jen's untouched plate, close
-> s2p2 A: …
-> Change any option, or say go.
-> 1. Go: draw both options.
-> 2. Change an option.
-> 3. Run with it: option A only, the whole chapter.
+1. **Draw the next panel, both options, straight away** (a one-panel batch, `batch-<id>.json`: about $0.08 on Seedream). No text gate before it: the pictures are the options.
+2. **Show the two pictures** with their short names, in the story's language, and the caption they carry:
+
+   > **Your story ▸ Panels ▸ ch01 · panel 1 of 12**
+   > A: Jen and Nero at the table · B: Jen's untouched plate, close
+   > Pick A or B (or tell me what to change).
+   > Then: **next panel**, or **run with it** and I'll draw the rest of the chapter.
+
+3. **The author picks** (or asks for a change, which redraws that panel only). Record the pick (Stage C, step 3).
+4. **Next panel** → back to 1 with the next panel. **Run with it** → the rest of the chapter goes in one batch with `"mode": "run"`, one image per panel from `line` (option A), and comes back lettered and assembled for review (Stages C to E), with alternatives drawn only where the author asks.
+
+The author can stop after any panel and come back later: `chapter-state.md` says which panel is next.
 
 The author can rewrite an option in their own words; keep their words in the line. Write each panel's options into the batch as `line` / `idea_a` and `line_b` / `idea_b` (Stage C). **Both lines follow every prompting rule** (scene state, faces, cast names, position, no text in the image), and **both must name at least one cast member** so references bind: a B that shows only hands names whose hands ("{Nero}'s hands on the envelope, extreme close-up").
 
-**Run with it** skips this gate: the batch carries `"mode": "run"` and only `line` per panel. Write `line_b` anyway where it comes easily, so an alternative costs nothing to ask for later.
+**Run with it** (from the board or said after any panel) skips the stops for the remaining panels: their batch carries `"mode": "run"` and only `line` per panel. Write `line_b` anyway where it comes easily, so an alternative costs nothing to ask for later.
 
 ## Stage C — Panels: batch → review page → picks in
 
@@ -97,7 +101,7 @@ The author can rewrite an option in their own words; keep their words in the lin
 
 ### 1 · Write the batch
 
-One batch per 2–4 scenes: `chapters/chNN/panels/batch-<name>.json`
+One batch per panel while the author is picking panel by panel (`batch-<id>.json`); after **run with it**, one batch for the rest of the chapter: `chapters/chNN/panels/batch-<name>.json`
 
 ```json
 {
@@ -347,7 +351,7 @@ text:
 
 - The approved storyboard is the plan. Bend it, never contradict it without the author's word: story changes go back to `/kav-story`, as a review issue Kav fixes and lists.
 - The panel plan gate comes before any image is generated.
-- **Two options per panel before drawing**, unless the author chose Run with it for this chapter. Never skip the option gate on your own.
+- **Panel by panel**: each panel drawn in two options and picked before the next is drawn, until the author says run with it (or the board does). Never draw ahead of the author's pick, and never batch the whole chapter's options on your own.
 - **Two cold reads per chapter, both before the author sees the thing they judge** — the storyboard (run on `/kav-story`), and the lettered pages. Each is two independent readers in fresh contexts; only what both surface is a finding. Say plainly if isolation wasn't possible.
 - **One call never both diagnoses and rewrites.** A cold read proposes nothing; a revision pass takes exactly one named goal. Generation drowns critique.
 - **Errors go upstream.** A beat that only connects with *and then* is a storyboard problem, not something the panel plan papers over.

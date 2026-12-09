@@ -104,7 +104,7 @@ Kav roughly follows this process, but it adapts to your way of working too. Tell
 2. **Storyboard** — each chapter broken into scenes and panels, cold-read, then approved by you
 3. **Style** — pick a look (Pocket Kav's, or your own); you judge it on your first character's sheet
 4. **Cast & Places** — characters, places and objects, with reference images that keep panels consistent
-5. **Panels** — two options per panel (A plain, B bolder) to pick from, or "run with it"; then lettering and pages
+5. **Panels** — panel by panel, two options each (A plain, B bolder) to pick from, or "run with it" for the rest; then lettering and pages
 6. **Produce** — readers per chapter, the brief, a trailer deck, Instagram posts
 
 Your story page has a tab for each step, plus Notes for any idea at any time.
@@ -119,7 +119,7 @@ Details: [docs/process.md](docs/process.md).
 | `/kav-story [slug]` | `/prompts:kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground or "write me a story" |
 | `/kav-style [pack]` | `/prompts:kav-style [pack]` | pick or register a look; a sample scene on request |
 | `/kav-cast [name]` | `/prompts:kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
-| `/kav-panels [NN]` | `/prompts:kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel, and a cold read |
+| `/kav-panels [NN]` | `/prompts:kav-panels [NN]` | draw a chapter panel by panel: two options each, picks, lettering, pages; or "run with it"; also one panel, and a cold read |
 | `/kav-note <note>` | `/prompts:kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
 | `/kav-produce [part]` | `/prompts:kav-produce [part]` | readers for every chapter and where to post them, the brief, the trailer deck, Instagram posts and how they did |
 | `/kav-update` | `/prompts:kav-update` | get the latest version of Kav; your stories are not touched |

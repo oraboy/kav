@@ -74,8 +74,8 @@ Styled reference shots are built once the style is locked. Cast & Places and Sty
 
 **Command:** `/kav-panels [NN]`
 
-1. **Two options per panel, before drawing.** For each scene Kav shows every panel's two lines: **A**, the plain reading, and **B**, a bolder reading that differs from A in at least three of six things (whose panel, what's in frame, distance, point of view, instant, light). Each option has a short name in the story's language. The author can tweak a line. *(gate per scene)*
-2. **Draw both.** The review page shows A and B side by side in reading order. The author picks one, asks for another try with a note, or edits the text. *(gate per round)*
+1. **Panel by panel, two options each.** Kav writes two lines for every panel: **A**, the plain reading, and **B**, a bolder reading that differs from A in at least three of six things (whose panel, what's in frame, distance, point of view, instant, light). Each option has a short name in the story's language.
+2. **Draw panel 1 in both, then the next.** Kav draws one panel at a time in A and B. The author picks one, asks for another try with a note, or edits the text, then says **next panel** or **run with it**, and Kav draws the rest of the chapter on its own. *(gate per panel)*
 3. **Lettering** as post-process, specs written by looking at each picked image, every render checked by eye.
 4. **Cold read the finished chapter** on the rendered panels, before the author reads it.
 5. **Pages** in reading order (RTL for RTL languages).

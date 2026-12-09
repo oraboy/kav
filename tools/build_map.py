@@ -502,11 +502,11 @@ def chapter_row(sd, n_hint):
         elif pages:
             needs = [need(PENDING, "Pages are drawn; Kav still has to build the reader", "/kav-produce readers")]
         elif drawn:
-            needs = [need("Being drawn", "Pictures are being picked and lettered", c)]
+            needs = [need("Being drawn", "Panel by panel: pick each one, or say \"run with it\" for the rest", c)]
         elif planned:
             needs = [need("Being written", "Scenes are planned; drawing hasn't started", c)]
         elif card and re.search(r"\*\*Status:\*\*\s*approved", card, re.I):
-            needs = [need("Not started", "The storyboard is approved; drawing hasn't started", c)]
+            needs = [need("Not started", "The storyboard is approved. Next: panel 1 in two options, for you to pick", c)]
         elif card:
             needs = [need("Not started", "The storyboard is waiting for your approval", f"/kav-story {sd.name} {ch}")]
         else:

@@ -120,7 +120,7 @@ The story page has one tab per step. Show it as a short list:
 2. **Storyboard** — each chapter broken into scenes, and each scene into panels. A first-time reader checks it before any image money is spent.
 3. **Style** — pick a look: Pocket Kav's, or your own. You judge it on your first character's sheet, next. `/kav-style`
 4. **Cast & Places** — Kav already listed them from your story. Upload photos or use Kav's prompts; your first character is drawn in the look first, and you decide from there. `/kav-cast`
-5. **Panels** — two options for every panel, A and B; you pick, then Kav letters and lays out the pages. Or "run with it": one image per panel, alternatives where you ask. `/kav-panels <NN>`
+5. **Panels** — panel 1 drawn in two options, A and B; you pick, then the next panel, or say "run with it" and Kav draws the rest of the chapter (one image per panel, alternatives where you ask). Then Kav letters and lays out the pages. `/kav-panels <NN>`
 6. **Produce** — readers per chapter, the brief, a trailer, Instagram posts. `/kav-produce`
 
 Then, in two lines, the thing they'll use every day: **the Story Tool opens beside the chat as soon as the first piece of a story is in** — every character, place, object, style and chapter as a square, green when ready, grey with the next step when not. Its **Notes** tab takes any thought at any time — a scene, a visual, an object — and so does `/kav-note` in the chat. `/kav-start view` brings the Story Tool back up whenever they want it.
