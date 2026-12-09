@@ -95,13 +95,13 @@ def seed_images(name, extra=None):
 SHEET_LANE = "seedream"  # the author can choose nanobanana (--lane); ~4x the cost, little gain on real tests
 POCKET_POSE = {
     "person": {
-        "face": "New pose: the character is turned about thirty degrees to one side, seen from the chest up, eyes on the viewer, with a calm closed-mouth expression.",
+        "face": "New pose: the character is turned about thirty degrees to one side, seen from the chest up, camera exactly at eye level (never from above or below), eyes on the viewer, with a calm closed-mouth expression.",
         "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
         "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
         "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
     },
     "animal": {
-        "face": "New pose: the animal's head and chest, turned slightly to one side, calm, mouth closed.",
+        "face": "New pose: the animal's head and chest, turned slightly to one side, camera at the animal's eye level (never from above), calm, mouth closed.",
         "front": "The whole animal standing naturally on all four legs, facing the camera, the entire body, head and tail inside the frame with empty space around it.",
         "three-quarter": "The whole animal standing naturally on all four legs, seen slightly from the side, the entire body, head and tail inside the frame with empty space around it.",
         "side": "The whole animal standing naturally on all four legs, seen exactly from the side, the entire body, head and tail inside the frame with empty space around it.",
@@ -127,8 +127,9 @@ def _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot):
 
 
 def build_styled(name, style_pack, provider=None, describe=None, extra=None, force=False,
-                 lane=None, shots=None, seed=7, draft=False):
+                 lane=None, shots=None, seed=7, draft=False, turn_lane=None):
     lane = lane or SHEET_LANE
+    turn_lane = turn_lane or lane
     provider = provider or lanes.resolve(lane)
     spec = load_spec()
     who = (describe or spec["characters"].get(name, "")).strip()
@@ -195,15 +196,33 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             # Chained, as Pocket's single full-body view was: the outfit is copied from the finished
             # full-body front, not re-invented per view from a chest-up close-up. Drawn separately,
             # Maya's three views wore three outfits (Dec 2026).
-            images, ratio = [front, face], "9:16"
             wear = "fur, markings and colours" if animal else "clothes, shoes, colours and accessories"
-            prompt = (f"Image 1 is this character's full-body reference, already drawn in the target style; image 2 is "
-                      f"a close-up of the same character's face. Draw the very same character again, in exactly the "
-                      f"same drawing style as image 1: the same line weight, colours, shading and level of "
-                      f"simplification. Exactly the same {wear} as in image 1, item for item, the same everywhere on "
-                      f"the body; the face, hair and markings exactly as in image 2. Only the angle changes. {pose} "
-                      f"Plain flat empty light-grey background. {alone} The character: {pose_look}{rules} No border "
-                      f"or frame line; the image runs edge to edge. No text, letters or labels anywhere.")
+            turn = ("Turn the whole body about forty-five degrees from image 1's pose" if shot == "three-quarter"
+                    else "Turn the whole body ninety degrees from image 1's pose, into full profile")
+            if turn_lane == "nanobanana":
+                # Option A: Nano Banana turns a reference; Seedream tends to hand image 1 back unchanged.
+                images = [front, face]
+                prompt = (f"Image 1 is this character's full-body reference, already drawn in the target style; image 2 is "
+                          f"a close-up of the same character's face. {turn}: a new pose, not a copy of image 1. Draw "
+                          f"the very same character in exactly the same drawing style as image 1, with exactly the "
+                          f"same {wear} as in image 1, item for item; the face, hair and markings as in image 2. "
+                          f"{pose} Plain flat empty light-grey background. {alone} The character: {pose_look}{rules} "
+                          f"No border or frame line; the image runs edge to edge. No text, letters or labels anywhere.")
+            else:
+                # Option B: on Seedream, a full-body first reference comes back almost unchanged (Dec 2026),
+                # so the close-up leads and the front comes second, for the clothes only.
+                images = [face, front]
+                prompt = (f"Image 1 is this character already drawn in the target style. Image 2 shows the same character's "
+                          f"full outfit, for the clothes only: do not copy its pose or angle. {turn.replace('image 1', 'image 2')}: "
+                          f"a brand-new pose. Draw the very same character in exactly the same drawing style as image 1, "
+                          f"wearing exactly the same {wear} as in image 2. {pose} Plain flat empty light-grey "
+                          f"background. {alone} The character: {pose_look}{rules} No border or frame line; the image "
+                          f"runs edge to edge. No text, letters or labels anywhere.")
+            ratio = "9:16"
+            gen_lane = turn_lane
+            failed += _gen(name, stage, prompt, images, gen_lane, ratio, seed,
+                           provider if gen_lane == lane else lanes.resolve(gen_lane), out, shot)
+            continue
         elif shot != "face" and face.is_file():
             images, ratio = [face], "9:16"
             same = ("" if animal else " The outfit is exactly the one in image 1 and the description, down to "
@@ -253,11 +272,11 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
 
 
 def build(name, provider=None, describe=None, extra=None, force=False, style_pack=None, lane="seedream",
-          shots=None, seed=7, draft=False):
+          shots=None, seed=7, draft=False, turn_lane=None):
     seeds = seed_images(name, extra)
     if style_pack:
         return build_styled(name, style_pack, provider, describe, extra, force,
-                            lane, shots, seed, draft)
+                            lane, shots, seed, draft, turn_lane)
     describe = describe or load_spec()["characters"].get(name, "")  # the card's prompt, via briefs.json
     if not seeds and not describe:
         sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
@@ -369,6 +388,9 @@ def main():
     ap.add_argument("--style-pack", help="render the set in a style pack, into cast/<name>/<pack>/")
     ap.add_argument("--lane", default="seedream", choices=["nanobanana", "seedream"],
                     help="image model (default: seedream; nanobanana, as Pocket Kav used, costs ~4x)")
+    ap.add_argument("--turn-lane", choices=["nanobanana", "seedream"],
+                    help="model for the mid angle and side, which turn the full-body front (default: --lane). "
+                         "Seedream tends to return the front unchanged; nanobanana turns it, ~$0.15 a view")
     ap.add_argument("--draft", action="store_true",
                     help="save under .../draft/ instead of the bindable production-reference folder")
     ap.add_argument("--provider", choices=list(lanes.PROVIDERS),
@@ -385,7 +407,7 @@ def main():
     lane = a.lane
     provider = lanes.resolve(lane, a.provider)
     failed = sum(build(n, provider, a.describe, a.extra, a.force, a.style_pack, lane, a.shots, a.seed,
-                       a.draft)
+                       a.draft, a.turn_lane)
                  for n in names)
     sys.exit(1 if failed else 0)
 
