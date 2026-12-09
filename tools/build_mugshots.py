@@ -22,7 +22,7 @@ from kav_refs import (cast_dir, current_story, load_spec, root, set_story,  # no
 import lanes  # noqa: E402
 import ledger  # noqa: E402
 
-SEEDREAM_SIZES = {"1:1": (2048, 2048), "9:16": (1152, 2048)}
+SEEDREAM_SIZES = {"1:1": (2048, 2048), "9:16": (1152, 2048), "4:3": (2048, 1536)}
 
 # Frontal comes first: it is the view most often missing and the one selfies and close
 # two-shots depend on.
@@ -197,8 +197,21 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             # full-body front, not re-invented per view from a chest-up close-up. Drawn separately,
             # Maya's three views wore three outfits (Dec 2026).
             wear = "fur, markings and colours" if animal else "clothes, shoes, colours and accessories"
-            turn = ("Turn the whole body about forty-five degrees from image 1's pose" if shot == "three-quarter"
-                    else "Turn the whole body ninety degrees from image 1's pose, into full profile")
+            # Degrees alone gave a quarter turn for a "side" view on Seedream (Dec 2026); say what the
+            # finished picture looks like instead.
+            if animal:
+                turn = ("Turn the animal so its body runs diagonally across the frame, head nearer the camera "
+                        "on the left, the far legs partly hidden behind the near ones"
+                        if shot == "three-quarter" else
+                        "Turn the animal into a full side view: its body runs horizontally across the frame, head "
+                        "at the left edge and tail at the right, all four legs in a row, one eye visible")
+            else:
+                turn = ("Turn the whole body about forty-five degrees from image 1's pose: one side of the face "
+                        "and body more visible, the far shoulder and far arm partly hidden, the feet pointing "
+                        "diagonally" if shot == "three-quarter" else
+                        "Turn the whole body ninety degrees from image 1's pose, into full profile: the face seen "
+                        "in silhouette with only one eye visible and the nose pointing at the left edge of the "
+                        "frame, one shoulder toward the camera, the body narrow, the feet pointing left")
             if turn_lane == "nanobanana":
                 # Option A: Nano Banana turns a reference; Seedream tends to hand image 1 back unchanged.
                 images = [front, face]
@@ -211,14 +224,24 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             else:
                 # Option B: on Seedream, a full-body first reference comes back almost unchanged (Dec 2026),
                 # so the close-up leads and the front comes second, for the clothes only.
-                images = [face, front]
-                prompt = (f"Image 1 is this character already drawn in the target style. Image 2 shows the same character's "
+                images = [face] if animal else [face, front]
+                if animal:
+                    # Animals have no outfit to copy, and Seedream handed the front back unchanged.
+                    prompt = (f"Image 1 is this animal already drawn in the target style. {turn}: "
+                              f"a brand-new pose. Draw the very same animal in exactly the same drawing style as image 1, "
+                              f"with exactly the same {wear}. {pose} Plain flat empty light-grey background. {alone} The "
+                              f"character: {pose_look}{rules} No border or frame line; the image runs edge to edge. No "
+                              f"text, letters or labels anywhere.")
+                else:
+                    prompt = (f"Image 1 is this character already drawn in the target style. Image 2 shows the same character's "
                           f"full outfit, for the clothes only: do not copy its pose or angle. {turn.replace('image 1', 'image 2')}: "
                           f"a brand-new pose. Draw the very same character in exactly the same drawing style as image 1, "
                           f"wearing exactly the same {wear} as in image 2. {pose} Plain flat empty light-grey "
                           f"background. {alone} The character: {pose_look}{rules} No border or frame line; the image "
                           f"runs edge to edge. No text, letters or labels anywhere.")
-            ratio = "9:16"
+            # A tall frame suits a standing person; a four-legged animal turned sideways is long, and in
+            # a 9:16 frame the model kept it facing the camera.
+            ratio = "4:3" if animal else "9:16"
             gen_lane = turn_lane
             failed += _gen(name, stage, prompt, images, gen_lane, ratio, seed,
                            provider if gen_lane == lane else lanes.resolve(gen_lane), out, shot)
