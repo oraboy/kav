@@ -239,10 +239,10 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     prompt = field(text, "Prompt (from the read)")
     if drafts and draft_notes.strip():
         about.append(("Kav's notes on the sheet", clean(draft_notes)))
-    if not refs and not drafts and prompt:
+    if not refs and not drafts and not gens and prompt:
         needs.append(need(IMAGES, "No picture yet. Kav draws their sheet in the story's look from the prompt" if pack
                           else "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
-    elif not refs and not drafts:
+    elif not refs and not drafts and not gens:
         needs.append(need(IMAGES, "To complete this character, run this and drop a few photos in the chat, or any picture that shows the look", c))
     if not as_is:
         if not one_liner and (text or not look):

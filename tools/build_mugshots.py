@@ -42,6 +42,14 @@ SHOTS = {
              "relaxed, both feet visible, nothing cropped; an animal in full side view", "9:16"),
 }
 
+# An animal's sheet: the face, then the whole animal standing on four legs at three angles.
+ANIMAL = {
+    "face": "a close-up of the animal's head, facing the camera, calm, mouth closed",
+    "front": "the whole animal standing on all four legs, facing the camera, head to tail visible",
+    "three-quarter": "the whole animal standing on all four legs, turned about 45 degrees, head to tail visible",
+    "side": "the whole animal standing on all four legs in full side view, head to tail visible",
+}
+
 FRAME = ("A plain reference photograph of this exact character for a character sheet — the very "
          "same subject as in the reference image{plural}, whether a person or an animal: {spec}. "
          "Even soft studio lighting with no coloured cast, plain light-grey seamless background, "
@@ -90,9 +98,13 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
 
     wanted = {s.strip() for s in shots.split(",")} if shots else set(SHOTS)
     failed = 0
+    animal = bool(re.search(r"\b(cat|kitten|dog|puppy|horse|bird|fox|rabbit|mouse|animal|parrot|goat|cow|donkey)\b",
+                            f"{name} {who}", re.I))
     for shot, (posture, ratio) in SHOTS.items():
         if shot not in wanted:
             continue
+        if animal and shot in ANIMAL:
+            posture = ANIMAL[shot]
         out = folder / f"{shot}.png"
         if shot != "face" and (folder / "face.png").is_file() and folder / "face.png" not in seeds:
             # Once the sheet's face exists (already in the story's look), the three poses are
@@ -164,12 +176,16 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
                    "gradient, pattern, scenery, light effects or shadow shapes. The art style applies "
                    "to how the character is drawn only, never to the background, whatever the style "
                    "description says about backgrounds.")
-        if shot in ("front", "three-quarter", "side"):
-            # Seen on Seedream (Dec 2026): a barefoot side view, a chibi side view, a
-            # mid-angle shot from above. Say the obvious.
+        if shot in ("front", "three-quarter", "side") and animal:
+            prompt += (" Camera at eye level. A real animal's anatomy and pose: standing on all four "
+                       "legs, never upright on its hind legs, never posed like a person.")
+        elif shot in ("front", "three-quarter", "side"):
+            # Seen on Seedream (Dec 2026): barefoot and trouserless when the description named only
+            # a shirt, a chibi side view, a mid-angle shot from above. Say the obvious.
             prompt += (" Camera at eye level. Body proportions true to their age, the head in "
-                       "proportion to the body, never chibi or big-headed. A person is fully "
-                       "dressed, shoes on their feet.")
+                       "proportion to the body, never chibi or big-headed. Fully dressed from top to "
+                       "toe: the clothes the description names, and where it doesn't say, plain "
+                       "everyday trousers and shoes. Never barefoot, never without trousers or a skirt.")
         if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
             # "an old scar above the ear" came back as a plaster on the forehead: say what a mark is
             prompt += (" Any scar or mark in the description is part of the skin, healed and old, "
