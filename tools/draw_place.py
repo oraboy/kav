@@ -59,10 +59,16 @@ def main():
         sys.exit(f"No prompt for {name!r}: write **Prompt (from the read):** in {folder}/{name}.md, or pass --prompt.")
     pack = a.pack or default_style_pack(spec)
     medium = (style_medium(pack) if pack else "") or "illustration"
-    refs = style_pack_images(pack, limit=2) if pack else []
+    # Only the pack's scenery plates: a plate with people in it (02-characters) put that woman
+    # into award halls and onto studio walls (Dec 2026). Fall back to one plate if none is named.
+    plates = style_pack_images(pack) if pack else []
+    refs = [p for p in plates if not re.search(r"charact|people|person|face|portrait", Path(p).stem, re.I)]
+    refs = (refs or plates[:1])[:2]
     if place:
-        prompt = (f"A view of this place: {desc.rstrip('.')}. No people and no animals anywhere, no text, "
-                  f"no signs with writing. Drawn as a {medium.rstrip('.')}. The style images are references "
+        prompt = (f"A view of this place: {desc.rstrip('.')}. If the description is of a building "
+                  f"people go inside (a hall, a cinema, a studio, a room, a shop), show its interior, from "
+                  f"inside. Empty of people: no people, no figures, no faces, no portraits or posters of "
+                  f"people, and no animals anywhere; no text, no signs with writing. Drawn as a {medium.rstrip('.')}. The style images are references "
                   f"for rendering technique only (line, shading, palette): none of their people, places "
                   f"or props appear.")
         ar = "8:5"
