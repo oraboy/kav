@@ -207,7 +207,13 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     c = f"/kav-cast {name}"
     skip = ("To skip this step", f"{c} complete as is")
     needs = []
-    if not refs:
+    prompt = field(text, "Prompt (from the read)")
+    if prompt:
+        about.append(("Kav's prompt", prompt))
+    if not refs and prompt:
+        needs.append(need(IMAGES, "Upload a photo: run this and drop it in the chat", c,
+                          ("Or let Kav draw it from its prompt", f"{c} use the prompt")))
+    elif not refs:
         needs.append(need(IMAGES, "To complete this character, run this and drop a few photos in the chat, or any picture that shows the look", c))
     if not as_is:
         if not one_liner and (text or not look):
@@ -268,7 +274,11 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
     loc = section_key == "locations"
     c = f"/kav-cast {name}"
     needs = []
-    if not refs:
+    prompt = field(text, "Prompt (from the read)")
+    if not refs and prompt:
+        needs.append(need(IMAGES, "Upload a photo: run this and drop it in the chat", c,
+                          ("Or let Kav draw it from its prompt", f"{c} use the prompt")))
+    elif not refs:
         needs.append(need(IMAGES, "To complete this place, run this and drop its photos in the chat" if loc
                           else "To complete this object, run this and drop a photo of it, alone, in the chat", c))
     if not (text or what) and not as_is:
@@ -278,7 +288,7 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
         needs.append(need(PENDING, "Kav still has to set it up for drawing", c))
     row = "location" if loc else "object"
     return piece(row, f"{row}-{stem}", name, needs=needs, refs=refs, gens=gens, face=refs[0] if refs else None,
-                 text=text, source=src, about=[("", clean(what)), ("Whose turf", turf)])
+                 text=text, source=src, about=[("", clean(what)), ("Whose turf", turf), ("Kav's prompt", prompt)])
 
 
 # --- styles ----------------------------------------------------------------------

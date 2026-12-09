@@ -15,6 +15,16 @@ You are the author's apprentice keeping the book consistent. Every character, pl
 
 Rebuild the Story Tool after every change. Record each one in `story-state.md` (Tabs → Cast & Places).
 
+## The first round: the cast and places Kav read from the story
+
+`/kav-story` already wrote a card for each character and place it found, each marked *from Kav's read, no picture yet* with a **Prompt (from the read)**. With no name, and while any of them has no picture, open on them (a story read before Kav did this has no such cards: read them out now, by `/kav-story` step 7, first): rebuild the Story Tool on the Cast & Places tab and ask once, in the chat language:
+
+> I found <n> characters and <m> places in your story; they're on the Cast & Places tab, each with the prompt I'd use. For any of them you can upload a photo, or change the prompt. Or I use the prompts for this first round. What would you like?
+
+- **Photos or a changed prompt** for some: take those in (*Running intake* or *Taking a place in* below; a changed prompt replaces the card's line and `briefs.json`), and use the prompts for the rest unless the author says to wait.
+- **"Use the prompts"** (or "go"): draw one picture per character and place from its prompt, in the story's style when one is picked (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`; a place at `--ar 8:5`). Show them together in one board, each labelled as made by Kav from the prompt. Say the cost first in one line (one image each). The author keeps, redraws ("Maya older, shorter hair") or replaces any with a photo; a kept picture becomes the source (`cast/<name>/source.png`, `locations/<name>/<name>-01.png`) and the card's status changes to `draft`. Then the reference set, as below.
+- Casting a face is still the author's call: nothing drawn from a prompt goes into a panel until the author has seen it.
+
 ## Characters
 
 # /kav-cast <name> — intake and mug shots
@@ -73,6 +83,7 @@ One instruction per call; look at the result.
 The Story Tool's to-do lines give the author these ready to copy. `<name>` is the display name on the Story Tool; match it against each sheet's heading and file name, and ask if two match.
 
 - `/kav-cast <name> <one line>` — write the line into the sheet's **Who they are**, verbatim. Nothing else changes.
+- `/kav-cast <name> use the prompt` — draw this character (or place) from its **Prompt (from the read)**, as in *The first round* above, for this one only.
 - `/kav-cast <name> complete as is` — the author's decision that this character is deep enough. Write `*Complete as is — the author's call, <date>.*` under the heading; the Story Tool stops asking for more. Never argue it.
 
 ### No reference at all

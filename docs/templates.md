@@ -87,6 +87,7 @@ One template for every character, main or background. The summary is for the aut
 
 **Who they are:** <1–2 lines, in the story's language: who this person is in the story. The author's own words where they gave them, verbatim>
 **Role:** <main | recurring | background>
+**Prompt (from the read):** <English, 1–2 sentences on what the eye sees, written by Kav from the story; used for the first round when there is no photo>
 **Look (ref canon):** <1–2 sentences on what the images show> · reference set: `cast/<name>/` <or: images still to come — needed before Panels>
 **Hard traits:** <the few things that carry identity and must never drift — eye colour, a scar, an ear shape, **apparent age in years**. Mirrored in briefs.json, and fixed across the whole approved set when one changes. At least one must survive a costume change: a signature garment is not an identity>
 **Named on the page as:** <what the reader will call them — a name, or a role like "Mom" — and the scene that first says it>
@@ -103,6 +104,7 @@ Same `<name>` as the photo folder `locations/<name>/` and the `briefs.json` entr
 
 ```markdown
 # <Location name>
+**Prompt (from the read):** <English; what the place looks like, no people in it>
 **What it is:** · **Whose turf:** <every location has an owner; power tilts toward them there>
 **Dramatic affordances:** <what scenes it stages well — chance encounter / private confession / public collision / the defining event>
 **Visual notes:** <light, texture, best time of day; generation guidance>
