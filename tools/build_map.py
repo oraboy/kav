@@ -771,7 +771,7 @@ def detail(p):
         parts.append('<p class="ok-line" style="color:var(--soft)">Available, not used in this story</p>')
     if p["about"]:
         rows = "".join(f'<p dir="auto">{f"<b>{esc(k)}:</b> " if k else ""}{esc(v)}</p>' for k, v in p["about"])
-        parts.append(f'<h4>What we know</h4><div class="about">{rows}</div><button class="more" type="button">Read more</button>')
+        parts.append(f'<h4>Description</h4><div class="about">{rows}</div><button class="more" type="button">Read more</button>')
     if p["needs"] or p["extras"]:
         todo = []
         for n in p["needs"]:
