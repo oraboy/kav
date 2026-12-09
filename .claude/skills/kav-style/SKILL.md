@@ -110,7 +110,7 @@ Choose the **lettering look** on these same samples: caption and balloon colours
 
 ### Stage 2 — Production reference shots (GATE)
 
-Full character sheets (face close-up; front, mid angle and side, full body) on Seedream with `--draft` into `cast/<name>/<pack>/draft/` for each character in the roster. Contact sheet → show it **together with the latest lettered sample scenes** (a mug set is judged against how the character reads in a scene) → approve. (~$0.16 per character.)
+Full character sheets (face close-up; front, mid angle and side, full body) on Nano Banana Pro (the sheet default) with `--draft` into `cast/<name>/<pack>/draft/` for each character in the roster. Contact sheet → show it **together with the latest lettered sample scenes** (a mug set is judged against how the character reads in a scene) → approve. (~$0.60 per character.)
 
 **Promote the approved set.** Once the author approves a complete mug set, promote it into `cast/<name>/<pack>/` without changing lanes. A full-body with a cropped head is a broken reference; rebuild it on the same lane. Fix a single detail with `python3 tools/touch_up.py --story <slug> --char <name> --shot <shot> --instruction "<one detail>"` while preserving the locked lane.
 

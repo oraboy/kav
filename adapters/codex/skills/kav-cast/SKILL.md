@@ -21,7 +21,7 @@ Rebuild the Story Tool after every change. Record each one in `story-state.md` (
 
 1. **Ask once about that character**, in the chat language: *"First, <name>. Here's how I'd draw them: <the prompt, in the chat language>. Upload a photo or change anything, or shall I go?"*
 2. **Their picture:** the author's photo (*Running intake*), or drawn from the prompt (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`, one take; a kept picture becomes `cast/<name>/source.png`, labelled as made by Kav).
-3. **Their sheet in the look:** `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack> --draft` (always the whole sheet: a face close-up and three full-body poses, front, mid angle and side; never a subset. The face is drawn first and the three poses from it. Into `cast/<name>/<pack>/draft/`; say the cost in one line first, about $0.16 on Seedream). Look at every shot and write your honest notes on it to `cast/<name>/<pack>/draft/notes.md`, one line each, in the chat language (a scar on the wrong side, a full body with the head cropped, a likeness that drifted from the photo).
+3. **Their sheet in the look:** `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack> --draft` (always the whole sheet: a face close-up and three full-body poses, front, mid angle and side; never a subset. The face is drawn first and the three poses from it. Into `cast/<name>/<pack>/draft/`; say the cost in one line first, about $0.60 on Nano Banana Pro, plus $0.04 for a starting photo when the character has none). Look at every shot and write your honest notes on it to `cast/<name>/<pack>/draft/notes.md`, one line each, in the chat language (a scar on the wrong side, a full body with the head cropped, a likeness that drifted from the photo).
 4. **Put it on the Story Tool first**: rebuild and republish it, so the sheet shows on that character's panel with your notes, marked *waiting for your approval*, with `/kav-cast <name> approve` and the ways to change it. A sheet is never shown only in the chat. Then the message, which points at the Story Tool, says in one line what approving means (this becomes their fixed look in every panel), and asks what's next:
    > *<name> in <look>. What next?*
    > *1. Change <name> (a photo, or what to change).*
@@ -50,7 +50,7 @@ A character enters loose: one portrait, a photo with the right energy, sometimes
 
 | Section | File | What it is |
 |---|---|---|
-| Face close-up | `face.png` | The face, straight to camera, neutral. Drawn first; the poses are drawn from it |
+| Face close-up | `face.png` | Chest up, turned a little to one side, eyes on the viewer, calm. Drawn first, from the style images and the photo; the poses are drawn from it alone |
 | Poses | `front.png` | Full body, head to shoes, facing the camera |
 | | `three-quarter.png` | Full body, mid angle (about 45°) |
 | | `side.png` | Full body, in profile |
@@ -74,7 +74,7 @@ In a full book this is the job of `/kav-style`, which tests the look first and b
 
 Only a story that is meant to look photographic, with no style pack at all, gets the plain set (the same command without `--style-pack`). That is the author's decision, said in words.
 
-**Runs on the book's lane, not on a model this command picks.** If `style/style.md` names a lane, pass it (`--lane <lane>`); before a lane is locked, the tool's default stands. A character's references and every panel that binds them must come from the same lane — a set rebuilt on another model is a different person in the same clothes, and "this model is stronger" is not authorization to switch. Reopening the lane is a book-level decision, `/kav-style`. Cost per character depends on the lane (roughly $0.16 on Seedream, $0.60 on Nano Banana Pro for the four pictures of a sheet). Add `--draft` to explore without writing the bindable set. Existing shots are skipped unless asked to rebuild (see its `--help`).
+**Sheets in a look run on Nano Banana Pro, as Pocket Kav's did.** It redraws a photo in the look in one pass, where Seedream tends to hand back the photo with a filter on it. The tool follows Pocket Kav's recipe: the two style images first and the photo last; a close-up in a different pose from the photo's (or the model copies the photo, angle and all); the three full-body poses drawn from that close-up alone, never from the photo; with the author's photo, the photo says who this is and the story's description is left out; with no photo, a plain studio photo from the description comes first. Panels stay on the book's lane (`style/style.md`) and bind the sheet as their reference. Pass `--lane seedream` only when the author asks for it. About $0.60 a character. Add `--draft` to explore without writing the bindable set. Existing shots are skipped unless asked to rebuild (see its `--help`).
 
 5. **Look at the whole sheet before moving on.** When the author approves a set drawn in the story's style, that also approves the look: record the lock as `/kav-style` says ("When the author approves the look"). If the front has drifted from the source, that drift propagates into everything. Rebuild, or add a better seed.
 6. **One detail wrong** (a scar missing, the ear shape, a collar colour)? Don't rebuild the set — touch it up:

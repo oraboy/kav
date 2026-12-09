@@ -75,9 +75,152 @@ def seed_images(name, extra=None):
     return out
 
 
+# ---------------------------------------------------------------------------------------
+# A sheet in the story's look, the Pocket Kav way (kav-workshop/src/draw.ts, Dec 2026).
+# Pocket's sheets were clearly better than 2.0's first ones, and the differences were all
+# strategy, not wording patches:
+#   * model: Nano Banana Pro for sheets (it redraws a photo in the look in one pass, where
+#     Seedream hands back the photo with a filter); panels stay on the book's lane;
+#   * order: the two style images first, the photos last;
+#   * pose: the close-up is NOT the photo's pose (turned ~30 degrees), or the model copies
+#     the photo, angle and all;
+#   * the full-body poses see ONE image, the finished close-up, never the photos: the photo's
+#     camera angle then has nothing to leak into;
+#   * with the author's photo, the photo says who this is; the story's description is left
+#     out (it can disagree with the person in the photo), only the author's notes are kept;
+#   * no photo: first a plain studio photo from the description, then the same path.
+# ---------------------------------------------------------------------------------------
+SHEET_LANE = "nanobanana"
+POCKET_POSE = {
+    "person": {
+        "face": "New pose: the character is turned about thirty degrees to one side, seen from the chest up, eyes on the viewer, with a calm closed-mouth expression.",
+        "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, arms relaxed at the sides, wearing shoes, clear empty space above the head and below the feet, nothing cropped.",
+        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, arms relaxed at the sides, wearing shoes, clear empty space above the head and below the feet, nothing cropped.",
+        "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, arms relaxed at the sides, wearing shoes, clear empty space above the head and below the feet, nothing cropped.",
+    },
+    "animal": {
+        "face": "New pose: the animal's head and chest, turned slightly to one side, calm, mouth closed.",
+        "front": "The whole animal standing naturally on all four legs, facing the camera, the entire body, head and tail inside the frame with empty space around it.",
+        "three-quarter": "The whole animal standing naturally on all four legs, seen slightly from the side, the entire body, head and tail inside the frame with empty space around it.",
+        "side": "The whole animal standing naturally on all four legs, seen exactly from the side, the entire body, head and tail inside the frame with empty space around it.",
+    },
+}
+ANIMAL_RE = r"\b(cat|kitten|dog|puppy|horse|bird|fox|rabbit|mouse|animal|parrot|goat|cow|donkey)\b"
+
+
+def _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot):
+    size = SEEDREAM_SIZES[ratio] if lane == "seedream" else None
+    try:
+        img, via = lanes.generate(prompt, images, lane=lane, ar=ratio, size=size, seed=seed, provider=provider)
+        out.write_bytes(img)
+        ledger.record(current_story(), stage=stage, tool="build_mugshots.py", provider=via,
+                      lane=lane, ar=ratio, seed=seed, file=out, line=shot)
+        print(f"  {shot} -> {out}  ({lane} via {via})")
+        return 0
+    except Exception as e:
+        ledger.record(current_story(), stage=stage, tool="build_mugshots.py", provider=provider,
+                      lane=lane, ar=ratio, seed=seed, outcome="error", error=e, line=shot)
+        print(f"  {shot} FAILED: {str(e)[:300]}")
+        return 1
+
+
+def build_styled(name, style_pack, provider=None, describe=None, extra=None, force=False,
+                 lane=None, shots=None, seed=7, draft=False):
+    lane = lane or SHEET_LANE
+    provider = provider or lanes.resolve(lane)
+    spec = load_spec()
+    who = (describe or spec["characters"].get(name, "")).strip()
+    note = spec.get("mugshot_direction", {}).get(name, "").strip()
+    animal = bool(re.search(ANIMAL_RE, f"{name} {who}", re.I))
+    kind = "animal" if animal else "person"
+    stage = f"mugshots:{name}:{style_pack}"
+    seeds = seed_images(name, extra)
+    made = False
+    if not seeds:
+        if not who:
+            sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
+                     f"or pass --from <image> or --describe '<text>'")
+        # Pocket's sourceJob: a plain studio photo from the description, so the sheet starts from a face.
+        src = cast_dir() / name / "source.png"
+        src.parent.mkdir(parents=True, exist_ok=True)
+        what = "One animal" if animal else "One person"
+        pose = ("The animal's head and chest, facing the camera, calm." if animal else
+                "Head and shoulders, facing the camera straight on, neutral relaxed expression, mouth closed.")
+        look = who + (" " + note if note else "")
+        prompt = (f"A plain reference photograph for a character sheet. {what}: {look} {pose} Even soft studio "
+                  f"lighting, plain light-grey seamless background, sharp focus, photorealistic, no props, no text.")
+        if _gen(name, stage, prompt, [], "seedream", "1:1", seed, lanes.resolve("seedream"), src, "source"):
+            return 1
+        seeds, made = [src], True
+    # lookOf: with the author's own photo, the photo says who this is.
+    if seeds and not made:
+        look = f"as in the reference, and: {note}" if note else "exactly as in the reference."
+    else:
+        look = who + (" " + note if note else "")
+    folder = cast_dir() / name / style_pack
+    if draft:
+        folder = folder / "draft"
+    folder.mkdir(parents=True, exist_ok=True)
+    medium = (style_medium(style_pack) or "illustration in the style of the style images").rstrip(".")
+    medium = medium[:1].lower() + medium[1:]
+    alone = ("Exactly one animal in the image: no person, no second animal, no object." if animal else
+             "Exactly one person in the image: no second person, no animal, no object.")
+    wanted = {s.strip() for s in shots.split(",")} if shots else set(SHOTS)
+    failed = 0
+    print(f"[{name}] {len(seeds)} reference photo(s) · sheet on {lane}")
+    for shot in SHOTS:
+        if shot not in wanted:
+            continue
+        out = folder / f"{shot}.png"
+        if out.exists() and not force:
+            print(f"  {shot} exists, skipping (--force to rebuild)")
+            continue
+        pose = POCKET_POSE[kind][shot]
+        face = folder / "face.png"
+        if shot != "face" and face.is_file():
+            images, ratio = [face], "9:16"
+            prompt = (f"Image 1 is this character already drawn in the target style. Draw the very same character "
+                      f"again, in exactly the same drawing style as image 1: the same line weight, the same way of "
+                      f"drawing the eyes, nose and mouth, the same colours and shading, the same level of "
+                      f"simplification. Keep the face, hair{', fur' if animal else ', clothes'} and markings exactly "
+                      f"as in image 1. The whole figure is drawn in the same technique as image 1, the face and skin "
+                      f"included: no photographic skin, no realistic shading anywhere. {pose} Plain flat empty "
+                      f"light-grey background. {alone} The character: {look} No text, letters or labels anywhere.")
+        else:
+            if shot != "face":
+                print(f"  {shot}: no face close-up yet, drawing it from the photos")
+            style = style_pack_images(style_pack, limit=2)
+            cap = lanes.max_refs(provider, lane)
+            photos = list(seeds)[: max(1, cap - len(style))] if cap else list(seeds)
+            images = style + photos
+            ratio = "1:1" if shot == "face" else "9:16"
+            s, n = len(style), len(images)
+            style_span = ("" if not s else "Image 1 is an illustration that defines the art style. " if s == 1
+                          else f"Images 1 to {s} are illustrations that define the art style. ")
+            plural = len(photos) > 1
+            photo_span = (f"Image {s + 1} is a photograph" if not plural else f"Images {s + 1} to {n} are photographs")
+            prompt = (f"{style_span}{photo_span} of {'an animal' if animal else 'a person'}. Create a brand-new "
+                      f"hand-drawn illustration in exactly that art style, showing the {kind} from the "
+                      f"photograph{'s' if plural else ''} as a character in that illustrated world, as if the same "
+                      f"artist had drawn them from life: a {medium}. It is a drawing, never a photograph with a "
+                      f"filter: the face, skin and hair are drawn in the style's own technique like everything "
+                      f"else, with no photographic skin and no realistic shading anywhere. The character's head and "
+                      f"face are simplified and stylised exactly like the figures in the style images, with the same "
+                      f"proportions, the same eyes, nose and mouth, and the same colouring; the clothes and hair are "
+                      f"drawn the same way. {pose} Keep the {kind} recognisable: the same "
+                      f"{'muzzle, eye shape, fur colour and markings' if animal else 'hair shape and colour, face shape, facial hair, apparent age and clothes'} "
+                      f"as in the photograph. Plain flat empty light-grey background. {alone} The people, animals and "
+                      f"places in the style images do not appear. The character: {look} No text, letters or labels anywhere.")
+        failed += _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot)
+    return failed
+
+
 def build(name, provider=None, describe=None, extra=None, force=False, style_pack=None, lane="seedream",
           shots=None, seed=7, draft=False):
     seeds = seed_images(name, extra)
+    if style_pack:
+        return build_styled(name, style_pack, provider, describe, extra, force,
+                            lane, shots, seed, draft)
     describe = describe or load_spec()["characters"].get(name, "")  # the card's prompt, via briefs.json
     if not seeds and not describe:
         sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
@@ -133,36 +276,6 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             print(f"  {shot}: {len(images)} seed images, {cap}-image cap on this lane — "
                   f"using the first {keep}")
             images = images[:keep]
-        if style_pack:
-            # A full-body frame ("entire figure, empty space above and below") is a wide
-            # composition, the same shape as the style stills, which invites the model to
-            # pull in their whole scene. Headshots keep 2 style refs; full-body goes
-            # text-only, the medium line alone carrying the look.
-            images += style_pack_images(style_pack, limit=2 if shot == "face" else 0)
-            medium = style_medium(style_pack) or "illustration in the style of the style images"
-            if not seeds:  # drawn from the description alone: there is no photo to keep
-                desc = who.strip().rstrip(".")
-                desc = desc[:1].lower() + desc[1:] if desc[:2] in ("A ", "An") else desc
-                prompt = (f"Draw {name.capitalize()}, {desc}, as a {medium.rstrip('.')}. {posture}. Natural, "
-                          f"everyday body proportions unless the description says otherwise. Plain flat "
-                          f"background, nothing else in frame — exactly one subject, no other people or animals. The style "
-                          f"images are references for rendering technique only (line, shading, "
-                          f"palette): ignore any people, animals, props or settings they show.")
-            else:
-                prompt = (f"Redraw this exact character — the very same subject as in the reference "
-                      f"images, whether a person or an animal — as a {medium}. Keep the face "
-                      f"or muzzle structure, eye shape and spacing, nose, mouth, jawline or head "
-                      f"shape, hair or fur colour, markings and apparent age exactly; never "
-                      f"substitute a different species or individual — only the rendering changes. "
-                      f"{posture}. Plain flat background, nothing else in frame — exactly one "
-                      f"subject, {name.capitalize()} alone, no other people or animals. The style images are references for "
-                      f"rendering technique only (line, shading, palette): ignore any people, "
-                      f"animals, props or settings they show — none of that content belongs in "
-                      f"this image.")
-            # The styled prompt replaces the plain one, so the description and the smile
-            # direction have to be said again here or they never reach a styled shot.
-            if who and seeds:
-                prompt += f" For reference, {name.capitalize()} is {who}."
         if who:
             # The pack's medium line can name default features ("large glossy brown eyes"); it
             # turned Nero's green eyes brown (Dec 2026). The character's own description wins.
@@ -217,8 +330,9 @@ def main():
     ap.add_argument("--describe", help="who they are, if briefs.json does not say")
     ap.add_argument("--force", action="store_true", help="rebuild shots that already exist")
     ap.add_argument("--style-pack", help="render the set in a style pack, into cast/<name>/<pack>/")
-    ap.add_argument("--lane", default="seedream", choices=["nanobanana", "seedream"],
-                    help="image model to use (default: seedream); neither lane implies draft or production")
+    ap.add_argument("--lane", choices=["nanobanana", "seedream"],
+                    help="image model (default: nanobanana for a sheet in a style pack, as Pocket Kav did; "
+                         "seedream for a plain photo sheet)")
     ap.add_argument("--draft", action="store_true",
                     help="save under .../draft/ instead of the bindable production-reference folder")
     ap.add_argument("--provider", choices=list(lanes.PROVIDERS),
@@ -232,8 +346,9 @@ def main():
     if not names:
         sys.exit("Name a character: --char <name>")
     print(f"[root] {root().relative_to(REPO)}")
-    provider = lanes.resolve(a.lane, a.provider)
-    failed = sum(build(n, provider, a.describe, a.extra, a.force, a.style_pack, a.lane, a.shots, a.seed,
+    lane = a.lane or (SHEET_LANE if a.style_pack else "seedream")
+    provider = lanes.resolve(lane, a.provider)
+    failed = sum(build(n, provider, a.describe, a.extra, a.force, a.style_pack, lane, a.shots, a.seed,
                        a.draft)
                  for n in names)
     sys.exit(1 if failed else 0)
