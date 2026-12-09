@@ -101,7 +101,7 @@ python3 tools/generate.py --story <slug> "<scene line>" [--lane seedream|nanoban
 Builds a character's reference set.
 
 ```
-python3 tools/build_mugshots.py --story <slug> --char <name> [--char <name2>] [--seed N] [--shots front,three-quarter,smile,full-body] [--style-pack <pack>] [--lane nanobanana|seedream] [--draft] [--from <image>] [--describe "<text>"] [--force]
+python3 tools/build_mugshots.py --story <slug> --char <name> [--char <name2>] [--seed N] [--shots face,front,three-quarter,side] [--style-pack <pack>] [--lane seedream|nanobanana] [--draft] [--from <image>] [--describe "<text>"] [--force]
 ```
 
 - **Inputs:** `S/cast/<name>/source*` plus `--from`, and the character's description from briefs.json (or `--describe`).

@@ -100,7 +100,7 @@ The roster is `stories/<slug>/cast/*.md` — use that explicit list for every st
 
 On Seedream (~$0.04/image):
 1. **One styled front portrait per character** — draft into `cast/<name>/<pack>/draft/`:
-   `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack> --lane seedream --draft --shots front` *(flags per `--help`)*
+   `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack> --draft --shots face` *(flags per `--help`)*
 2. **Three simple scenes** — one character in one of the story's locations each:
    `python3 tools/generate.py --story <slug> "<character> in <location words>, <pack>" --lane seedream --ar 4:5`
    Letter each with `python3 tools/letter.py <spec.json> <out.png>` using the story's lettering theme: a caption naming the lane (`sample · Seedream`), and a speech balloon **in the story language**: *"Hi, I'm <NAME>. Nice to meet you"* (no final period).
