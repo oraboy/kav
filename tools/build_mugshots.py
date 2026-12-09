@@ -154,7 +154,7 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
         if shot in ("front", "three-quarter", "side"):
             # Seen on Seedream (Dec 2026): a barefoot side view, a chibi side view, a
             # mid-angle shot from above. Say the obvious.
-            prompt += (" Camera at eye level. Natural adult body proportions, the head in "
+            prompt += (" Camera at eye level. Body proportions true to their age, the head in "
                        "proportion to the body, never chibi or big-headed. A person is fully "
                        "dressed, shoes on their feet.")
         if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
