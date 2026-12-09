@@ -210,7 +210,7 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
                         "and body more visible, the far shoulder and far arm partly hidden, the feet pointing "
                         "diagonally" if shot == "three-quarter" else
                         "Turn the whole body ninety degrees from image 1's pose, into full profile: the face seen "
-                        "in silhouette with only one eye visible and the nose pointing at the left edge of the "
+                        "from the side, fully lit and never in shadow, with only one eye visible and the nose pointing at the left edge of the "
                         "frame, one shoulder toward the camera, the body narrow, the feet pointing left")
             if turn_lane == "nanobanana":
                 # Option A: Nano Banana turns a reference; Seedream tends to hand image 1 back unchanged.
