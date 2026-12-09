@@ -80,7 +80,7 @@ Before anything is drawn, every panel gets **two options**, so the author picks 
 **Write both options for every panel of the chapter into the plan now**, but draw and show them **one panel at a time**. Don't list the whole chapter's options for approval, and don't offer to draw them all at once: that is too fast (Oren, Dec 2026). The rhythm is the cast step's, first one together, then carry on:
 
 1. **Draw the next panel, both options, straight away** (a one-panel batch, `batch-<id>.json`: about $0.08 on Seedream). No text gate before it: the pictures are the options.
-2. **Show the two pictures** with their short names, in the story's language, and the caption they carry:
+2. **Put them on the Story Tool first, then show them.** Rebuild and republish the Story Tool (`docs/know-how/story-tool.md`): the Panels tab shows the panel with A and B side by side, named, with the caption, marked waiting for the author's pick, with one-tap Pick A / Pick B / Next panel / Run with it. Read the `picks` collection (`kind: panel`) at the start of every turn. Then, in the chat, the two pictures with their short names, in the story's language, and the caption they carry:
 
    > **Your story ▸ Panels ▸ ch01 · panel 1 of 12**
    > A: Jen and Nero at the table · B: Jen's untouched plate, close

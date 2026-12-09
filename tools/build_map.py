@@ -526,26 +526,36 @@ def chapter_row(sd, n_hint):
     return out, ids
 
 
-def play_row(sd):
-    """Panels made outside a chapter (chapters/play/panels/): one square per panel."""
-    d = sd / "chapters" / "play" / "panels"
+def panel_pieces(d, row, prefix, cmd, ch_num=None):
+    """One square per panel in a panels/ folder, in reading order, from its batches, candidates
+    and picks. A panel drawn and not picked shows its takes (A and B, named) waiting for the
+    author, with one-tap answers: everything Kav waits on is on the Story Tool, not only in chat."""
     if not d.is_dir():
         return []
-    lines, picked = {}, {}
-    for b in sorted(d.glob("batch-*.json")):
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from panel_batch import option_of
+    except Exception:  # pragma: no cover
+        def option_of(panel, k):
+            return ("A" if k % 2 else "B") if panel.get("line_b") else None
+    spec_of, order, picked = {}, [], {}
+    for bf in sorted(d.glob("batch-*.json"), key=lambda f: f.stat().st_mtime):
         try:
-            spec = json.loads(read(b) or "{}")
+            spec = json.loads(read(bf) or "{}")
         except ValueError:
             continue
-        for p in spec.get("panels", []):
-            lines[p["id"]] = (p.get("line", ""), p.get("text", ""))
-            if p.get("picked"):
-                picked[p["id"]] = str(p["picked"])
+        for pn in spec.get("panels", []):
+            if pn["id"] not in spec_of:
+                order.append(pn["id"])
+            spec_of[pn["id"]] = {**spec_of.get(pn["id"], {}), **pn}
+            if pn.get("picked"):
+                picked[pn["id"]] = str(pn["picked"])
     for r in sorted((d / "reviews").glob("*.json")) if (d / "reviews").is_dir() else []:
         try:
-            for pid, s in (json.loads(read(r) or "{}").get("panels") or {}).items():
-                if s.get("pick") and not s.get("reroll"):
-                    picked.setdefault(pid, str(s["pick"]))
+            for pid, st in (json.loads(read(r) or "{}").get("panels") or {}).items():
+                if st.get("pick") and not st.get("reroll"):
+                    picked[pid] = str(st["pick"])
         except (ValueError, AttributeError):
             continue
     takes = {}
@@ -553,23 +563,69 @@ def play_row(sd):
         pid, _, k = f.stem.rpartition("-")
         if k.isdigit():
             takes.setdefault(pid, []).append(f)
-    done = {f.stem: f for f in d.glob("*.png") if not f.stem.endswith(".phone")}
+    done = {f.stem: f for f in d.glob("*.png") if not f.stem.endswith(".phone") and "-" not in f.stem[-3:]}
+
+    def key(pid):  # s1p2 -> (1, 2): reading order
+        m = re.match(r"s(\d+)p(\d+)", pid)
+        return (int(m.group(1)), int(m.group(2))) if m else (999, 0)
+
+    def letter(pn, f):
+        k = int(f.stem.rsplit("-", 1)[1])
+        return option_of(pn, k) or str(k)
+
     out = []
-    for pid in sorted(set(takes) | set(done) | set(lines)):
+    ids = sorted(set(order) | set(takes) | set(done), key=key)
+    for pid in ids:
+        pn = spec_of.get(pid, {})
         final = done.get(pid)
-        pick = next((f for f in takes.get(pid, []) if f.stem.rsplit("-", 1)[1] == picked.get(pid)), None)
+        tk = takes.get(pid, [])
+        pk = picked.get(pid)
+        pick = next((f for f in tk if f.stem.rsplit("-", 1)[1] == pk or letter(pn, f) == pk), None)
+        where = f"ch{ch_num} " if ch_num else ""
+        extra, tile_text = "", ""
         if final:
-            needs = []
+            needs, gens = [], [final]
         elif pick:
-            needs = [need(PENDING, "Picked. Kav still has to add the text", "/kav-panels panel")]
-        elif takes.get(pid):
-            needs = [need("Waiting for your pick", "Pick a take, or ask for a new one", "/kav-panels")]
+            needs = [need(PENDING, f"Picked {letter(pn, pick)}. Kav still has to add the text", cmd)]
+            gens = [pick]
+        elif tk:
+            needs = [need("Waiting for your pick", f"Pick {' or '.join(letter(pn, f) for f in tk)}, or tell Kav what "
+                          f"to change. Then: next panel, or run with it and Kav draws the rest", f"{cmd} pick {pid} A")]
+            gens = tk
+            tile_text = "Waiting for your pick"
+            btns = [(f"Pick {letter(pn, f)}", "panel", f"{where}{pid} {letter(pn, f)}", f"{cmd} pick {pid} {letter(pn, f)}")
+                    for f in tk]
+            if ch_num:
+                btns += [("Next panel", "panel", f"{where}next", f"{cmd} next panel"),
+                         ("Run with it", "panel", f"{where}run", f"{cmd} run with it")]
+            extra = pick_buttons(btns)
         else:
-            needs = [need("Not drawn", "Not drawn yet", "/kav-panels panel")]
-        line, text = lines.get(pid, ("", ""))
-        gens = [final] if final else ([pick] if pick else takes.get(pid, []))
-        out.append(piece("play", f"play-{pid}", pid, needs=needs, gens=gens, about=[("", text), ("Scene", line)],
-                         placeholder=pid))
+            needs, gens = [need("Not drawn", "Not drawn yet", cmd)], []
+        caption = re.sub(r"(?im)^\s*caption\s*:\s*", "", pn.get("text", "")).strip()
+        about = [("Caption", caption), ("Option A", pn.get("idea_a", "")),
+                 ("Option B", pn.get("idea_b", "")), ("Scene", pn.get("line", "") if not pn.get("idea_a") else "")]
+        pc = piece(row, f"{prefix}{pid}", pid, needs=needs, gens=gens, about=about, extra=extra,
+                   tile_text=tile_text, placeholder=pid)
+        if tile_text:  # the two options, labelled under each picture
+            pc["labels"] = [f"{letter(pn, f)}" + (f" · {pn.get('idea_' + letter(pn, f).lower())}"
+                                                  if pn.get('idea_' + letter(pn, f).lower()) else "") for f in tk]
+        out.append(pc)
+    return out
+
+
+def play_row(sd):
+    """Panels made outside a chapter (chapters/play/panels/): one square per panel."""
+    return panel_pieces(sd / "chapters" / "play" / "panels", "play", "play-", "/kav-panels panel")
+
+
+def chapter_panel_rows(sd):
+    """Every chapter with panels drawn: its panels in reading order, as a row of its own."""
+    out = []
+    for d in sorted((sd / "chapters").glob("ch[0-9]*")) if (sd / "chapters").is_dir() else []:
+        n = re.match(r"ch(\d+)", d.name).group(1)
+        pieces = panel_pieces(d / "panels", f"panels-{d.name}", f"{d.name}-", f"/kav-panels {n}", n)  # n keeps "01"
+        if pieces:
+            out.append((d.name, int(n), pieces))
     return out
 
 
@@ -620,6 +676,8 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 #panel .sheet .poses img{width:110px;height:196px;object-fit:cover}
 .pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
 .pickbtn:disabled{opacity:.6}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px}
+.opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
 .hint .cmd{display:inline-block}
 .hint .cmd code{padding-block:3px;font-size:12px}
@@ -776,11 +834,17 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
-def pick_button(kind, value, cmd):
-    """One tap picks it: the Story Tool saves the pick for Kav (Claude), or copies the command elsewhere."""
-    return (f'<div class="todo pickbox">'
-            f'<button class="pickbtn" type="button" data-kind="{esc(kind)}" data-value="{esc(value)}" data-cmd="{esc(cmd)}">Use this look</button>'
-            f'<p class="pickmsg" dir="auto" aria-live="polite"></p></div>')
+def pick_buttons(items):
+    """One tap answers Kav: the Story Tool saves the pick for Kav (Claude), or copies the command elsewhere.
+    items: (label, kind, value, cmd)."""
+    return ('<div class="todo pickbox"><div class="pickrow">'
+            + "".join(f'<button class="pickbtn" type="button" data-kind="{esc(k)}" data-value="{esc(v)}" '
+                      f'data-cmd="{esc(c)}">{esc(lbl)}</button>' for lbl, k, v, c in items)
+            + '</div><p class="pickmsg" dir="auto" aria-live="polite"></p></div>')
+
+
+def pick_button(kind, value, cmd, label="Use this look"):
+    return pick_buttons([(label, kind, value, cmd)])
 
 
 def tile(p):
@@ -826,14 +890,17 @@ DETAIL_PX = 760
 PAGE_BUDGET = 14_000_000  # artifacts cap at 16 MB; step the detail images down until the page fits under this
 
 
-def image_grid(items, title):
+def image_grid(items, title, labels=None):
     figs = []
-    for i in items:
+    for n, i in enumerate(items):
         u = thumb(i, DETAIL_PX)
         if not u:
             continue
         line, prompt = made_from(_SD, i)
-        figs.append(f'<img alt="" loading="lazy" src="{u}" data-line="{esc(line[:600])}" data-prompt="{esc(prompt[:4000])}">')
+        img = f'<img alt="" loading="lazy" src="{u}" data-line="{esc(line[:600])}" data-prompt="{esc(prompt[:4000])}">'
+        if labels and n < len(labels) and labels[n]:
+            img = f'<figure class="opt">{img}<figcaption dir="auto">{esc(labels[n])}</figcaption></figure>'
+        figs.append(img)
     return f'<h4>{title}</h4><div class="imgs">{"".join(figs)}</div>' if figs else ""
 
 
@@ -895,10 +962,14 @@ def detail(p):
             todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
         head = "To do" if p["needs"] else ("Change the picture" if p["row"] in ("cast", "location", "object") else "Optional")
         parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
+    panel_row = p["row"] == "play" or p["row"].startswith("panels-")
+    gens_title = ("Waiting for your pick" if p.get("labels") else "The panel") if panel_row else "Made by Kav"
     order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
-             ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"))) + ((p["pages"], "Pages"),)
-    grids = "".join((sheet_html if title == "Character sheet" else image_grid)(items, title) for items, title in order)
-    if p["row"] == "cast":  # the sheet, then what it was drawn from (a reference, or the prompt)
+             ((p["refs"], "Reference images"), (p["gens"], gens_title))) + ((p["pages"], "Pages"),)
+    grids = "".join(sheet_html(items, title) if title == "Character sheet" else
+                    image_grid(items, title, p.get("labels") if items is p["gens"] else None)
+                    for items, title in order)
+    if p["row"] == "cast" or panel_row:  # the pictures first, then the ways to answer
         parts += [grids, p["extra"]]
     else:
         parts += [p["extra"], grids] if p["extra"] else [grids]
@@ -962,6 +1033,12 @@ def main():
                 + "</section>")
 
     panels = "" if playground else section("chapter")
+    for ch_name, n, pieces in ([] if playground else chapter_panel_rows(sd)):
+        k = f"panels-{ch_name}"
+        rows[k] = pieces
+        hint[k] = (f"Chapter {n}: one panel at a time. Pick A or B, then next panel, or run with it", f"/kav-panels {ch_name[2:4]}")
+        labels[k] = f"Chapter {n} · panels"
+        panels += section(k)
     if playground or play:
         panels += section("play")
     lang = story_page.story_lang(sd)
