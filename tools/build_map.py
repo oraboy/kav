@@ -869,7 +869,9 @@ def cost_tab(sd):
         notes.append(f"{unpriced} image(s) came from a tool with no known price and count as $0.")
     if failed:
         notes.append(f"{failed} request(s) failed and are not counted.")
-    return (f'<section><h2>Cost</h2><p class="costtotal"><b>{money(total)}</b> so far · {len(ok)} images</p>'
+    return (f'<section><h2>Cost</h2><div class="kpis"><div class="kpi"><span class="kv">{money(total)}</span><span class="kl">Spent so far</span></div>'
+            f'<div class="kpi"><span class="kv">{len(ok)}</span><span class="kl">Images</span></div>'
+            f'<div class="kpi"><span class="kv">{money(total / len(ok))}</span><span class="kl">Average per image</span></div></div>'
             f'<p class="hint">Every image Kav has drawn for this story, redraws, touch-ups and takes you didn\'t '
             f'pick included. A provider\'s bill covers the whole account, so it won\'t match. {" ".join(notes)}</p>'
             + table("By step", by_step, lambda k: k)
@@ -934,7 +936,7 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pvcap{font-size:1.05em;margin:8px 0}
 .pvalt{display:flex;gap:12px;align-items:flex-start}.pvalt img{width:130px;height:auto;border-radius:6px}
 .pickin{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;background:var(--surface);color:var(--ink)}
-.cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.costtotal{font-size:1.4em;margin:4px 0}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
+.cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;min-width:170px;display:flex;flex-direction:column;gap:4px}.kv{font-family:var(--display);font-size:3em;line-height:1;font-weight:700}.kl{color:var(--soft);font-size:.95em}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
 .opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
 .hint .cmd{display:inline-block}
