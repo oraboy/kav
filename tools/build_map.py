@@ -313,7 +313,8 @@ def style_row(sd, repo, briefs, principals, playground=False):
         label = title.group(1).strip() if title else name
         medium = read(p / "medium.txt").strip()
         if name != active:
-            out.append(piece("style", f"style-{name}", label, state="available", refs=refs, text=medium, source=p / "medium.txt",
+            out.append(piece("style", f"style-{name}", label, state="available",
+                             extras=[("Copy this into the chat and Kav sets this look up for your story", f"/kav-style {name}")], refs=refs, text=medium, source=p / "medium.txt",
                              about=[("", medium)], tile_text=kind))
             continue
         samples = [s for s in images(sd / "style" / "samples") if "old" not in s.stem]
@@ -781,7 +782,8 @@ def detail(p):
                     todo.append(f'<p class="alt">{esc(alt[0])}</p>' + (cmdbox(alt[1]) if alt[1] else ""))
         for text, cmd in p["extras"]:
             todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
-        parts.append(f'<div class="todo"><h4>{"To do" if p["needs"] else "Optional"}</h4>{"".join(todo)}</div>')
+        head = "To do" if p["needs"] else ("Use this look" if p["row"] == "style" and p["state"] == "available" else "Optional")
+        parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
     grids = "".join(image_grid(items, title) for items, title in
                     ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"), (p["pages"], "Pages")))
     parts += [p["extra"], grids] if p["extra"] else [grids]
