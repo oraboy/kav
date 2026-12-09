@@ -18,9 +18,9 @@ Today: `fal` (`seedream` recommended, `nanobanana` tested) · `magnific` (`seedr
 
 Browser renders use Chrome, Chromium or Edge, found automatically or set with `KAV_CHROME`. No tool calls an image API unless it says so below.
 
-## starter_style.py — draw a starter look
+## pocket_styles.py — Pocket Kav's looks as packs
 
-`python3 tools/starter_style.py --list` shows Kav's five starter looks and which are drawn here. `python3 tools/starter_style.py <pack> [--dry-run]` (or `--all`) draws the missing reference plates, two per look, with the cheapest configured lane, into `styles/<pack>/`.
+`python3 tools/pocket_styles.py` brings every look in Pocket Kav's gallery into `styles/` as a normal pack (two pictures, Pocket Kav's own medium line, a README with who made it). `--list` shows which are here. Free; needs internet. `--project <id>` reads through an existing Pocket Kav project instead of opening one.
 
 ## Story layout the tools read
 

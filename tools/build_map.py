@@ -330,20 +330,9 @@ def style_row(sd, repo, briefs, principals, playground=False):
         out.append(piece("style", f"style-{name}", name, needs=needs, refs=refs, gens=samples,
                          face=samples[0] if samples else (refs[0] if refs else None), text=style,
                          source=sd / "style" / "style.md", about=[("", clean(look))], tile_text=f"{kind} · in use"))
-    if not active:  # starter looks Kav ships as recipes, not drawn on this machine yet
-        for p in sorted((repo / "styles").glob("*/recipe.json")):
-            if p.parent.name in packs:
-                continue
-            try:
-                r = json.loads(p.read_text())
-            except ValueError:
-                continue
-            out.append(piece("style", f"style-{p.parent.name}", r.get("name", p.parent.name), state="available",
-                             text=r.get("about", ""), source=p.parent / "medium.txt", about=[("", r.get("about", ""))],
-                             tile_text="starter look · not drawn yet"))
     if not out:
         out.append(piece("style", "style-none", "Style",
-                         needs=[need(IMAGES, "Pick a style, or add 2–5 images of the look you want", "/kav-style <name>")]))
+                         needs=[need(IMAGES, "Pick one of Pocket Kav's looks, or add 2–5 images of your own", "/kav-style")]))
     return out
 
 
