@@ -76,7 +76,7 @@ The story page has one tab per step, in process order. The author can open any t
 |---|---|
 | **Story** | The author's text is saved as the canon. Kav reads it, places it on a fortune curve, finds the story's intention and obstacle, and reviews it with three lenses: Sorkin (intention and obstacle), Vonnegut (the curve) and South Park (therefore and but). Kav tightens the story itself and lists every change; the author can undo any change or ask for the other option. |
 | **Storyboard** | One board per chapter: the chapter's point on the curve, its intention and obstacle, and its scenes. A cold read runs before the board is shown. Kav suggests how each scene breaks into panels, and explains the split only when a scene gets more than one panel. |
-| **Style** | Pick or register a style, test it on a few cheap samples, choose the lettering look. |
+| **Style** | Pick or register a style. It is judged on the first character's sheet in Cast; a sample scene on request. |
 | **Cast & Places** | One card per character, place and object: a 1–2 line summary, the reference photos and the styled reference shots that keep panels consistent. |
 | **Panels** | Two options per panel, A (the plain reading) and B (a bolder one), explained before drawing. The author tweaks, picks or asks again. Lettering follows, with a check pass. Or **Run with it**: one image per panel for the whole chapter, alternatives on request. |
 | **Produce** | Chapter readers, the brief, the trailer and Instagram posts. |

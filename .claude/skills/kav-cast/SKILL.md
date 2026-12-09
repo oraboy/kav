@@ -16,14 +16,24 @@ You are the author's apprentice keeping the book consistent. Every character, pl
 
 Rebuild the Story Tool after every change. Record each one in `story-state.md` (Tabs → Cast & Places).
 
-## The first round: the cast and places Kav read from the story
+## The first round: one character first, in the story's look
 
-`/kav-story` already wrote a card for each character and place it found, each marked *from Kav's read, no picture yet* with a **Prompt (from the read)**. With no name, and while any of them has no picture, open on them (a story read before Kav did this has no such cards: read them out now, by `/kav-story` step 7, first): rebuild the Story Tool on the Cast & Places tab and ask once, in the chat language:
+`/kav-story` already wrote a card for each character and place it found, each marked *from Kav's read, no picture yet* with a **Prompt (from the read)** (a story read before Kav did this has no such cards: read them out now, by `/kav-story` step 7, first). The author has just picked a look (`/kav-style`). With no name, while the cast has no sheets in that look, rebuild the Story Tool on the Cast & Places tab and work **one character first**, the protagonist:
 
-> I found <n> characters and <m> places in your story; they're on the Cast & Places tab, each with the prompt I'd use. For any of them you can upload a photo, or change the prompt. Or I use the prompts for this first round. What would you like?
-
-- **Photos or a changed prompt** for some: take those in (*Running intake* or *Taking a place in* below; a changed prompt replaces the card's line and `briefs.json`), and use the prompts for the rest unless the author says to wait.
-- **"Use the prompts"** (or "go"): draw one picture per character and place from its prompt, in the story's style when one is picked (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`; a place at `--ar 8:5`). Show them together in one board, each labelled as made by Kav from the prompt. Say the cost first in one line (one image each). The author keeps, redraws ("Maya older, shorter hair") or replaces any with a photo; a kept picture becomes the source (`cast/<name>/source.png`, `locations/<name>/<name>-01.png`) and the card's status changes to `draft`. Then the reference set, as below.
+1. **Ask once about that character**, in the chat language: *"First, <name>. Here's how I'd draw them: <the prompt, in the chat language>. Upload a photo or change anything, or shall I go?"*
+2. **Their picture:** the author's photo (*Running intake*), or drawn from the prompt (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`, one take; a kept picture becomes `cast/<name>/source.png`, labelled as made by Kav).
+3. **Their sheet in the look:** `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack>` (the four shots; say the cost in one line first, about $0.16 on Seedream).
+4. **Show the sheet and ask** what's next, one message:
+   > *<name> in <look>. What next?*
+   > *1. Change <name> (a photo, or what to change).*
+   > *2. Try another style.*
+   > *3. Go on with the rest of the cast and places.*
+   > *(Want a sample scene in this style first? Just ask.)*
+   - **Change the character:** redo steps 2–3 for them, show again.
+   - **Another style:** back to `/kav-style` to pick; then redraw this sheet in the new look.
+   - **A sample scene:** one lettered scene from the story in this look (`/kav-style`, Stage 1 step 2), then ask again.
+   - **Go on:** the look is approved. Record `**Locked:** <date> · approved on <name>'s sheet` and the lane in `style/style.md`, set Style to locked in `story-state.md`. Then the rest: each other character the same way (their photo or the prompt, then their sheet) and each place (its photos, or drawn from its prompt in the look at `--ar 8:5`), all in one go. Show them together on one board; the author changes any of them by name. Say the total cost in one line before starting.
+- An author who wants to look at each one, or upload for several before anything is drawn, is followed.
 - **From Pocket Kav:** when the author made this story in Pocket Kav too and asks for its cast ("use the cast from Pocket Kav"), run `python3 tools/pocket_cast.py --story <slug> --project <id>` (the 12 letters in the Pocket Kav address; ask for it). It brings each character's photos as their source and Pocket Kav's look line as the prompt, and each place's line as its prompt. Place pictures stay behind: Pocket Kav drew them in its own looks. Then continue with the reference sets as below.
 - Casting a face is still the author's call: nothing drawn from a prompt goes into a panel until the author has seen it.
 

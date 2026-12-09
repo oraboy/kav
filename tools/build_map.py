@@ -334,19 +334,15 @@ def style_row(sd, repo, briefs, principals, playground=False):
         head = style.lower()[:600]
         locked = bool(re.search(r"^\**locked\b", style, re.I | re.M)) or (
             "locked" in head and not re.search(r"not (yet )?locked|unlocked", head))
-        approve = ("Or skip the test and use this look as it is: Kav goes straight to the character portraits",
-                   f"/kav-style {name} approved")
         if not locked and playground:
             needs.append(need(PENDING, "Tell Kav when you are happy with this look", f"/kav-style {name} approved"))
         elif not locked:
-            needs.append(need(PENDING, "Test this look on your story first: Kav draws a portrait of each character and "
-                              "three short lettered scenes (about $0.04 each), and you say yes or what to change",
-                              f"/kav-style {name} lock", approve))
+            needs.append(need(PENDING, "Next, the cast: Kav draws your first character in this look, and you decide "
+                              "from there (change them, try another style, or go on)", "/kav-cast",
+                              ("Want to see a sample scene in this look first?", f"/kav-style {name} sample")))
         missing = [k for k in principals if not (sd / "cast" / k / name / "front.png").is_file()]
-        if missing:
-            needs.append(need(PENDING, f"Character portraits in this look, which every panel draws from, still to make: "
-                              f"{', '.join(missing)} (about $0.16 each)",
-                              "/kav-cast <name>" if playground else f"/kav-style {name} lock"))
+        if missing and locked:
+            needs.append(need(PENDING, f"Characters still to draw in this look: {', '.join(missing)}", "/kav-cast"))
         look = field(style, "The look") or medium
         out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, gens=samples,
                          face=samples[0] if samples else (refs[0] if refs else None), text=style,

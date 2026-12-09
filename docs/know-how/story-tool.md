@@ -74,7 +74,7 @@ A piece's detail shows its images in groups — **Reference images** (what the a
 
 A story with `"kind": "playground"` in `story.json` is photos-first play with no story planned. Its Story Tool has no Storyboard square and no Chapters row. Concept says what the playground is. A **Playground** row shows every panel made in `chapters/play/panels/`: the finished panel, or the picked take, or the takes that wait for a pick. Any story with panels in that folder gets the Playground row as well.
 
-A style turns green when `style/style.md` has a `**Locked:**` line (the author's approval, or the tested lock) and each principal has portraits in the pack.
+A style turns green when `style/style.md` has a `**Locked:**` line (written when the author approves the first character's sheet in the look, or after the full test) and each principal has portraits in the pack.
 
 ## The commands on the Story Tool
 

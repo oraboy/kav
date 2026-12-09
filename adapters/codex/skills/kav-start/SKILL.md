@@ -119,8 +119,8 @@ The story page has one tab per step. Show it as a short list:
 
 1. **Story** — you give Kav your story (the whole thing, an outline, or chapter 1). Kav reviews it, tightens it, and lists every change; undo any you don't like. `/kav-story <slug>`
 2. **Storyboard** — each chapter broken into scenes, and each scene into panels. A first-time reader checks it before any image money is spent.
-3. **Style** — pick or build a look, test it on cheap samples. `/kav-style`, `/kav-style lock`
-4. **Cast & Places** — the characters, places and objects, each with reference images that keep the panels consistent. `/kav-cast`
+3. **Style** — pick a look: Pocket Kav's, or your own. You judge it on your first character's sheet, next. `/kav-style`
+4. **Cast & Places** — Kav already listed them from your story. Upload photos or use Kav's prompts; your first character is drawn in the look first, and you decide from there. `/kav-cast`
 5. **Panels** — two options for every panel, A and B; you pick, then Kav letters and lays out the pages. Or "run with it": one image per panel, alternatives where you ask. `/kav-panels <NN>`
 6. **Produce** — readers per chapter, the brief, a trailer, Instagram posts. `/kav-produce`
 
@@ -134,7 +134,7 @@ The order above is a suggestion, not a track. Someone with a finished story star
 |---|---|
 | `/kav-start [view \| report]` | this welcome, health check and image setup; `view` pulls up the story page, `report` writes feedback for the author to send |
 | `/kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground, or "write me a story" |
-| `/kav-style [pack]` | pick or register a look, test it on cheap samples, then build the reference shots |
+| `/kav-style [pack]` | pick or register a look; a sample scene on request |
 | `/kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
 | `/kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel on its own, and a cold read |
 | `/kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |

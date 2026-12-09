@@ -102,7 +102,7 @@ Kav roughly follows this process, but it adapts to your way of working too. Tell
 
 1. **Story** — you bring your story (the whole thing, an outline then chapter 1, or chapter 1 only). Kav saves it, reviews it with three lenses, tightens what doesn't work and lists every change; undo any you don't like
 2. **Storyboard** — each chapter broken into scenes and panels, cold-read, then approved by you
-3. **Style** — pick or build a look, test it on cheap samples, lock it
+3. **Style** — pick a look (Pocket Kav's, or your own); you judge it on your first character's sheet
 4. **Cast & Places** — characters, places and objects, with reference images that keep panels consistent
 5. **Panels** — two options per panel (A plain, B bolder) to pick from, or "run with it"; then lettering and pages
 6. **Produce** — readers per chapter, the brief, a trailer deck, Instagram posts
@@ -117,7 +117,7 @@ Details: [docs/process.md](docs/process.md).
 |---|---|---|
 | `/kav-start [view \| report]` | `/prompts:kav-start` | welcome, install health check, image setup with a test panel; `view` pulls up the story page, `report` writes feedback for you to send |
 | `/kav-story [slug]` | `/prompts:kav-story [slug]` | start or resume a story: your story reviewed, then a storyboard per chapter; also a playground or "write me a story" |
-| `/kav-style [pack]` | `/prompts:kav-style [pack]` | pick or register a look, test it on cheap samples, then build the reference shots |
+| `/kav-style [pack]` | `/prompts:kav-style [pack]` | pick or register a look; a sample scene on request |
 | `/kav-cast [name]` | `/prompts:kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
 | `/kav-panels [NN]` | `/prompts:kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel, and a cold read |
 | `/kav-note <note>` | `/prompts:kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
