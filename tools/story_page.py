@@ -62,135 +62,208 @@ def table(text):
     return rows[1:] if rows else []
 
 
+# --- language -------------------------------------------------------------------
+
+LABELS = {
+    "en": {"protagonist": "Protagonist", "intention": "Intention", "obstacle": "Obstacle", "curve": "Fortune curve",
+           "tap": "Higher is better for the protagonist. Tap a point to see what moves the curve there.",
+           "chapters": "Chapters", "review": "Kav review", "edits": "Edits I made", "notes": "Notes",
+           "other": "Other option", "chapter": "Chapter", "seen": "What we see", "panels": "panels",
+           "added": "Added by Kav", "therefore": "Therefore", "but": "But", "then": "And then", "cut": "Cut to",
+           "approved": "approved", "draft": "waiting for your approval", "noboard": "No storyboard yet.",
+           "nostory": "No story yet. Give Kav your story (the whole thing, an outline, or chapter 1) and it reads it here.",
+           "undo": "To undo an edit or see its other option, tell Kav in the chat:", "undone": "undone",
+           "playground": "A playground has no review and no storyboard: make panels freely."},
+    "he": {"protagonist": "גיבור/ה", "intention": "כוונה", "obstacle": "מכשול", "curve": "עקומת המזל",
+           "tap": "גבוה יותר זה טוב יותר לגיבור/ה. הקישו על נקודה כדי לראות מה מזיז את העקומה שם.",
+           "chapters": "פרקים", "review": "הסקירה של Kav", "edits": "שינויים שעשיתי", "notes": "הערות",
+           "other": "אפשרות אחרת", "chapter": "פרק", "seen": "מה רואים", "panels": "פאנלים",
+           "added": "נוסף על ידי Kav", "therefore": "לכן", "but": "אבל", "then": "ואז", "cut": "קאט",
+           "approved": "מאושר", "draft": "ממתין לאישור שלך", "noboard": "עוד אין סטוריבורד.",
+           "nostory": "עוד אין סיפור. תנו ל-Kav את הסיפור (כולו, תקציר, או פרק 1) והוא יקרא אותו כאן.",
+           "undo": "כדי לבטל שינוי או לראות אפשרות אחרת, כתבו ל-Kav בצ'אט:", "undone": "בוטל",
+           "playground": "למגרש משחקים אין סקירה ואין סטוריבורד: יוצרים פאנלים בחופשיות."},
+}
+SHAPES = {"he": {"Man in a Hole": "אדם בבור", "Boy Meets Girl": "נער פוגש נערה", "Cinderella": "סינדרלה",
+               "From Bad to Worse": "מרע לגרוע"}}
+TABS = {"en": {}, "he": {"story": "סיפור", "storyboard": "סטוריבורד", "style": "סגנון", "cast": "דמויות ומקומות",
+                         "panels": "פאנלים", "produce": "הפקה", "notes": "הערות"}}
+
+
+def story_lang(sd):
+    """'he', 'en', …: story.md's Language field, story.json's lang, or the script of the story itself."""
+    m = re.search(r"\*\*Language:\*\*\s*([A-Za-z-]+)", read(Path(sd) / "story.md"))
+    if m:
+        return m.group(1).lower()[:2]
+    meta = read(Path(sd) / "story.json")
+    m = re.search(r'"lang"\s*:\s*"([a-z]{2})', meta)
+    if m:
+        return m.group(1)
+    text = read(Path(sd) / "source-story.md")[:4000]
+    return "he" if len(re.findall(r"[\u0590-\u05FF]", text)) > len(text) / 10 else "en"
+
+
+def is_rtl(lang):
+    return lang in ("he", "ar", "fa", "ur", "yi")
+
+
+def L(lang):
+    return LABELS.get(lang, LABELS["en"])
+
+
 # --- review issues -----------------------------------------------------------------
 
 def issues(text):
-    """Every '#### R001 · lens · title `[status] date`' block with its body and two fixes."""
+    """Every '#### R001 · where · title `[status] date`' block with its body and two fixes."""
     out = []
-    blocks = re.split(r"^####\s+", text, flags=re.M)[1:]
-    for b in blocks:
-        head, _, body = b.partition("\n")
+    for block in re.split(r"^####\s+", text, flags=re.M)[1:]:
+        head, _, body = block.partition("\n")
         status = ""
-        m = re.search(r"`\[([^\]]+)\]([^`]*)`", head)
+        m = re.search(r"`\[([^\]]+)\]`?\s*(.*)$", head)
         if m:
-            status = (m.group(1) + m.group(2)).strip()
+            status = (m.group(1) + " " + m.group(2)).strip()
             head = head[:m.start()].strip()
         parts = [p.strip() for p in head.split("·")]
-        fixes = dict(re.findall(r"^-\s*\*\*Fix ([AB]):\*\*\s*(.+)$", body, re.M))
-        prose = "\n".join(l for l in body.splitlines() if l.strip() and not re.match(r"^-\s*\*\*Fix [AB]", l)).strip()
-        out.append({"id": parts[0] if parts else "", "lens": " · ".join(parts[1:-1]) if len(parts) > 2 else "",
-                     "title": parts[-1] if len(parts) > 1 else "", "status": status or "open",
-                     "body": prose, "a": fixes.get("A", ""), "b": fixes.get("B", "")})
+        a = re.search(r"\*\*Fix A:\*\*\s*(.+)", body)
+        b = re.search(r"\*\*Fix B:\*\*\s*(.+)", body)
+        rest = "\n".join(l for l in body.splitlines() if l.strip() and not re.match(r"\s*-\s*\*\*Fix [AB]:", l)).strip()
+        out.append({"id": parts[0], "where": " · ".join(parts[1:-1]), "title": parts[-1] if len(parts) > 1 else "",
+                    "status": status or "open", "body": rest, "a": a.group(1).strip() if a else "",
+                    "b": b.group(1).strip() if b else ""})
     return out
 
 
-def issues_html(items):
-    if not items:
-        return '<p class="none">No issues.</p>'
-    out = []
-    for i in items:
-        st = i["status"].lower()
-        open_ = st.split()[0] == "open"
-        state = "open" if open_ else ("dismissed" if ("dismiss" in st or "undone" in st) else "fixed")
-        used = "B" if re.search(r"(applied|fixed):\s*b\b", st) else ("A" if re.search(r"(applied|fixed):\s*a\b", st) else "")
-        fixes = "".join(
-            f'<li class="{"used" if k == used else ("other" if used else "")}"><b>{k}</b> <span dir="auto">{inline(v)}</span>'
-            + ('<span class="tag">applied</span>' if k == used else ('<span class="tag">other option</span>' if used else ""))
-            + "</li>" for k, v in (("A", i["a"]), ("B", i["b"])) if v)
-        out.append(f'<li class="issue {state}"><div class="ih"><span class="iid">{esc(i["id"])}</span>'
-                   f'<span class="lens">{esc(i["lens"])}</span><span class="st">{esc(i["status"])}</span></div>'
-                   f'<p class="it" dir="auto">{inline(i["title"])}</p>'
-                   + (f'<p class="ib" dir="auto">{inline(i["body"])}</p>' if i["body"] else "")
-                   + (f'<ul class="fixes">{fixes}</ul>' if fixes else "") + "</li>")
-    return f'<ul class="issues">{"".join(out)}</ul>'
+def edit_html(i, lb):
+    st = i["status"].lower()
+    undone = "undone" in st or "dismiss" in st
+    used = "B" if re.search(r"(applied|fixed):\s*b\b", st) else "A"
+    other = i["a"] if used == "B" else i["b"]
+    more = (f'<p class="why" dir="auto">{inline(i["body"])}</p>' if i["body"] else "") + \
+        (f'<p class="other" dir="auto"><b>{lb["other"]}:</b> {inline(other)}</p>' if other else "")
+    tag = f'<span class="tag">{lb["undone"]}</span>' if undone else ""
+    head = (f'<span class="iid">{esc(i["id"])}</span>' + (f'<span class="where">{esc(i["where"])}</span>' if i["where"] else "")
+            + f'<span dir="auto">{inline(i["title"])}</span>{tag}')
+    if more:
+        return f'<li class="{"undone" if undone else ""}"><details><summary>{head}</summary>{more}</details></li>'
+    return f'<li class="{"undone" if undone else ""}">{head}</li>'
+
+
+def review_html(story, lb, slug, cmdbox):
+    """One "Kav review" block: checks, the edits Kav made, notes. Reads the 2.0 layout, and the older '## Review'."""
+    s = sections(story)
+    body = s.get("Kav review") or s.get("Review") or ""
+    if not body.strip():
+        return ""
+    sub = {}
+    for part in re.split(r"^###\s+", body, flags=re.M)[1:]:
+        name, _, rest = part.partition("\n")
+        sub[name.strip().lower()] = rest
+    checks = [l.strip().lstrip("-*").strip().lstrip("✓").strip() for l in sub.get("checks", sub.get("what holds", "")).splitlines()
+              if l.strip().startswith(("-", "*"))]
+    edits = issues(sub.get("edits i made", "") or sub.get("issues", "") or body)
+    notes = [l.strip().lstrip("-*").strip() for l in sub.get("notes", "").splitlines() if l.strip().startswith(("-", "*"))]
+    out = [f'<section class="kavreview"><h3>{lb["review"]}</h3>']
+    if checks:
+        out.append('<ul class="checks">' + "".join(f'<li dir="auto"><span class="mk">✓</span>{inline(c)}</li>' for c in checks) + "</ul>")
+    if edits:
+        out.append(f'<p class="lbl">{lb["edits"]}</p><ul class="edits">' + "".join(edit_html(i, lb) for i in edits) + "</ul>")
+    if notes:
+        out.append(f'<p class="lbl">{lb["notes"]}</p><ul class="notes">' + "".join(f'<li dir="auto">{inline(n)}</li>' for n in notes) + "</ul>")
+    if edits:
+        out.append(f'<p class="alt">{lb["undo"]}</p>' + cmdbox(f"/kav-story {slug}"))
+    return "".join(out) + "</section>"
 
 
 # --- the fortune curve ---------------------------------------------------------------
 
-def curve_svg(points):
-    """points: [(label, score 0-100, turn)]. One line, one dot per chapter."""
+def curve_svg(points, lb):
+    """points: [(label, score 0-100, beat)]. A smooth line, numbered dots; tap a dot for its beat. No numbers on show."""
     pts = []
-    for label, score, turn in points:
+    for label, score, beat in points:
         try:
-            pts.append((label, max(0.0, min(100.0, float(re.findall(r"-?\d+(?:\.\d+)?", score)[0]))), turn))
+            pts.append((label, max(0.0, min(100.0, float(re.findall(r"-?\d+(?:\.\d+)?", score)[0]))), beat))
         except (IndexError, ValueError):
             continue
     if not pts:
         return ""
-    w, h, pad = 640, 220, 34
+    w, h, pad = 600, 200, 26
     n = len(pts)
-    xs = [64 + (w - 64 - pad) * (i / (n - 1) if n > 1 else 0.5) for i in range(n)]
-    ys = [pad + (h - 2 * pad) * (1 - s / 100) for _, s, _ in pts]
-    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
-    dots = "".join(f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="7"><title>{esc(lbl)} · {s:.0f} · {esc(t)}</title></circle>'
-                   f'<text x="{x:.1f}" y="{h - 8}" text-anchor="middle">{esc(lbl)}</text></g>'
-                   for x, y, (lbl, s, t) in zip(xs, ys, pts))
-    return (f'<svg class="curve" viewBox="0 0 {w} {h}" role="img" aria-label="Fortune curve, one point per chapter">'
-            f'<line x1="64" x2="{w - pad}" y1="{h / 2}" y2="{h / 2}" class="mid"/>'
-            f'<text x="6" y="{pad}" class="ax">best</text><text x="6" y="{h - pad}" class="ax">worst</text>'
-            f'<polyline points="{line}"/>{dots}</svg>')
+    xy = [(pad + (w - 2 * pad) * (i / (n - 1) if n > 1 else 0.5), pad + 10 + (h - 2 * pad - 10) * (1 - sc / 100))
+          for i, (_, sc, _) in enumerate(pts)]
+    d = f"M{xy[0][0]:.1f} {xy[0][1]:.1f}"
+    for i in range(n - 1):  # Catmull-Rom to Bezier, so the shape reads as a shape
+        p0, p1, p2 = xy[i - 1] if i else xy[i], xy[i], xy[i + 1]
+        p3 = xy[i + 2] if i + 2 < n else p2
+        d += (f" C{p1[0] + (p2[0] - p0[0]) / 6:.1f} {p1[1] + (p2[1] - p0[1]) / 6:.1f}"
+              f" {p2[0] - (p3[0] - p1[0]) / 6:.1f} {p2[1] - (p3[1] - p1[1]) / 6:.1f} {p2[0]:.1f} {p2[1]:.1f}")
+    dots = "".join(
+        f'<g class="pt" data-beat="{esc(lbl)} · {esc(beat)}" tabindex="0" role="button" aria-label="{esc(lbl)}">'
+        f'<title>{esc(lbl)} · {esc(beat)}</title><circle cx="{x:.1f}" cy="{y:.1f}" r="14" class="hit"/>'
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" class="dot"/>'
+        f'<text x="{x:.1f}" y="{y - 11:.1f}" text-anchor="middle">{esc(re.sub(r"^(S|ch)0?", "", lbl, flags=re.I))}</text></g>'
+        for (x, y), (lbl, _, beat) in zip(xy, pts))
+    return (f'<div class="curvebox" dir="ltr"><svg class="curve" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(lb["curve"])}">'
+            f'<path d="{d}"/>{dots}</svg><p class="beat" dir="auto">{esc(lb["tap"])}</p></div>')
 
 
 # --- tabs ------------------------------------------------------------------------------
 
+def kv(rows):
+    return '<dl class="kv">' + "".join(f'<dt>{esc(k)}</dt><dd dir="auto">{inline(v)}</dd>' for k, v in rows if v) + "</dl>"
+
+
 def story_tab(sd, slug, cmdbox, playground=False):
+    lang = story_lang(sd)
+    lb = L(lang)
     story = read(sd / "story.md")
     if not story.strip():
-        return ('<p class="lead">No story yet. Give Kav your story (the whole thing, an outline, or chapter 1) '
-                'and it reads it back and reviews it here.</p>' + cmdbox(f"/kav-story {slug}"))
+        return f'<p class="lead">{esc(lb["nostory"])}</p>' + cmdbox(f"/kav-story {slug}")
     s = sections(story)
     head = story.split("\n## ", 1)[0]
-    meta = " · ".join(v for v in (field(head, "Start"), field(head, "Status")) if v)
-    summary = s.get("Summary", "")
-    out = [f'<p class="meta">{inline(meta)}</p>' if meta else ""]
-    pitch = field(summary, "Pitch line")
-    if pitch:
-        out.append(f'<p class="lead" dir="auto">{inline(pitch)}</p>')
-    for lbl in ("Synopsis", "Main character", "Format", "World & era", "Declared unknowns"):
-        v = field(summary, lbl)
-        if v:
-            out.append(f'<p dir="auto"><b>{esc(lbl)}:</b> {inline(v)}</p>')
+    who = s.get("Story", "") or s.get("I/O", "") + "\n" + s.get("Summary", "")
+    out = []
+    interim = field(head, "Interim")
+    if interim and not interim.startswith("<"):
+        out.append(f'<p class="interim" dir="auto">{inline(interim)}</p>')
+    prot = field(who, "Protagonist") or field(who, "Main character")
     if playground:
-        if not pitch and summary:
+        summary = s.get("Summary", "")
+        if summary:
             out.append(f'<p class="lead" dir="auto">{inline(summary)}</p>')
-        out.append('<p class="none">A playground has no review and no storyboard: make panels freely.</p>')
+        out.append(f'<p class="none">{esc(lb["playground"])}</p>')
         return "".join(out)
-    shape = s.get("Shape", "")
-    if shape:
-        sentence = next((l for l in shape.splitlines() if l.strip() and not l.startswith(("|", "**"))), "")
-        pts = [(f"ch{r[0]}" if r[0].isdigit() else r[0], r[1], r[2] if len(r) > 2 else "") for r in table(shape) if len(r) >= 2]
-        out.append('<h3>Shape</h3>' + (f'<p dir="auto">{inline(sentence)}</p>' if sentence else "") + curve_svg(pts))
-        big = field(shape, "Bigger curve")
-        if big:
-            out.append(f'<p class="meta" dir="auto"><b>Bigger curve:</b> {inline(big)}</p>')
-    io = s.get("I/O", "")
-    if io:
-        out.append("<h3>Intention and obstacle</h3>" + "".join(
-            f'<p dir="auto"><b>{lbl}:</b> {inline(field(io, lbl))}</p>' for lbl in ("Intention", "Obstacle", "Strands")
-            if field(io, lbl)))
-    review = s.get("Review", "")
-    if review:
-        holds = re.search(r"###\s*What holds\s*\n(.*?)(?=\n###|\Z)", review, re.S)
-        items = issues(review)
-        n_open = sum(i["status"].lower().startswith("open") for i in items)
-        n_applied = sum(bool(re.match(r"(applied|fixed|edited)", i["status"].lower())) for i in items)
-        out.append("<h3>Kav's review " + (f'<span class="pill">{n_applied} change{"s" if n_applied != 1 else ""} made</span>' if n_applied else "")
-                   + (f'<span class="pill">{n_open} open</span>' if n_open else "") + "</h3>")
-        if holds:
-            out.append('<ul class="holds">' + "".join(f'<li dir="auto">{inline(l.lstrip("-* "))}</li>'
-                                                     for l in holds.group(1).splitlines() if l.strip()) + "</ul>")
-        out.append(issues_html(items))
-        if n_open:
-            out.append('<p class="alt">Tell Kav what to do with the open issues, in the chat:</p>'
-                       + cmdbox(f"/kav-story {slug}"))
+    io = s.get("Story", "") or s.get("I/O", "")
+    out.append(kv([(lb["protagonist"], prot), (lb["intention"], field(io, "Intention")), (lb["obstacle"], field(io, "Obstacle"))]))
+    curve = s.get("Curve", "") or s.get("Shape", "")
+    if curve:
+        shape = field(curve, "Shape")
+        if not shape:  # the older layout: a sentence above the table
+            shape = next((l for l in curve.splitlines() if l.strip() and not l.startswith(("|", "**", "("))), "")
+        pts = [(r[0] if not r[0].isdigit() else f"ch{r[0]}", r[1], r[2] if len(r) > 2 else "") for r in table(curve) if len(r) >= 2]
+        for en, loc in SHAPES.get(lang, {}).items():
+            shape = shape.replace(en, loc)
+        out.append(f'<h3>{lb["curve"]}</h3>' + (f'<p class="shape" dir="auto">{inline(shape)}</p>' if shape else "") + curve_svg(pts, lb))
+    chs = table(s.get("Chapters", ""))
+    if len(chs) > 1:
+        out.append(f'<h3>{lb["chapters"]}</h3><ol class="chlist">' + "".join(
+            f'<li dir="auto"><b>{inline(r[1]) if len(r) > 1 else ""}</b> {inline(r[2]) if len(r) > 2 else ""}</li>' for r in chs) + "</ol>")
+    out.append(review_html(story, lb, slug, cmdbox))
     return "".join(out)
 
 
+def scene_parts(sc):
+    name, _, body = sc.partition("\n")
+    caption = field(body, "Caption") or field(body, "Text") or field(body, "What happens")
+    seen = field(body, "What we see") or (field(body, "What happens") if field(body, "Text") else "")
+    return name.strip(), body, caption, seen
+
+
 def storyboard_tab(sd, slug, cmdbox):
+    lang = story_lang(sd)
+    lb = L(lang)
     cards = sorted((sd / "storyboard").glob("ch[0-9]*.md")) if (sd / "storyboard").is_dir() else []
     if not cards:
-        return ('<p class="lead">No storyboard yet. Once the story review is done, Kav breaks each chapter into scenes '
-                'and panels here.</p>' + cmdbox(f"/kav-story {slug} ch01"))
+        return f'<p class="lead">{esc(lb["noboard"])}</p>' + cmdbox(f"/kav-story {slug}")
     out = []
     for c in cards:
         t = read(c)
@@ -198,40 +271,37 @@ def storyboard_tab(sd, slug, cmdbox):
         m = re.search(r"^#\s*Ch\s*\d+\s*[—–-]\s*(.+)$", t, re.M)
         title = m.group(1).strip() if m else ""
         status = field(t, "Status")
-        run = field(t, "Run with it")
-        bits = [("Point on the curve", field(t, "Point on the curve")), ("Intention and obstacle", field(t, "Chapter I/O")),
-                ("Synopsis", field(t, "Synopsis"))]
+        ok = status.lower().startswith("approved")
+        intent = field(t, "Intention") or field(t, "Chapter I/O")
         scenes = re.split(r"^###\s+", sections(t).get("Scenes", ""), flags=re.M)[1:]
-        if not scenes:  # a 1.x chapter card: no scene list yet
-            rows = '<p class="none">A chapter card from Kav 1.x, with no scenes yet.</p>' + cmdbox(f"/kav-story {slug} {ch}")
+        body = [f'<header><h3 dir="auto">{lb["chapter"]} {int(ch[2:])}{" · " + inline(title) if title else ""}</h3>'
+                f'<span class="pill {"ok" if ok else ""}">{esc(lb["approved"] if ok else lb["draft"])}</span></header>',
+                kv([(lb["intention"], intent), (lb["obstacle"], field(t, "Obstacle"))])]
+        if not scenes:
+            body.append('<p class="none">' + esc(lb["noboard"]) + "</p>" + cmdbox(f"/kav-story {slug} {ch}"))
         else:
-            li = []
-            for sc in scenes:
-                name, _, body = sc.partition("\n")
-                link = field(body, "Link")
-                hinge = field(body, "Hinge")
-                panels = field(body, "Panels")
-                added = field(body, "Added")
-                split = ""
+            html_ = '<ol class="scenes">'
+            for k, sc in enumerate(scenes):
+                name, sb, caption, seen = scene_parts(sc)
+                link = (field(sb, "Link") or "").split()[0].lower() if field(sb, "Link") else ""
+                if k and link == "cut":
+                    html_ += f'</ol><p class="cutbar">{esc(lb["cut"])}</p><ol class="scenes" start="{k + 1}">'
+                pill = f'<span class="link {link}">{esc(lb[link])}</span>' if k and link in ("therefore", "but", "then") else ""
+                panels = field(sb, "Panels")
                 pm = re.match(r"(\d+)\s*[—–-]?\s*(.*)", panels)
                 n = int(pm.group(1)) if pm else 1
-                if n > 1:
-                    split = f'<p class="split" dir="auto"><b>{n} panels:</b> {inline(pm.group(2))}</p>'
-                li.append(
-                    '<li class="scene">' + (f'<span class="link {esc(link.split()[0].lower())}">{esc(link)}</span>' if link else "")
-                    + f'<b dir="auto">{inline(name)}</b>'
-                    + (f'<span class="hinge" dir="auto">{inline(hinge)}</span>' if hinge else "")
-                    + (f'<p dir="auto">{inline(field(body, "What happens"))}</p>' if field(body, "What happens") else "")
-                    + (f'<p class="txt" dir="auto">{inline(field(body, "Text"))}</p>' if field(body, "Text") else "")
-                    + split + (f'<p class="added" dir="auto">Added scene: {inline(added)}</p>' if added else "") + "</li>")
-            rows = f'<ol class="scenes">{"".join(li)}</ol>'
-        review = issues(sections(t).get("Review", ""))
-        out.append(
-            f'<article class="board"><header><h3 dir="auto">{esc(ch[2:])}{" · " + esc(title) if title else ""}</h3>'
-            + (f'<span class="pill">{esc(status)}</span>' if status else "")
-            + (f'<span class="pill run">Run with it · {esc(run)}</span>' if run and not run.lower().startswith("no") else "")
-            + "</header>" + "".join(f'<p dir="auto"><b>{k}:</b> {inline(v)}</p>' for k, v in bits if v)
-            + rows + (f'<h4>Review</h4>{issues_html(review)}' if review else "") + "</article>")
+                why = pm.group(2).strip() if pm and n > 1 else ""
+                seen_html = (f'<p dir="auto">{inline(seen)}</p>' if seen else "") + (
+                    f'<p class="split" dir="auto"><b>{n} {lb["panels"]}</b>{" · " + inline(why) if why else ""}</p>' if n > 1 else "")
+                added = field(sb, "Added")
+                count = f" · {n} {lb['panels']}" if n > 1 else ""
+                html_ += ('<li class="scene">' + pill
+                          + f'<p class="cap" dir="auto">{inline(caption) or inline(name)}</p>'
+                          + (f'<details class="seen"><summary>{lb["seen"]}{count}</summary>{seen_html}</details>' if seen_html else "")
+                          + (f'<p class="added" dir="auto"><span class="tag">{lb["added"]}</span> {inline(added)}</p>' if added else "")
+                          + "</li>")
+            body.append(html_ + "</ol>")
+        out.append(f'<section class="chapter">{"".join(body)}</section>')
     return "".join(out)
 
 
@@ -275,42 +345,66 @@ CSS = """
 .tabpanel code{background:var(--code);border-radius:4px;padding:0 4px;font-size:.92em}
 .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink);margin-inline-start:8px}
 .pill.run{background:var(--ready);color:#fff}
-svg.curve{width:100%;max-width:640px;height:auto;display:block;margin:6px 0 10px}
-svg.curve polyline{fill:none;stroke:var(--ink);stroke-width:2.5}
-svg.curve circle{fill:var(--ready);stroke:var(--surface);stroke-width:2}
-svg.curve text{font:12px var(--body);fill:var(--soft)}
-svg.curve .mid{stroke:var(--line);stroke-dasharray:4 4}
-ul.holds{margin:0 0 10px;padding-inline-start:20px}
-ul.holds li{font-size:14.5px;line-height:1.5;margin-bottom:4px}
-ul.issues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-ul.fixes li.other{opacity:.62}ul.fixes .tag{margin-inline-start:8px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--soft)}ul.fixes li.used .tag{background:var(--ready);color:#fff}
-li.issue{background:var(--surface);border-radius:10px;padding:12px 14px;border-inline-start:4px solid var(--wait)}
-li.issue.open{border-inline-start-color:#d98a1f}
-li.issue.fixed{border-inline-start-color:var(--ready)}
-li.issue.dismissed{opacity:.6}
-li.issue .ih{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--soft)}
-li.issue .iid{font-weight:600;color:var(--ink)}
-li.issue .st{margin-inline-start:auto}
-li.issue .it{font-weight:600;margin:4px 0}
-li.issue .ib{font-size:14px;color:var(--soft)}
-ul.fixes{list-style:none;margin:6px 0 0;padding:0}
-ul.fixes li{font-size:14px;line-height:1.5;margin:3px 0}
-ul.fixes b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--line);margin-inline-end:6px;font-size:12px}
-article.board{background:var(--surface);border-radius:12px;padding:14px 16px;margin:0 0 16px}
-article.board header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
-article.board header h3{margin:0 8px 6px 0}
-ol.scenes{margin:10px 0 0;padding-inline-start:22px}
-li.scene{margin:0 0 12px;font-size:15px}
-li.scene p{margin:2px 0}
-li.scene .txt{font-style:italic}
-li.scene .link{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--line);margin-inline-end:6px}
-li.scene .link.but{background:#f3d9b5;color:#5b3a07}
-li.scene .link.therefore{background:#cfe9d8;color:#16502e}
-li.scene .link.cut{background:#d9dff3;color:#1d2f6b}
-li.scene .hinge{display:block;font-size:12.5px;color:var(--soft)}
-li.scene .split{font-size:14px;color:var(--ink);background:var(--bg);border-radius:6px;padding:4px 8px;margin-top:4px}
-li.scene .added{font-size:13px;color:#a0620f}
+.interim{background:#fff4d6;color:#5b4200;border-radius:10px;padding:10px 14px;font-size:14.5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .interim{background:#3a3020;color:#f1dfae}}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0 16px;background:var(--surface);border-radius:12px;padding:14px 16px}
+dl.kv dt{font-weight:600;color:var(--soft);font-size:14px}
+dl.kv dd{margin:0;font-size:15.5px;line-height:1.55}
+@media (max-width:520px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:6px}}
+.shape{color:var(--soft);font-size:14px}
+.curvebox{background:var(--surface);border-radius:12px;padding:10px 12px 6px;margin:0 0 16px}
+svg.curve{width:100%;height:auto;display:block}
+svg.curve path{fill:none;stroke:var(--focus);stroke-width:2.5}
+svg.curve .hit{fill:transparent;cursor:pointer}
+svg.curve .dot{fill:var(--surface);stroke:var(--focus);stroke-width:2.5}
+svg.curve g.on .dot{fill:var(--focus)}
+svg.curve text{font:11px var(--body);fill:var(--soft)}
+.curvebox .beat{font-size:14px;color:var(--soft);margin:4px 2px 4px;min-height:1.4em}
+.curvebox .beat.on{color:var(--ink)}
+ol.chlist{margin:0 0 16px;padding-inline-start:22px}
+ol.chlist li{margin:3px 0}
+section.kavreview{background:var(--surface);border-radius:12px;padding:14px 16px;margin:18px 0 8px}
+section.kavreview h3{margin:0 0 8px}
+section.kavreview .lbl{font-weight:600;font-size:13.5px;color:var(--soft);margin:12px 0 4px}
+ul.checks,ul.edits,ul.notes{list-style:none;margin:0;padding:0}
+ul.checks li,ul.edits li,ul.notes li{font-size:14.5px;line-height:1.5;padding:3px 0}
+ul.checks .mk{color:var(--ready);font-weight:700;margin-inline-end:8px}
+ul.notes li::before{content:"•";margin-inline-end:8px;color:#d98a1f}
+ul.edits li::before{content:"•";margin-inline-end:8px;color:var(--focus)}
+ul.edits li.undone{opacity:.55}
+ul.edits details{display:inline}
+ul.edits summary{cursor:pointer;display:inline;list-style:none}
+ul.edits summary::-webkit-details-marker{display:none}
+ul.edits .iid{font-weight:600;margin-inline-end:6px;font-size:12px;color:var(--soft)}
+ul.edits .where{font-size:12px;color:var(--soft);margin-inline-end:6px}
+ul.edits .why,ul.edits .other{font-size:13.5px;color:var(--soft);margin:4px 0 2px 18px}
+.tag{display:inline-block;margin-inline-start:8px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--soft)}
+section.chapter{background:var(--surface);border-radius:14px;padding:16px 18px;margin:0 0 18px}
+section.chapter header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+section.chapter header h3{margin:0}
+section.chapter dl.kv{background:var(--bg);margin:6px 0 12px}
+.pill.ok{background:var(--ready);color:#fff}
+ol.scenes{margin:0;padding-inline-start:26px}
+li.scene{margin:0;padding:6px 0}
+li.scene::marker{color:var(--soft);font-weight:600}
+li.scene .cap{font-size:16px;line-height:1.55;margin:0;white-space:pre-line}
+.link{display:table;margin:0 0 4px;font-size:12px;font-weight:600;padding:1px 10px;border-radius:999px;background:var(--line);color:var(--soft)}
+.link.therefore{background:#cfe9d8;color:#16502e}
+.link.but{background:#f6d2c8;color:#7a2512}
+.cutbar{margin:10px 0;padding:4px 0;border-top:3px solid var(--ink);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--soft)}
+details.seen{margin:4px 0 2px}
+details.seen summary{cursor:pointer;font-size:13px;color:var(--soft)}
+details.seen p{font-size:14px;color:var(--ink);margin:4px 0}
+li.scene .split{font-size:13.5px;color:var(--soft)}
+li.scene .added{font-size:13px;color:#a0620f;margin:2px 0 0}
 ul.readers-list{list-style:none;padding:0;margin:0}
 ul.readers-list li{display:flex;gap:10px;align-items:baseline;padding:4px 0}
 ul.readers-list a,.tabpanel a{color:var(--focus);text-decoration:none}
+"""
+
+
+JS = """
+document.querySelectorAll('svg.curve').forEach(svg=>{const box=svg.closest('.curvebox');const out=box&&box.querySelector('.beat');
+const pick=g=>{svg.querySelectorAll('g.pt').forEach(x=>x.classList.toggle('on',x===g));if(out){out.textContent=g.dataset.beat;out.classList.add('on')}};
+svg.querySelectorAll('g.pt').forEach(g=>{g.addEventListener('click',()=>pick(g));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g)}})})});
 """

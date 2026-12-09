@@ -2,8 +2,10 @@
 
 One page per story, one tab for each part of the work, in the order the work goes:
 
-- **Story** — the story as Kav understands it: pitch line, synopsis, main character, the fortune curve (one dot per chapter, from the Shape table in `story.md`), intention and obstacle, and Kav's review: what holds, then every issue with its two fixes (A and B) and whether it is open, fixed or dismissed.
-- **Storyboard** — one card per chapter from `storyboard/chNN.md`: its point on the curve, its I/O, and its scenes in order, each with its link (therefore, but, then, cut), its hinge, what happens and its text. A scene's panel split shows only when the scene has more than one panel. Added scenes say why. The board's own review issues sit under it.
+- **Story** — the interim note when only part of the story exists; the protagonist with their intention and obstacle; the fortune curve as a chart (the shape named, one dot per scene or per chapter; tap a dot for its beat, no numbers on show); the chapters, when there are several; and **one Kav review** under it all: the checks that pass, the edits Kav made (each with its other option), and notes.
+- **Storyboard** — one clear section per chapter: its title and status, its intention and obstacle, and its scenes in order. Each scene leads with its caption; the link to the scene before (therefore, but, then) sits between them, and a cut starts a new block. **What we see** (the picture, and the panel split when there is more than one panel) is folded away under each scene. Added scenes say why. No review comments here: they are all in the Kav review on the Story tab.
+
+The page follows the story's language: a Hebrew story reads right to left, with Hebrew labels and Hebrew content.
 - **Style** — the style squares: the pack in use and every other pack.
 - **Cast & Places** — a square for every character, location and object.
 - **Panels** — a square per chapter (and the playground's panels).

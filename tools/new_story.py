@@ -60,7 +60,8 @@ def main():
     start = "playground" if a.playground else (a.start or "<full story | outline then chapter 1 | chapter 1 only>")
     for d in DIRS:
         (sd / d).mkdir(parents=True, exist_ok=True)
-    meta = {"title": title, "lang": a.lang, "dir": "rtl" if a.rtl else "ltr"}
+    rtl = a.rtl or a.lang[:2] in ("he", "ar", "fa", "ur", "yi")
+    meta = {"title": title, "lang": a.lang, "dir": "rtl" if rtl else "ltr"}
     if a.playground:
         meta["kind"] = "playground"
     (sd / "story.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

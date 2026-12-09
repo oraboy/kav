@@ -371,9 +371,7 @@ def storyboard_html(sd, story, ch_ids):
         title = m.group(1).strip() if m else ""
         art = chapter_face(sd, ch)
         src = thumb(art, 480) if art else None
-        rows = [("Point on the curve", field(card, "Point on the curve")) if "Point on the curve" in card else
-                ("Question", field(card, "Chapter question")),
-                ("Intention and obstacle", field(card, "Chapter I/O")), ("Synopsis", field(card, "Synopsis"))]
+        rows = [("Intention", field(card, "Intention") or field(card, "Chapter I/O")), ("Obstacle", field(card, "Obstacle"))]
         body = "".join(f'<p dir="auto"><b>{k}:</b> {esc(v)}</p>' if v else f'<p class="missing">{k}: not written yet</p>'
                        for k, v in rows)
         img = f'<img alt="" loading="lazy" src="{src}">' if src else '<p class="missing">No concept art yet</p>'
@@ -387,8 +385,8 @@ def story_row(sd, slug, ch_ids, playground=False, cast_names=(), pack=""):
     story = read(sd / "story.md")
     state_md = state_text(sd)
     concept_text = story.split("## Pitch")[0]
-    line = pitch_line(story)
-    synopsis = section(concept_text, "Synopsis") or field(concept_text, "Synopsis")
+    line = pitch_line(story) or field(story, "Intention")
+    synopsis = section(concept_text, "Synopsis") or field(concept_text, "Synopsis") or field(story, "Obstacle")
     k = f"/kav-story {slug}"
     if playground:
         # A playground has no pitch, storyboard or chapters: say what it is, and nothing is missing.
@@ -407,7 +405,7 @@ def story_row(sd, slug, ch_ids, playground=False, cast_names=(), pack=""):
     cover = sd / "package" / "cover.png"
     out = [piece("story", "concept", "Story", needs=needs, gens=[cover] if cover.is_file() else [], face=None,
                  text=concept_text, source=sd / "story.md", links=brief,
-                 about=[("", clean(line)), ("Synopsis", clean(synopsis))], tile_text=clean(line or synopsis))]
+                 about=[("", clean(line)), ("", clean(synopsis))], tile_text=clean(line or synopsis))]
 
     cards = sorted((sd / "storyboard").glob("ch[0-9]*.md"))
     missing = [c for c in ch_ids if not (sd / "storyboard" / f"{c}.md").is_file()]
@@ -470,7 +468,7 @@ def chapter_row(sd, n_hint):
         out.append(piece("chapter", ch, ch[2:], needs=needs, pages=pages, face=face,
                          gens=[face] if face and face not in pages else [], text=card,
                          source=(sd / "storyboard" / f"{ch}.md") if card else None, links=links,
-                         about=[("", m.group(1).strip() if m else ""), ("Synopsis", field(card, "Synopsis"))],
+                         about=[("", m.group(1).strip() if m else ""), ("Intention", field(card, "Intention") or field(card, "Synopsis"))],
                          placeholder=ch[2:]))
     return out, ids
 
@@ -843,6 +841,8 @@ def main():
     panels = "" if playground else section("chapter")
     if playground or play:
         panels += section("play")
+    lang = story_page.story_lang(sd)
+    tl = story_page.TABS.get(lang, {})
     tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground)
              + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
             ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
@@ -850,11 +850,11 @@ def main():
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
             ("produce", "Produce", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in))]
-    tabs = [t for t in tabs if t[2] is not None]
+    tabs = [(k, tl.get(k, lbl), body) for k, lbl, body in tabs if body is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)
     global DETAIL_PX
     for DETAIL_PX in (760, 600, 460, 340):
-        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas)
+        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang)
         if len(page.encode("utf-8")) < PAGE_BUDGET:
             break
     if a.standalone:
@@ -868,11 +868,12 @@ def main():
     finish(out, sd, rows, page)
 
 
-def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas):
+def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en"):
     nav = "".join(f'<button role="tab" data-tab="{k}" aria-selected="false">{lbl}</button>' for k, lbl, _ in tabs)
-    nav += (f'<button role="tab" data-tab="notes" aria-selected="false">Notes'
+    nav += (f'<button role="tab" data-tab="notes" aria-selected="false">{story_page.TABS.get(lang, {}).get("notes", "Notes")}'
             f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
-    panes = "".join(f'<div id="tab-{k}" role="tabpanel" hidden>{body}</div>' for k, _, body in tabs)
+    d = ' dir="rtl"' if story_page.is_rtl(lang) else ""
+    panes = "".join(f'<div id="tab-{k}" class="tabpanel" role="tabpanel"{d if k in ("story", "storyboard") else ""} hidden>{body}</div>' for k, _, body in tabs)
     panes += f'<div id="tab-notes" role="tabpanel" hidden>{ideas_html}</div>'
     details = "".join(detail(p) for ps in rows.values() for p in ps)
     return f"""<meta charset="utf-8">
@@ -880,7 +881,7 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">
 <style>{CSS}{story_page.CSS}{ideas_css}</style>
 <!--body--><div class="wrap"><h1 dir="auto">{esc(title)}</h1>
-<nav class="tabs" role="tablist">{nav}</nav>
+<nav class="tabs" role="tablist"{d}>{nav}</nav>
 {panes}</div>
 <aside id="panel" hidden><div id="panel-body"></div></aside>
 <div id="lb" hidden role="dialog" aria-label="Image"><button class="x" aria-label="Close">×</button>
@@ -889,6 +890,7 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas):
 {details}
 <script>{JS}</script>
 <script>{ideas_js}</script>
+<script>{story_page.JS}</script>
 """
 
 

@@ -55,14 +55,14 @@ Seeded right after the story review on `/kav-story` (every name and pre-story fa
 **The reader gets exactly what a reader of the published book gets, and nothing else:**
 - **The book's title and each chapter's title, as text in the prompt.** They are on every reader's title screens, and the assembled page images don't include them. The story slug in the file paths is reader-facing too; say what it gave away, don't hide it.
 - After images and lettering: the **assembled pages**, `chapters/chNN/pages/pNN.png`, in order. That is what the comic reader shows, with reading order already laid out. Fall back to `panels/pNN-panelK.png` only for a chapter not yet assembled.
-- Before images exist: the scene list's per-scene description and its exact proposed text, and nothing from the writer's notes.
+- Before images exist: the storyboard's chapter intention and obstacle, then each scene's exact caption and its *what we see*, in order, with the link words; nothing from the writer's notes, hinges or review.
 - Every earlier chapter's pages, when the read covers more than one chapter.
 
 **Must not read:** `story.md`, `storyboard/`, `package/brief.md`, the index-page logline or trailer copy, `reader-ledger.md`, `story-state.md`, the writer's notes in `plan.md`, or this conversation. The logline is excluded on purpose even though a reader arriving through the index sees it: the book has to stand without its blurb, and a read that includes it can't tell you whether it does.
 
 **Check that isolation held, with a canary.** Before reading the results, pick one fact that is in the brief and *not* on the page — a name the page never says, a relationship only the pitch states — and see whether the reader knows it. On *Last Light* both readers called the father "never named" and couldn't place the mother, while the brief names both: isolation held. A reader who knows the canary has seen something it shouldn't; discard the read and say so.
 
-**Run it in a fresh context.** Claude Code: the Agent tool with an explicit allow-list of paths. Codex and others: a sub-agent where the tool has one. Where none exists, say so plainly to the author in one line, then do the next best thing — read the panels in order and answer before consulting anything else. A self-administered cold read is weaker evidence. Never present it as equivalent.
+**Run it in a fresh context.** Claude Code: the Agent tool with an explicit allow-list of paths. Codex and others: a sub-agent where the tool has one. Where none exists, do the next best thing, and mark it as a self-read where the read's result is shown (on the story page, in the Kav review's Notes; on Panels, in the cold-read line) — read the panels in order and answer before consulting anything else. A self-administered cold read is weaker evidence. Never present it as equivalent.
 
 **Output, verbatim shape:**
 

@@ -11,7 +11,7 @@ Default target: the chapter the author is in. A range (`ch02-ch04`) reads chapte
 |---|---|
 | assembled | `chapters/chNN/pages/pNN.png`, in order — what the comic reader shows |
 | lettered, not yet assembled | `chapters/chNN/panels/pNN-panelK.png`, in page order |
-| storyboard, no images | each scene's *what happens* and its **exact** text from `storyboard/chNN.md`, stripped of links, hinges, whys and review notes |
+| storyboard, no images | the chapter's intention and obstacle, then each scene's **caption** (exact) and **what we see**, in order, with the link word between scenes, from `storyboard/chNN.md`; no hinges, whys, added-scene notes or review |
 | only the author's story, no storyboard | say so and stop. Build the storyboard first. |
 
 Also give the reader, as plain text in the prompt, **the book's title and each chapter's title** — they're on every reader's title screens and the page images don't carry them. Nothing else from outside the pages: not the index-page logline, not the trailer, not the brief. The book has to stand without its blurb.
@@ -28,7 +28,7 @@ The reader **must not** see `story.md`, `storyboard/`, `package/brief.md`, `read
 
 **Verify it held.** Pick a canary before the results come back: one fact that is in the brief and not on the page (a name the page never says, a relationship only the pitch states). If a reader knows it, that read saw something it shouldn't — discard it and say so. Record the canary and the outcome at the top of the saved read.
 
-Where the tool genuinely has no sub-context, say so to the author in one line — *"no fresh context here, so this read is self-administered and weaker"* — then read the panels in order and answer before opening anything else. Never present it as equivalent.
+Where the tool genuinely has no sub-context, mark the read as self-administered and weaker where its result is shown (the Kav review's Notes, or the cold-read line on Panels), then read in order and answer before opening anything else. Never present it as equivalent.
 
 The prompt to the cold reader, in substance:
 
@@ -47,7 +47,7 @@ Output shape, verbatim (`cold-read.md` §2):
 
 Two things about that third section. **Ask what they are still asking, not what confused them** — a confusion prompt is a complaint prompt, and it hides the questions the book planted on purpose. And **do not ask the reader to judge the question's worth**; ask only whether they went back and why. Looking-for is confusion; recognising is a setup paying off. You do the classifying, in step 3.
 
-**Two readers, always.** Spawn two fresh contexts with the identical prompt, in parallel, neither told the other exists. Reader-to-reader variance is real (`cold-read.md` §2); only findings both surface are reported as bugs. Where the tool has no sub-context at all, one self-administered read is the ceiling — say so.
+**Two readers, always.** Spawn two fresh contexts with the identical prompt, in parallel, neither told the other exists. Reader-to-reader variance is real (`cold-read.md` §2); only findings both surface are reported as bugs. Where the tool has no sub-context at all, one self-administered read is the ceiling — mark it so.
 
 **Language.** Tell the cold reader which language to answer in. It is the one thing about the project it may be told, because it is a fact about the room and not about the story. The reconstruction and the confusions are meta commentary, so they come back in the language the author is talking to you in; every quotation from the book stays **verbatim in the story's language**, never translated — a translated line is a line nobody can check. The four section headers stay English; they are schema labels the rest of Kav reads.
 

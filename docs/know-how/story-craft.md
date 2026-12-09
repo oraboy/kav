@@ -6,19 +6,21 @@ Kav does not write the story. It reads the author's story, breaks it down, and r
 
 Read `source-story.md` (the canon), `story.md` (start style, curve, bigger curve, story intention and obstacle, the review log with dismissed issues), the cast cards, and the neighbouring storyboards. Read the author's notes (`pitch-inbox.md`). For "chapter 1 only", read the **Bigger curve** line first: it decides what counts as incomplete.
 
-## The shape of a review
+## The shape of a review — one "Kav review", under the story
 
-A review is short. The author reads it in a minute.
+The whole review lives in one place: `story.md` → **Kav review**, shown under the story on the Story tab. Never scatter comments through the storyboard or the chat. It has three parts, each line in the story's language:
 
-1. **What holds** — kept in `story.md` (two to four lines): what already works and must not break. It is for Kav's own fixes; the review message leaves it out.
-2. **Issues** — one entry per issue, most important first, at most five at a time. Each issue:
+1. **Checks** — one ✓ line per check that passes, in the style of Pocket Kav: the protagonist's intention and obstacle are clear and dramatic · good scene flow (therefore and but, few plain "then") · each scene is one moment one picture can show · the captions alone tell the story · the curve follows <shape>.
+2. **Edits I made** — one line per change Kav made, most important first, at most five at a time, each kept as an issue block so it can be undone or swapped:
 
 ```markdown
-#### R003 · Sorkin · The obstacle can't defeat the intention   `[applied: A] <date>`
-<one or two sentences: what does not work, pointing at the place in the author's text>
-- **Fix A:** <the smallest change that solves it, in the author's terms>
-- **Fix B:** <a different way to solve it — another direction, not a variation of A>
+#### R003 · ch01 · S4 · The obstacle now bites in scene 4   `[applied: A] <date>`
+<one sentence: what did not work, pointing at the place>
+- **Fix A:** <the change that was made>
+- **Fix B:** <a different way — another direction, not a variation of A>
 ```
+
+3. **Notes** — warnings Kav did not fix (a check that still fails, an open question), one line each, with where it is.
 
 Rules for issues and fixes:
 - **Two fixes, always, in the file.** Kav applies the one it chooses and lists the change; the other waits until the author asks. A is the smallest change that solves it. B solves it another way. Both are concrete ("Jen already packed a bag in scene 2"), never advice ("raise the stakes").
@@ -27,7 +29,7 @@ Rules for issues and fixes:
 - **Issues are about the reader**, not taste. "I would have done it differently" is not an issue. "A reader can't tell why she leaves" is.
 - **Nothing is an issue that the start style excuses.** A "chapter 1 only" story with no ending is not incomplete; an outline is allowed to be thin where the author has not written yet.
 
-Number issues per story (`R001`, `R002`…) in `story.md` under **Review**; storyboard and cold-read issues use the same numbering, with the chapter in the line (`R014 · ch02 · South Park · …`).
+Number edits per story (`R001`, `R002`…) in `story.md` under **Kav review → Edits I made**; storyboard and cold-read edits go there too, with the chapter and scene in the line (`R014 · ch02 · S3 · …`).
 
 ## Lens 1 — Sorkin: intention and obstacle
 
@@ -66,7 +68,9 @@ The curve is the main character's fortune, 0 (worst) to 100 (best), and it lives
 - **From Bad to Worse** — starts badly and keeps sinking.
 - **None** — fits none of these, for example a steady climb with no real fall. Do not force a shape: a small dip is not a fall.
 
-Write it as one sentence in `story.md`: *"The story uses <shape> as its fortune curve. Down: <event>. Up: <event>."*
+Write it in `story.md` **Curve**: the shape, and one sentence in the story's language, *"Down: <event>. Up: <event>."* (the shape name stays in English; the page translates it) Then one point per scene (a story with one chapter, or chapter 1 only so far) or per chapter (a story with several), each with its fortune and a **beat**: at most eight words, in the story's language, on what moves the curve there. The page draws the chart from these; the chat never lists the numbers.
+
+**The points show the whole shape.** If the fall happens before the story's present, give it its own point: open on the protagonist before the fall, then the fall. A reader of the chart sees the start, the lowest point and the climb. The curve must look like the shape you name.
 
 **Score honestly.** A setback goes down by as much as it costs. If the fall happens before the story's present (a loss told as background), the curve still has to show it: the story opens on the character before the fall, or tells the fall early.
 
@@ -93,17 +97,27 @@ Typical South Park issues: an *and then* stretch · a broken hinge · a scene th
 
 ## Breaking a chapter into scenes
 
-- **Take the events, people and words from the author's text.** A scene is one event in one place: who is there, what happens, the text.
-- **Add a scene only where the plot cannot connect without it.** Mark it **Added** with one line on which gap it closes. The author approves every added scene.
-- **The text** (captions, balloons, thoughts, sounds) comes from the author's sentences. Where Kav proposes new wording, mark it as proposed.
-- **Say what matters for the next scene in plain words.** A hint the reader has to decode is weaker than the fact.
-- **A thought answers what has already been shown**, never something the reader has not seen yet.
-- **When time passes between scenes**, the text says how much.
-- **Each scene's text hands off to the next.** Read scene N, the link word, then scene N+1: a reader must be able to say what is continued or blocked.
+These rules come from Pocket Kav (Kav's one-hour workshop app, where they were tuned on real stories and real readers). Break the story down; do not invent one.
+
+**A scene has two parts.** The **caption** is the narrator line lettered on it, and it carries the story: the scenes' captions, read in order and joined by their links, tell the whole chapter. **What we see** is the picture: the instant (or, for a scene of several panels, the instants) one image shows. The caption leads; what we see sits behind it.
+
+- **Take the events, people and words from the author's text.** Add a scene only where the plot cannot connect without it, and mark it **Added** with the gap it closes. Never invent a deadline, a stake or a character.
+- **Caption:** one or two short sentences, 22 words at most, written for a reader who has never read the story and sees only the pictures and these lines. By the second caption the reader knows who the protagonist is and what they want. Each new person is introduced the first time they appear ("Tamar, a painter who works with AI"). A quote may be woven in when the caption also says who speaks and to whom; never a bare quote, a bare pronoun, or a line that needs the story to be understood.
+- **A clash is told from both sides,** from the protagonist's place: what happened, and what the other person then did or claimed.
+- **A thought answers what that caption has just shown,** never something the reader hasn't seen. Give it room: a second sentence on its own line, with subject and verb, not a fragment tacked onto the event.
+- **When a character states the point of the scene, the caption quotes it,** shortened if it must be; a colourful aside is no substitute.
+- **Say what matters for the next scene in plain words.** "Dangerous, violent people", not "people who don't forget a debt". Add no detail the next scene doesn't need.
+- **Every fact in a caption connects** to something before or after it. A place or prop that plays no part stays in *what we see*. When time has passed, the caption says how much ("Today, thirty years later").
+- **A caption tells the scene's main event and ends on it.** Staging (how someone arrived, what they held) belongs in *what we see*. Test: drop the last clause; if nothing is lost, it was staging.
+- **A caption never opens with its link word** ("But …", "Therefore …", "And then …"): the link is shown above it.
+- **Each caption hands off to the next.** Read caption N, the link word, caption N+1: a reader must be able to say what is continued or blocked. When they can't, add the missing action to caption N, or make the link "then".
+- **What we see is one instant per panel:** one place, who is there, what each is doing, the visible state and expression. No "then" inside it.
+- **Together the scenes carry the protagonist** from the intention, through the obstacle, to the chapter's end.
+- **Language:** captions, what we see, titles, the chapter's intention and obstacle, beats and every review line are in the story's language. Names are spelled as the story spells them, in its script.
 
 ## A scene opens into panels
 
-For each scene, decide how many panels it needs (`docs/craft/story-hierarchy.md`). One panel when the scene is one moment; several when the scene has steps a reader needs to see ("dinner → argument → fight → the door slams"). Explain the split in one line only when there is more than one panel. Every panel is one frozen instant: one place, who is there, what each is doing, the visible state and expression. No sequence of actions inside a panel.
+For each scene, decide how many panels it needs (`docs/craft/story-hierarchy.md`). One panel when the scene is one moment; several when the scene has steps a reader needs to see ("dinner → argument → fight → the door slams"). List each panel's instant under *what we see*, and explain the split in one line only when there is more than one panel.
 
 ## Two checks only a cold read can run
 
