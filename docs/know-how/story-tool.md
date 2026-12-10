@@ -83,6 +83,22 @@ A story with `"kind": "playground"` in `story.json` is photos-first play with no
 
 A style turns green when `style/style.md` has a `**Locked:**` line (written when the author approves the first character's sheet in the look, or after the full test) and each principal has portraits in the pack.
 
+## Live status: what Kav is doing now
+
+The bar at the top of the Story Tool says what Kav is doing, live, without a republish: "Drawing panel 5 of 10: …", with what Kav did so far folded under it. The panel being drawn shows "Drawing…" on its square; a panel that landed after the page was built says "Drawn · Refresh to see it" until the next republish. The Panels tab shows every panel of the chapter from the start: the storyboard's panels still to come are numbered empty squares, and each one's drill-down shows its caption and what we see.
+
+Write a line at every step (AGENTS.md, "While Kav works"):
+
+```
+python3 tools/status.py <slug> "Drawing panel 5 of 10: Guy on the porch" --state drawing --panel ch01-s5p1
+```
+
+It appends the line to `stories/<slug>/status.jsonl` (shown when the page is next built) and prints a `db_write` call: in Claude, send those `ops` with the artifacts `db_write` tool to the Story Tool's slug, and the open page shows it at once. States: `drawing`, `done`, `redo` (say why), `step`, `waiting` (the author's turn: say what to do), `idle` (finished; the bar hides). The panel id is the Story Tool's: `chNN-sNpM`. Without a db (ChatGPT, local), the line still shows at the next rebuild. Delete old `status/` documents when a chapter is locked.
+
+## The Production tab
+
+The Production tab says what Production makes, what is ready now ("chapter 1 is drawn and lettered"), and has a button for each job: build the readers, write the brief, build the trailer, post to Instagram, how the posts did. A tap saves `{kind: "produce", value: "readers" | "brief" | "trailer" | "post" | "numbers"}` to `picks`, or copies `/kav-produce <part>` where there is no db. Handle it as `/kav-produce <part>` on the author's next message (hard rule 2b), and mark it `done`.
+
 ## The commands on the Story Tool
 
 Every "to do" in a detail comes with the command that does it, ready to copy. The ones the author will see most:

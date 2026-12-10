@@ -638,6 +638,29 @@ def _short(line, n=110):
 
 
 CELLS = {"4:5": 1, "8:5": 2, "12:5": 3}
+SPARK = ('<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5.2 3.3 7.8 8.5 8.5'
+         '-5.2.7-7.8 3.3-8.5 8.5-.7-5.2-3.3-7.8-8.5-8.5 5.2-.7 7.8-3.3 8.5-8.5z" fill="currentColor"/></svg>')
+
+
+def storyboard_plan(d):
+    """The chapter's panels as the approved storyboard plans them, before anything is drawn:
+    {plan id: {"cells", "caption", "see"}} in reading order. Scene S<n> with N panels gives
+    s<n>p1..p<N>; a one-panel scene marked wide (two or three cells) keeps that shape."""
+    sb = d.parent.parent / "storyboard" / f"{d.name[:4]}.md"
+    out = {}
+    for m in re.finditer(r"(?ms)^###\s*S(\d+)\b(.*?)(?=^###\s|^##\s|\Z)", read(sb)):
+        n, body = int(m.group(1)), m.group(2)
+        field = lambda k: (re.search(rf"(?m)^\*\*{k}:\*\*\s*(.+)$", body) or [None, ""])[1].strip()  # noqa: E731
+        pl = field("Panels")
+        cnt = int((re.match(r"\d+", pl) or [1])[0]) if pl else 1
+        cells = 1
+        if cnt == 1 and re.search(r"three cells|שלושה תאים|panoram|פנורמ", pl, re.I):
+            cells = 3
+        elif cnt == 1 and re.search(r"wide|two cells|רחב|שני תאים", pl, re.I):
+            cells = 2
+        for k in range(1, max(cnt, 1) + 1):
+            out[f"s{n}p{k}"] = {"cells": cells, "caption": field("Caption"), "see": field("What we see")}
+    return out
 
 
 def chapter_model(d):
@@ -729,8 +752,16 @@ def chapter_model(d):
         if stem not in link and spare and (pdir / f"{stem}.png").is_file():
             link[stem] = (spare.pop(0), None)
 
+    plan = storyboard_plan(d)
+    plan_ids += [i for i in plan if i not in plan_ids]  # still to come: from the storyboard
+    plan_ids.sort(key=key)
+
     def panel(pid, stem=None, cells=None):
         pn = spec_of.get(pid, {})
+        if pid in plan:
+            pn = {**{"_caption": plan[pid]["caption"], "_see": plan[pid]["see"]}, **pn}
+            if pid not in spec_of and not cells:
+                cells = plan[pid]["cells"]
         tk = takes.get(pid, {})
         letter = lambda k: option_of(pn, k) or "A"  # noqa: E731
         cur = link.get(stem, (None, None))[1] if stem else None
@@ -742,7 +773,8 @@ def chapter_model(d):
         if cur is None and stem and tk and len(tk) == 1:
             cur = min(tk)
         lettered = pdir / f"{stem}.png" if stem and (pdir / f"{stem}.png").is_file() else None
-        return {"pid": pid or stem, "stem": stem, "pn": pn, "takes": tk, "cur": cur, "lettered": lettered,
+        state = "done" if (lettered or (cur is not None and cur in tk)) else "pick" if tk else "todo"
+        return {"pid": pid or stem, "state": state, "stem": stem, "pn": pn, "takes": tk, "cur": cur, "lettered": lettered,
                 "cells": cells or CELLS.get(pn.get("ar", "4:5"), 1), "run": pid in run, "letter": letter}
 
     out_pages, seen = [], set()
@@ -757,6 +789,10 @@ def chapter_model(d):
             rows_.append(cells_)
         out_pages.append(rows_)
     rest = [panel(pid) for pid in plan_ids if pid not in seen]
+    for p in [p for pg in out_pages for row in pg for p in row] + rest:
+        if p["run"] and p["state"] == "todo":
+            p["state"] = "drawing"
+            break
     if rest:  # not on a page yet: rows of three cells, in reading order
         rows_, row, w = [], [], 0
         for p in rest:
@@ -828,8 +864,17 @@ def panel_detail(p, idx, total, ids, ch, n):
                  ("Run with it: two options, Kav picks", "panel", f"{n} run two", f"{cmd} run with it, two options")]
         extra = nav + f'<div class="imgs">{figs}</div>' + pick_buttons(btns)
     else:
-        needs = [need("Not drawn", "Not drawn yet", None)]
-        extra = nav + (f'<p class="alt" dir="auto">{esc(idea("A"))}</p>' if idea("A") else "")
+        drawing = p.get("state") == "drawing"
+        needs = [need("Being drawn now" if drawing else "Not drawn",
+                      "Kav is drawing this panel now. It shows here when it's ready" if drawing
+                      else "Still to come. Kav draws it in reading order", None)]
+        coming = ""
+        if pn.get("_caption"):
+            coming += f'<h4>Caption</h4><p dir="auto">{esc(pn["_caption"])}</p>'
+        see = pn.get("_see") or idea("A")
+        if see:
+            coming += f'<h4>What we see</h4><p dir="auto">{esc(see)}</p>'
+        extra = nav + (f'<div class="coming">{coming}</div>' if coming else "")
     return piece(f"panels-{ch}", f"{ch}-{pid}", name, needs=needs, face=face, extra=extra, placeholder=str(idx + 1))
 
 
@@ -853,7 +898,9 @@ def chapter_view(sd, ch_piece):
         status = f'<div class="hint"><span>{esc(nd["text"])}</span>{cmdbox(nd["cmd"]) if nd["cmd"] else ""}</div>'
     reads = "".join(f'<a class="rd" href="{esc(u)}" target="_blank" rel="noopener">{esc(READ_LABELS.get(l, l))}</a>'
                     for l, u in ch_piece["links"])
-    html_ = [f'<section class="chap"><h2>Chapter {int(n)}{" · " if title else ""}<span dir="auto">{esc(title)}</span></h2>'
+    drawn = sum(1 for p in flat if p.get("state") == "done")
+    count = f'<span class="count">{drawn} of {len(flat)} panels drawn</span>' if flat else ""
+    html_ = [f'<section class="chap"><h2>Chapter {int(n)}{" · " if title else ""}<span dir="auto">{esc(title)}</span>{count}</h2>'
              + status + (f'<p class="reads">{reads}</p>' if reads else "")]
     for pg in pages:
         rows_html = []
@@ -862,11 +909,16 @@ def chapter_view(sd, ch_piece):
             for p in row:
                 pc = by_id[f"{ch}-{p['pid']}"]
                 src = thumb(pc["face"], 900) if pc["face"] else None
-                inner = f'<img alt="" src="{src}">' if src else '<span class="ph" aria-hidden="true"></span>'
+                num = flat.index(p) + 1
+                inner = f'<img alt="" src="{src}">' if src else f'<span class="num" aria-hidden="true">{num}</span>'
                 wait = pc["needs"] and pc["needs"][0]["reason"] == "Waiting for your pick"
-                cells.append(f'<button class="pcell{" wait" if wait else ""}{" empty" if not src else ""}" type="button" '
-                             f'data-id="{esc(pc["id"])}" style="grid-column:span {p["cells"]}" '
-                             f'aria-label="{esc(pc["name"])}">{inner}{"<span class=dot></span>" if wait else ""}</button>')
+                drawing = p.get("state") == "drawing" and not src
+                badge = ('<span class="dot"></span><span class="tag" dir="ltr">Your pick</span>' if wait else
+                         f'<span class="tag live" dir="ltr">{SPARK}Drawing…</span>' if drawing else "")
+                cls = "pcell" + (" wait" if wait else "") + (" empty" if not src else "") + (" drawing" if drawing else "")
+                cells.append(f'<button class="{cls}" type="button" data-id="{esc(pc["id"])}" data-num="{num}" '
+                             f'style="grid-column:span {p["cells"]}" '
+                             f'aria-label="{esc(pc["name"])}">{inner}{badge}</button>')
             rows_html.append(f'<div class="crow">{"".join(cells)}</div>')
         html_.append(f'<div class="cpage" dir="{"rtl" if rtl else "ltr"}">{"".join(rows_html)}</div>')
     if not pages:
@@ -1015,6 +1067,25 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pcell:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .pcell .dot{position:absolute;top:8px;inset-inline-start:8px;width:14px;height:14px;border-radius:50%;background:#f0b429;box-shadow:0 0 0 3px #11151c}
 .pcell .req{position:absolute;bottom:8px;inset-inline-end:8px;background:#f0b429;color:#1d2330;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px}
+#panel{z-index:30}
+.livebar{position:sticky;top:0;z-index:1;background:#1d2a44;color:#e8eefc;border-radius:10px;padding:10px 14px;margin:10px 0 4px;box-shadow:0 2px 10px #0003}
+.livebar.waiting{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a}
+.livebar.redo{background:#3a2a1a;color:#fbe3c4}
+.livebar .now{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:600}
+.livebar .now small{font-weight:400;opacity:.7}
+.livebar .log{margin-top:6px;font-size:13.5px}
+.livebar .log summary{cursor:pointer;opacity:.8}
+.livebar .log ol{margin:6px 0 0;padding-inline-start:20px;opacity:.85}
+.spark{width:16px;height:16px;flex:none;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+.pcell .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:46px;color:#5b6270}
+.pcell.drawing,.pcell.livedraw{border:2px solid #6ea8ff;animation:pulse 1.6s ease-in-out infinite}
+.pcell .tag{position:absolute;top:8px;inset-inline-end:8px;display:flex;align-items:center;gap:5px;background:#11151cdd;color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px}
+.pcell .tag.live{background:#2b5fd9}
+.pcell .tag .spark{width:13px;height:13px}
+.chap h2 .count{font-family:var(--body);font-size:14px;font-weight:400;color:var(--soft);margin-inline-start:12px}
+.coming p{font-size:15px;line-height:1.55;margin:6px 0}
 .reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
 .reqs{background:#fff4d6;color:#5a4300;border-radius:8px;padding:8px 14px;margin:0 0 12px}.reqs h4{color:#5a4300}
 .topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0 -6px;font-size:13px;color:var(--soft)}
@@ -1116,6 +1187,49 @@ font-size:40px;line-height:1;color:#fff;border-radius:8px;background:rgba(255,25
 #panel pre{white-space:pre-wrap;font-family:var(--body);font-size:13px;line-height:1.55;background:var(--bg);border-radius:8px;padding:12px;margin:8px 0 0;max-height:380px;overflow:auto;unicode-bidi:plaintext}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
 """
+
+LIVE_JS = """
+// What Kav is doing now: the latest status lines, from the build (status.jsonl) and live from the
+// db's `status` collection, which Kav writes as it works (tools/status.py). The panel being drawn
+// shows "Drawing…" on its square; a panel that just landed says so until the page is refreshed.
+(function(){
+  const bar=document.getElementById('livebar');if(!bar)return;
+  const now=bar.querySelector('.now'),log=bar.querySelector('ol');
+  let lines=[];try{lines=JSON.parse(document.getElementById('statusdata').textContent)||[]}catch(e){}
+  const built=Date.parse(document.querySelector('.stamp[data-built]')?.dataset.built||'')||0;
+  const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+'s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'};
+  const spark='<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5.2 3.3 7.8 8.5 8.5-5.2.7-7.8 3.3-8.5 8.5-.7-5.2-3.3-7.8-8.5-8.5 5.2-.7 7.8-3.3 8.5-8.5z" fill="currentColor"/></svg>';
+  function paint(){
+    const L=lines.filter(x=>x&&x.say&&x.at).map(x=>({...x,t:Date.parse(x.at)})).filter(x=>x.t).sort((a,b)=>a.t-b.t);
+    const last=L[L.length-1];
+    document.querySelectorAll('.pcell.livedraw').forEach(c=>{c.classList.remove('livedraw');c.querySelector('.tag.livetag')?.remove()});
+    if(!last||last.state==='idle'||Date.now()-last.t>45*60*1000){bar.hidden=true;return}
+    bar.hidden=false;bar.className='livebar '+(last.state||'step');
+    now.textContent='';
+    if(last.state!=='waiting'&&last.state!=='idle'){now.insertAdjacentHTML('beforeend',spark)}
+    const s=document.createElement('span');s.dir='auto';s.textContent=last.say;now.append(s);
+    const w=document.createElement('small');w.dataset.t=last.t;w.textContent=' · '+ago(last.t);now.append(w);
+    log.textContent='';
+    L.slice(-12,-1).reverse().forEach(x=>{const li=document.createElement('li');li.dir='auto';li.textContent=x.say+' · '+ago(x.t);log.append(li)});
+    bar.querySelector('.log').hidden=L.length<2;
+    // squares: the one being drawn, and panels that landed after this page was built
+    const drawing=last.state==='drawing'&&last.panel?last.panel:null;
+    if(drawing){document.querySelectorAll('.pcell.drawing').forEach(c=>{if(c.dataset.id!==drawing){c.classList.remove('drawing');c.querySelector('.tag.live')?.remove()}})}
+    const landed=new Set(L.filter(x=>x.state==='done'&&x.panel&&x.t>built).map(x=>x.panel));
+    document.querySelectorAll('.pcell').forEach(c=>{
+      const id=c.dataset.id;let tag=null;
+      if(id===drawing&&!c.querySelector('img')&&!c.classList.contains('drawing')){tag=spark+'Drawing…'}
+      else if(landed.has(id)&&c.classList.contains('empty')){tag='Drawn · Refresh to see it'}
+      if(tag){c.classList.add('livedraw');c.insertAdjacentHTML('beforeend','<span class="tag live livetag" dir="ltr">'+tag+'</span>')}
+    });
+  }
+  paint();setInterval(()=>{bar.querySelectorAll('small[data-t]').forEach(w=>w.textContent=' · '+ago(+w.dataset.t))},15000);
+  (async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+    db.collection('status').onSnapshot(sn=>{const seen=new Set(lines.map(x=>x.at+'|'+x.say));
+      sn.docs.forEach(d=>{const v=d.data()||{};if(!seen.has(v.at+'|'+v.say))lines.push(v)});paint()},()=>{})}catch(e){}})();
+})();
+"""
+
 
 JS = """
 const panel=document.getElementById('panel'),body=document.getElementById('panel-body');let last=null;
@@ -1445,13 +1559,20 @@ def main():
             ("style", "Style", section("style")),
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
-            ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in)),
+            ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons)),
             ("cost", "Cost", cost_tab(sd))]
     tabs = [(k, tl.get(k, lbl), body) for k, lbl, body in tabs if body is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)
     global DETAIL_PX
+    status_lines = []
+    for line in read(sd / "status.jsonl").splitlines()[-12:]:
+        try:
+            status_lines.append(json.loads(line))
+        except ValueError:
+            continue
+    status_json = json.dumps(status_lines, ensure_ascii=False).replace("<", "\\u003c")
     for DETAIL_PX in (760, 600, 460, 340):
-        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang)
+        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang, status_json)
         if len(page.encode("utf-8")) < PAGE_BUDGET:
             break
     if a.standalone:
@@ -1465,7 +1586,7 @@ def main():
     finish(out, sd, rows, page)
 
 
-def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en"):
+def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en", status_json="[]"):
     nav = "".join(f'<button role="tab" data-tab="{k}" aria-selected="false">{lbl}</button>' for k, lbl, _ in tabs)
     nav += (f'<button role="tab" data-tab="notes" aria-selected="false">Notes'
             f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
@@ -1479,7 +1600,9 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en
 <style>{CSS}{story_page.CSS}{ideas_css}</style>
 <!--body--><div class="wrap"><div class="topbar"><span class="stamp" data-built="{time.strftime('%Y-%m-%dT%H:%M:%S%z')}">Updated {time.strftime('%d %b, %H:%M')}</span>
 <button type="button" id="refresh" class="refresh" title="Load the latest version, and ask Kav to rebuild it from the story files">↻ Refresh</button>
-<span id="refreshmsg" class="stamp" aria-live="polite"></span></div><h1 dir="auto">{esc(title)}</h1>
+<span id="refreshmsg" class="stamp" aria-live="polite"></span></div>
+<div id="livebar" class="livebar" role="status" aria-live="polite" hidden><div class="now"></div><details class="log"><summary>What Kav did so far</summary><ol></ol></details></div>
+<h1 dir="auto">{esc(title)}</h1>
 <nav class="tabs" role="tablist"{d}>{nav}</nav>
 {panes}</div>
 <aside id="panel" hidden><div id="panel-body"></div></aside>
@@ -1487,7 +1610,9 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en
 <button class="nav prev" aria-label="Previous image">‹</button><img alt="" draggable="false"><button class="nav next" aria-label="Next image">›</button>
 <span class="count" aria-live="polite"></span><div class="t"></div></div>
 {details}
+<script id="statusdata" type="application/json">{status_json}</script>
 <script>{JS}</script>
+<script>{LIVE_JS}</script>
 <script>{ideas_js}</script>
 <script>{story_page.JS}</script>
 """

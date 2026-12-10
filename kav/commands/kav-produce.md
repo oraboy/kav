@@ -16,6 +16,8 @@ Production is the story page's tab for readers of the story page. It takes what 
 | `/kav-produce post <chNN [panels]>`, "post this to Instagram" | 3 · Post to Instagram |
 | `/kav-produce numbers [question]`, "how did chapter 2 do" | 4 · What the readers did |
 
+**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `brief`, `trailer`, `post`, `numbers`): run that part as if the author typed it, and mark the pick `done`. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
+
 **`/kav-produce` alone:** rebuild the story page, open it on the Production tab (`#produce`), say in one line what is done (brief, readers per chapter, trailer, posts) and offer the next move as up to three choices. Wait for the author.
 
 After any part, rebuild the story page and open it on `#produce`.

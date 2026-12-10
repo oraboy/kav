@@ -334,15 +334,28 @@ def storyboard_tab(sd, slug, cmdbox):
     return "".join(out)
 
 
-def produce_tab(sd, slug, cmdbox, links_in):
+def produce_tab(sd, slug, cmdbox, links_in, buttons=None):
+    """The Production tab: what Production makes, what is ready to make now, and one button (or a
+    command to type) for each thing."""
     state = read(sd / "story-state.md") or read(sd / "kickoff-state.md")
-    out = []
-    brief = sd / "package" / "brief.md"
-    brief_url = [u for _, u in links_in(state, r"brief")][-1:]
-    out.append("<h3>The brief</h3>" + (
-        f'<p><a href="{esc(brief_url[0])}" target="_blank" rel="noopener">Read the brief ↗</a></p>' if brief_url else
-        ('<p class="none">Written, not published yet.</p>' if brief.is_file() else '<p class="none">Not written yet.</p>')))
+    ask = (lambda label, part: buttons([(label, "produce", part, f"/kav-produce {part}")])) if buttons else \
+          (lambda label, part: cmdbox(f"/kav-produce {part}"))
     chapters = sorted(d for d in (sd / "chapters").glob("ch[0-9]*") if d.is_dir()) if (sd / "chapters").is_dir() else []
+
+    def lettered(d):
+        return any((d / "pages").glob("p[0-9]*.png")) or any((d / "panels").glob("p[0-9]*-panel[0-9]*.png"))
+    ready = [d for d in chapters if lettered(d)]
+    out = ['<p class="lead">Production turns the drawn story into things people read and share: a phone reader '
+           'for each chapter, the brief, a trailer, and Instagram posts.</p>']
+    if ready:
+        names = ", ".join(f"chapter {int(d.name[2:4])}" for d in ready)
+        out.append(f'<p class="interim">Ready to produce: {names} {"is" if len(ready) == 1 else "are"} drawn and '
+                   'lettered, so the readers can be built. Tap a button below, then write anything in the chat with '
+                   'Kav (even just "go"). Or type the command shown.</p>')
+    else:
+        out.append('<p class="interim">Nothing to produce yet. Production opens up once a chapter is drawn and '
+                   'lettered on the Panels tab.</p>')
+    # readers
     rows = []
     for d in chapters:
         ch = d.name
@@ -350,16 +363,42 @@ def produce_tab(sd, slug, cmdbox, links_in):
         local = (d / "pages" / "reader-story.html").is_file()
         cells = "".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(lbl)} ↗</a>' for lbl, u in urls
                         if lbl in ("classic", "carousel", "story", "comic", "reader", "site", "published", "instagram"))
-        rows.append(f'<li><b>{esc(ch[2:])}</b> ' + (cells or ('<span class="none">readers built, not published</span>'
-                                                         if local else '<span class="none">not drawn yet</span>')) + "</li>")
-    out.append("<h3>Readers</h3>" + (f'<ul class="readers-list">{"".join(rows)}</ul>' if rows else
-                                     '<p class="none">No chapters drawn yet.</p>'))
+        rows.append(f'<li><b>Chapter {int(ch[2:4])}</b> ' + (cells or (
+            '<span class="none">readers built, not published yet</span>' if local else
+            '<span class="none">ready for its readers</span>' if d in ready else
+            '<span class="none">not drawn yet</span>')) + "</li>")
+    out.append('<h3>Readers</h3><p class="meta">A phone reader for each drawn chapter, published to a link you can '
+               'share.</p>' + (f'<ul class="readers-list">{"".join(rows)}</ul>' if rows else ""))
+    if ready:
+        out.append(ask("Build the readers", "readers"))
+    # brief
+    brief = sd / "package" / "brief.md"
+    brief_url = [u for _, u in links_in(state, r"brief")][-1:]
+    out.append('<h3>The brief</h3><p class="meta">One page about the book: what it is, who it is for, and where '
+               'to read it.</p>' + (
+        f'<p><a href="{esc(brief_url[0])}" target="_blank" rel="noopener">Read the brief ↗</a></p>' if brief_url else
+        ('<p class="none">Written, not published yet.</p>' if brief.is_file() else '<p class="none">Not written yet.</p>')))
+    if ready:
+        out.append(ask("Write the brief" if not brief.is_file() else "Update the brief", "brief"))
+    # trailer
     trailer = sd / "package" / "trailer.html"
-    out.append("<h3>Trailer</h3>" + ('<p>Built.</p>' if trailer.is_file() else '<p class="none">Not built yet.</p>'))
+    out.append('<h3>Trailer</h3><p class="meta">A short deck of the best panels that sells the story, with an '
+               'Instagram carousel cut from it.</p>'
+               + ('<p>Built.</p>' if trailer.is_file() else '<p class="none">Not built yet.</p>'))
+    if ready:
+        out.append(ask("Build the trailer" if not trailer.is_file() else "Rebuild the trailer", "trailer"))
+    # instagram
     posts = sd / "instagram" / "posts.jsonl"
     n = len([l for l in read(posts).splitlines() if l.strip()])
-    out.append("<h3>Instagram</h3>" + (f'<p>{n} post{"s" if n != 1 else ""}.</p>' if n else '<p class="none">Nothing posted yet.</p>'))
-    out.append(cmdbox(f"/kav-produce --story {slug}"))
+    out.append('<h3>Instagram</h3><p class="meta">Post panels or the trailer carousel to your Instagram, then see '
+               'how the posts did.</p>'
+               + (f'<p>{n} post{"s" if n != 1 else ""}.</p>' if n else '<p class="none">Nothing posted yet.</p>'))
+    if ready:
+        out.append(ask("Post to Instagram", "post"))
+    if n:
+        out.append(ask("How did the posts do?", "numbers"))
+    out.append('<p class="alt">You can also type <code>/kav-produce</code> in the chat, and Kav says what is '
+               'ready and asks what to make.</p>')
     return "".join(out)
 
 

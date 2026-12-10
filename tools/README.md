@@ -259,6 +259,8 @@ python3 tools/new_story.py my-dog --playground
 
 Builds the Story Tool: one page with a tab per part of the work: **Story** (summary, fortune curve, I/O, Kav's review: the changes it made, each with its other option) and **Storyboard** (scenes, links, panel splits), both drawn by `story_page.py`; **Style**, **Cast & Places** and **Panels** (a named square per piece; green check when ready, grey with the reason when not; details carry copyable next-step commands); **Production** (brief, readers, trailer, Instagram); and **Notes** (the notes in `pitch-inbox.md`, plus a drop box). Open a tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`.
 
+`status.py <slug> "<line>" --state drawing|done|redo|step|waiting|idle [--panel chNN-sNpM]` says what Kav is doing on the Story Tool's live bar: it appends to `stories/<slug>/status.jsonl` and prints the `db_write` call that shows the line on the open page at once.
+
 ```
 python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
 ```
