@@ -384,14 +384,16 @@ HOW_TO_PUBLISH = ("To publish: open it, tap Share at the top, and choose who can
                   "here on its next rebuild (or tap Refresh after your next message).")
 
 
-def _card(label, img, url, access, note="", none="Not on the Story Tool yet"):
+def _card(label, img, url, access, note="", none="Not live yet", stale=False):
     """One produced thing: a thumbnail you click to open, its link and who can see it."""
     pic = f'<img alt="" src="{img}">' if img else '<span class="noimg"></span>'
     if url:
         name, why = ACCESS[access]
         return (f'<figure class="prod"><a href="{esc(url)}" target="_blank" rel="noopener">{pic}</a><figcaption>'
                 f'<b>{esc(label)}</b> <span class="acc {access}">{name}</span>'
-                f'<a class="url" href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a>'
+                + ('<span class="acc stale">Updating</span><span class="meta">The panels changed since it was built. '
+                   'Kav refreshes it at the same link on its next turn.</span>' if stale else "")
+                + f'<a class="url" href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a>'
                 f'<span class="meta">{why}{"" if access == "public" else " " + HOW_TO_PUBLISH}</span></figcaption></figure>')
     return (f'<figure class="prod">{pic}<figcaption><b>{esc(label)}</b> <span class="acc none">{esc(none)}</span>'
             f'{f"<span class=meta>{note}</span>" if note else ""}</figcaption></figure>')
@@ -431,15 +433,22 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
                 rows.append(f'<h4>Chapter {int(ch[2:4])}</h4><p class="none">Not drawn yet.</p>')
             continue
         (published if any(k in links for k in ("story", "comic")) else unpublished).append(d)
-        cards = "".join(_card(name, th(cover[k]), *(links.get(k, (None, "private"))),
-                              note=f"Built on your computer. Open it there: <code>open stories/{esc(slug)}/chapters/{ch}/pages/reader-{k}.html</code>")
+        newest = max([f.stat().st_mtime for f in list((d / "pages").glob("p[0-9]*.png"))
+                      + list((d / "panels" / "lettering").glob("*.json")) if f.is_file()] or [0])
+
+        def stale(k):
+            f = d / "pages" / f"reader-{k}.html"
+            return f.is_file() and f.stat().st_mtime < newest
+        cards = "".join(_card(name, th(cover[k]), *(links.get(k, (None, "private"))), stale=stale(k),
+                              note="Kav puts it up as a live page, private to you, and keeps it fresh at the same "
+                                   "link. It happens on Kav's next turn.")
                         for k, name in (("story", "Swipe reader"), ("comic", "Comic reader")) if built[k] or k in links)
         head = f"<h4>Chapter {int(ch[2:4])}</h4>" if plan != "single" else ""
         rows.append(f'{head}<div class="prods">{cards}</div>')
     out.append('<h3>Readers</h3><p class="meta">A swipe reader and a comic reader, for the phone. Click a picture to '
                'open it.</p>' + "".join(rows))
     if unpublished:
-        out.append(ask("Show the readers here", "readers here"))
+        out.append(ask("Put the readers live now", "readers here"))
     elif todo:
         out.append(ask("Make the readers", "readers"))
     elif published:
@@ -474,7 +483,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     if published:
         msg.append(f"The readers for {chn(published)} are on the Story Tool: click a picture to open one.")
     if unpublished:
-        msg.append(f'The readers for {chn(unpublished)} are built but not on the Story Tool yet. Tap "Show the readers here".')
+        msg.append(f"The readers for {chn(unpublished)} are not live yet. Kav puts them up on its next turn.")
     if todo:
         msg.append(f"{chn(todo).capitalize()} {'is' if len(todo) == 1 else 'are'} drawn. Tell Kav the panels are good, "
                    "and it makes the readers.")
@@ -530,7 +539,7 @@ figure.prod img,figure.prod .noimg{display:block;width:100%;aspect-ratio:4/5;obj
 figure.prod figcaption{padding:10px 12px;display:flex;flex-direction:column;gap:5px;font-size:14px}
 figure.prod .url,figure.prod code{font-size:12px;word-break:break-all}
 .acc{display:inline-block;width:max-content;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--line);color:var(--soft)}
-.acc.public{background:var(--ready);color:#fff}.acc.private{background:#dfe6f5;color:#2b4a8a}.acc.shared{background:#f3e2c2;color:#6a4a10}
+.acc.stale{background:#fff4d6;color:#5a4300}.acc.public{background:var(--ready);color:#fff}.acc.private{background:#dfe6f5;color:#2b4a8a}.acc.shared{background:#f3e2c2;color:#6a4a10}
 .tabpanel h4{margin:14px 0 4px;font-size:16px}
 .readers-list{list-style:none;padding:0;margin:6px 0 10px}
 .readers-list li{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}

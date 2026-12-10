@@ -38,6 +38,10 @@ List `stories/<slug>/chapters/ch*/`. A chapter is **publishable** when `pages/la
 
 When the author approves a chapter's panels ("the panels are good", "approve", "lock" on `/kav-panels`), make that chapter's readers right away, without asking: assemble the pages if needed, build both readers, and in Claude publish each as a private artifact (only the author can open it) and record the links. Then rebuild the Story Tool and say in one line that the readers open from the Production tab. Making a private link is not sharing; making them public stays the author's own step.
 
+**Readers are live pages, always, and kept fresh.** A reader that exists only as a file on the author's computer is a failure, not a state: the author cannot open it from the Story Tool or a phone. In Claude:
+- **Live:** every reader Kav builds is published (private) in the same turn. If the publish fails, say so in the chat in one plain line, with the reason, and retry; never report a reader as done while it is not live.
+- **Fresh:** whenever a chapter that has readers changes (lettering, a re-roll or a switched option that was applied, a page re-laid out, a caption edited), rebuild that chapter's readers and republish them **to the same artifacts** (same slug, `base_version` from `get_artifact`, `deadline: "now"`), so the link never changes and an open reader updates. The Production tab marks a reader older than its pages as **Updating**; at the start of every turn, refresh any reader it would mark that way (`AGENTS.md` hard rule 2b covers the check).
+
 ### 2 · Build and link
 
 Decide the output folder with the author. Default: in place, `stories/<slug>/chapters/chNN/pages/`. For a site, a single folder is easier to host: `stories/<slug>/site/` with `chNN/` subfolders, the trailer at the root as `index.html`.
