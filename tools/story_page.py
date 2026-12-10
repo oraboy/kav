@@ -400,8 +400,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     """The Production tab: the readers and the trailer, each as a thumbnail that opens it, with its
     link and who can see it; what is ready to make; and one button (or a command) for each job."""
     state = read(sd / "story-state.md") or read(sd / "kickoff-state.md")
-    ask = (lambda label, part, field=None: buttons([(label, "produce", part, f"/kav-produce {part}")], field=field)) \
-        if buttons else (lambda label, part, field=None: cmdbox(f"/kav-produce {part}"))
+    ask = lambda label, part, field=None: ""  # noqa: E731  (what to ask is in the tab's folded tips)
     th = (lambda f: thumb(f, 520) if f and Path(f).is_file() else None) if thumb else (lambda f: None)
     chapters = sorted(d for d in (sd / "chapters").glob("ch[0-9]*") if d.is_dir()) if (sd / "chapters").is_dir() else []
 
@@ -464,7 +463,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
         out.append(f'<div class="prods">{_card("Trailer", th(tr), u, acc, none="No link yet", note="Kav gives it a link on its next turn.", stale=tr_stale)}</div>')
         if ready:
             out.append(ask("Rebuild the trailer", "trailer rebuild"))
-            out.append(ask("Change the trailer", "trailer", field="What should change? e.g. use panel 7, a shorter line"))
+            out.append('<p class="howto">\U0001F4AC Comment on the trailer to change it, e.g. \u201cuse panel 7\u201d.</p>')
     elif ready:
         out.append('<p class="none">Not made yet.</p>' + ask("Make the trailer", "trailer"))
     else:
