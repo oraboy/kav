@@ -17,7 +17,7 @@ Production is the story page's tab for readers of the story page. It takes what 
 | `/kav-produce post <chNN [panels]>`, "post this to Instagram" | 3 · Post to Instagram |
 | `/kav-produce numbers [question]`, "how did chapter 2 do" | 4 · What the readers did |
 
-**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `readers here`, `trailer` or `trailer <what to change>`, `post`, `numbers`, `plan single`, `plan series`): run that part as if the author typed it, and mark the pick `done`. `plan single` / `plan series` set the story's chapter plan (below) and rebuild the readers if they exist. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
+**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `readers here`, `readers rebuild`, `trailer`, `trailer rebuild` or `trailer <what to change>`, `post`, `numbers`, `plan single`, `plan series`): run that part as if the author typed it, and mark the pick `done`. `plan single` / `plan series` set the story's chapter plan (below) and rebuild the readers if they exist. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
 
 **`/kav-produce` alone:** rebuild the story page, open it on the Production tab (`#produce`), say in one line what is done (readers per chapter, trailer, posts) and offer the next move as up to three choices. Wait for the author.
 
@@ -41,7 +41,7 @@ When the author approves a chapter's panels ("the panels are good", "approve", "
 
 **Readers are live pages, always, and kept fresh.** A reader that exists only as a file on the author's computer is a failure, not a state: the author cannot open it from the Story Tool or a phone. In Claude:
 - **Live:** every reader Kav builds is published (private) in the same turn. If the publish fails, say so in the chat in one plain line, with the reason, and retry; never report a reader as done while it is not live.
-- **Fresh:** whenever a chapter that has readers changes (lettering, a re-roll or a switched option that was applied, a page re-laid out, a caption edited), rebuild that chapter's readers and republish them **to the same artifacts** (same slug, `base_version` from `get_artifact`, `deadline: "now"`), so the link never changes and an open reader updates. The Production tab marks a reader older than its pages as **Updating**; at the start of every turn, refresh any reader it would mark that way (`AGENTS.md` hard rule 2b covers the check).
+- **Fresh:** whenever a chapter that has readers changes (lettering, a re-roll or a switched option that was applied, a page re-laid out, a caption edited), rebuild that chapter's readers and republish them **to the same artifacts** (same slug, `base_version` from `get_artifact`, `deadline: "now"`), so the link never changes and an open reader updates. The same goes for the trailer: when its hero panel or the title changes, rebuild `trailer.png` and republish it to its link. Each rebuild also rebuilds and republishes the Story Tool in the same turn, so the Production tab's thumbnails always show the current version. **Rebuild the readers** (`readers rebuild`) and **Rebuild the trailer** (`trailer rebuild`) taps on the tab force it. The Production tab marks a reader or trailer older than what it is made from as **Updating**; at the start of every turn, refresh any reader it would mark that way (`AGENTS.md` hard rule 2b covers the check).
 
 ### 2 · Build and link
 

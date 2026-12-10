@@ -392,7 +392,8 @@ def _card(label, img, url, access, note="", none="Not live yet", stale=False):
                 + f'<a class="url" href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a>'
                 f'<span class="meta sharehint"{" hidden" if access == "public" else ""}>You can share and make this public in the reader.</span></figcaption></figure>')
     return (f'<figure class="prod">{pic}<figcaption><b>{esc(label)}</b> <span class="acc none">{esc(none)}</span>'
-            f'{f"<span class=meta>{note}</span>" if note else ""}</figcaption></figure>')
+            + ('<span class="acc stale">Updating</span>' if stale else "")
+            + (f"<span class=meta>{note}</span>" if note else "") + '</figcaption></figure>')
 
 
 def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
@@ -429,7 +430,10 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
             continue
         (published if any(k in links for k in ("story", "comic")) else unpublished).append(d)
         newest = max([f.stat().st_mtime for f in list((d / "pages").glob("p[0-9]*.png"))
-                      + list((d / "panels" / "lettering").glob("*.json")) if f.is_file()] or [0])
+                      + list((d / "pages").glob("layout.json")) + list((d / "panels").glob("p[0-9]*.png"))
+                      + list((d / "panels" / "lettering").glob("*.json"))
+                      + list((d / "panels" / "reviews").glob("*.json"))
+                      + [sd / "storyboard" / f"{ch[:4]}.md", sd / "story.json"] if f.is_file()] or [0])
 
         def stale(k):
             f = d / "pages" / f"reader-{k}.html"
@@ -445,15 +449,21 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     elif todo:
         out.append(ask("Make the readers", "readers"))
     elif published:
-        out.append(ask("Make the readers again", "readers"))
+        out.append(ask("Rebuild the readers", "readers rebuild"))
     # trailer: one image
     tr = sd / "package" / "trailer.png"
     tl = _published(state, r"trailer")
     out.append('<h3>Trailer</h3>')
     if tr.is_file() or tl:
         u, acc = (tl[-1][1], tl[-1][2]) if tl else (None, "private")
-        out.append(f'<div class="prods">{_card("Trailer", th(tr), u, acc, none="No link yet", note="Kav gives it a link on its next turn.")}</div>')
+        src = read(tr.with_suffix(".html"))
+        hero = re.search(r'url\("file://([^"]+)"\)', src)
+        deps = [Path(hero.group(1))] if hero else []
+        deps += [sd / "story.json"]
+        tr_stale = tr.is_file() and any(f.is_file() and f.stat().st_mtime > tr.stat().st_mtime for f in deps)
+        out.append(f'<div class="prods">{_card("Trailer", th(tr), u, acc, none="No link yet", note="Kav gives it a link on its next turn.", stale=tr_stale)}</div>')
         if ready:
+            out.append(ask("Rebuild the trailer", "trailer rebuild"))
             out.append(ask("Change the trailer", "trailer", field="What should change? e.g. use panel 7, a shorter line"))
     elif ready:
         out.append('<p class="none">Not made yet.</p>' + ask("Make the trailer", "trailer"))
