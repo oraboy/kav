@@ -347,30 +347,58 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None):
     ready = [d for d in chapters if lettered(d)]
     out = ['<p class="lead">Production turns the drawn story into things people read and share: a phone reader '
            'for each chapter, the brief, a trailer, and Instagram posts.</p>']
+    banner_at = len(out)
     if ready:
-        names = ", ".join(f"chapter {int(d.name[2:4])}" for d in ready)
-        out.append(f'<p class="interim">Ready to produce: {names} {"is" if len(ready) == 1 else "are"} drawn and '
-                   'lettered, so the readers can be built. Tap a button below, then write anything in the chat with '
-                   'Kav (even just "go"). Or type the command shown.</p>')
+        out.append("")  # filled in once the readers are known
     else:
         out.append('<p class="interim">Nothing to produce yet. Production opens up once a chapter is drawn and '
                    'lettered on the Panels tab.</p>')
-    # readers
-    rows = []
+    # readers: every built reader opens from here; its state says who can see it
+    names = {"story": "Swipe reader", "comic": "Comic reader", "reader": "Reader", "classic": "Classic reader",
+             "carousel": "Carousel", "site": "Site", "published": "Published", "instagram": "Instagram"}
+    access = (re.search(r"(?im)^-\s*Access:\s*(owner-only|private|shared|public)", state) or [None, "private"])[1].lower()
+    who = {"public": "public: anyone with the link", "shared": "shared with the people you chose"}.get(
+        access, "private: only you can open them until you share them")
+    rows, unpublished, published = [], [], []
     for d in chapters:
         ch = d.name
         urls = links_in(state, rf"\b{ch}\b") + links_in(read(d / "chapter-state.md"))
-        local = (d / "pages" / "reader-story.html").is_file()
-        cells = "".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(lbl)} ↗</a>' for lbl, u in urls
-                        if lbl in ("classic", "carousel", "story", "comic", "reader", "site", "published", "instagram"))
-        rows.append(f'<li><b>Chapter {int(ch[2:4])}</b> ' + (cells or (
-            '<span class="none">readers built, not published yet</span>' if local else
-            '<span class="none">ready for its readers</span>' if d in ready else
-            '<span class="none">not drawn yet</span>')) + "</li>")
-    out.append('<h3>Readers</h3><p class="meta">A phone reader for each drawn chapter, published to a link you can '
-               'share.</p>' + (f'<ul class="readers-list">{"".join(rows)}</ul>' if rows else ""))
+        built = [f for f in ("reader-story.html", "reader-comic.html") if (d / "pages" / f).is_file()]
+        links = "".join(f'<a class="rd" href="{esc(u)}" target="_blank" rel="noopener">{esc(names[lbl])} ↗</a>'
+                        for lbl, u in urls if lbl in names)
+        if links:
+            published.append(d)
+            body = links + f'<span class="meta">{esc(who)}</span>'
+        elif built:
+            unpublished.append(d)
+            body = ('<span class="none">Built on your computer, not on the Story Tool yet.</span>'
+                    + "".join(cmdbox(f"open stories/{slug}/chapters/{ch}/pages/{f}") for f in built))
+        elif d in ready:
+            body = '<span class="none">Ready for its readers.</span>'
+        else:
+            body = '<span class="none">Not drawn yet.</span>'
+        rows.append(f'<li><b>Chapter {int(ch[2:4])}</b> {body}</li>')
+    out.append('<h3>Readers</h3><p class="meta">A swipe reader and a comic reader for each drawn chapter, for the '
+               'phone. Each opens from here as soon as it is built, private to you; sharing is a separate step.</p>'
+               + (f'<ul class="readers-list">{"".join(rows)}</ul>' if rows else ""))
+    if unpublished:
+        out.append(ask("Show the readers here", "readers here"))
+    elif ready:
+        out.append(ask("Rebuild the readers" if published else "Build the readers", "readers"))
     if ready:
-        out.append(ask("Build the readers", "readers"))
+        chn = lambda ds: ", ".join(f"chapter {int(d.name[2:4])}" for d in ds)  # noqa: E731
+        todo = [d for d in ready if d not in published and d not in unpublished]
+        msg = []
+        if published:
+            msg.append(f"The readers for {chn(published)} are ready: open them below.")
+        if unpublished:
+            msg.append(f"The readers for {chn(unpublished)} are built but not on this page yet. "
+                       'Tap "Show the readers here".')
+        if todo:
+            msg.append(f"{chn(todo).capitalize()} {'is' if len(todo) == 1 else 'are'} drawn and lettered, "
+                       "so the readers can be built.")
+        msg.append('After a tap, write anything in the chat with Kav (even just "go"), or type the command shown.')
+        out[banner_at] = f'<p class="interim">{" ".join(msg)}</p>'
     # brief
     brief = sd / "package" / "brief.md"
     brief_url = [u for _, u in links_in(state, r"brief")][-1:]
@@ -438,6 +466,9 @@ ul.checks,ul.edits,ul.notes{list-style:none;margin:0;padding:0}
 ul.checks li,ul.edits li,ul.notes li{font-size:14.5px;line-height:1.5;padding:3px 0}
 ul.checks .mk{color:var(--ready);font-weight:700;margin-inline-end:8px}
 ul.notes li::before{content:"•";margin-inline-end:8px;color:#d98a1f}
+.readers-list{list-style:none;padding:0;margin:6px 0 10px}
+.readers-list li{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.readers-list a.rd{font-weight:600}
 ul.edits li::before{content:"•";margin-inline-end:8px;color:var(--focus)}
 ul.edits li.undone{opacity:.55}
 ul.edits details{display:inline}

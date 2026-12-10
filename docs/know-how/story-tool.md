@@ -97,7 +97,7 @@ It appends the line to `stories/<slug>/status.jsonl` (shown when the page is nex
 
 ## The Production tab
 
-The Production tab says what Production makes, what is ready now ("chapter 1 is drawn and lettered"), and has a button for each job: build the readers, write the brief, build the trailer, post to Instagram, how the posts did. A tap saves `{kind: "produce", value: "readers" | "brief" | "trailer" | "post" | "numbers"}` to `picks`, or copies `/kav-produce <part>` where there is no db. Handle it as `/kav-produce <part>` on the author's next message (hard rule 2b), and mark it `done`.
+The Production tab says what Production makes, what is ready now ("chapter 1 is drawn and lettered"), and has a button for each job: build the readers, write the brief, build the trailer, post to Instagram, how the posts did. A tap saves `{kind: "produce", value: "readers" | "readers here" | "brief" | "trailer" | "post" | "numbers"}` to `picks`, or copies `/kav-produce <part>` where there is no db. Every built reader opens from this tab: published ones as links (private to the author until they share), built-but-unpublished ones with the command to open them on the computer and a "Show the readers here" button (`readers here`: publish them privately). Handle a tap as `/kav-produce <part>` on the author's next message (hard rule 2b), and mark it `done`.
 
 ## The commands on the Story Tool
 

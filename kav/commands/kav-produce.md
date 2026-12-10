@@ -16,7 +16,7 @@ Production is the story page's tab for readers of the story page. It takes what 
 | `/kav-produce post <chNN [panels]>`, "post this to Instagram" | 3 · Post to Instagram |
 | `/kav-produce numbers [question]`, "how did chapter 2 do" | 4 · What the readers did |
 
-**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `brief`, `trailer`, `post`, `numbers`): run that part as if the author typed it, and mark the pick `done`. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
+**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `readers here`, `brief`, `trailer`, `post`, `numbers`): run that part as if the author typed it, and mark the pick `done`. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
 
 **`/kav-produce` alone:** rebuild the story page, open it on the Production tab (`#produce`), say in one line what is done (brief, readers per chapter, trailer, posts) and offer the next move as up to three choices. Wait for the author.
 
@@ -100,7 +100,7 @@ Every path relative, every font, image, stylesheet and script inside the package
 
 Mark the site **stale** whenever a deployed reader, the brief, a chapter title, chapter art or a navigation link changes.
 
-**In Claude** — publish the readers as artifacts and share the links; the interactive review tools stay the better surface for picking. Readers embed their images, and `build_readers.py` prints each file's size: **one artifact holds about 16 MB**, so publish **one artifact per chapter** rather than the whole book in one page, and dial the art back with `--page-px` / `--slide-px` / `--slide-q` if a chapter comes out over. Publish the contents page as its own artifact and link the chapters from it. **Elsewhere** — any static host (below).
+**In Claude** — a reader that is built is published at once, as a private artifact (only the author can open it, so this needs no question), and shows on the Production tab straight away. Never leave a built reader only as a file on disk: the author cannot find it. Record each link in `story-state.md` → Links as `- chNN story: <url>` and `- chNN comic: <url>` (the Production tab reads those lines), rebuild and republish the Story Tool, and say in one line that the chapter's readers open from the Production tab, private to them. A Production tap `readers here` means readers are built but not published yet: publish them privately the same way. Sharing them with anyone, or making them public, is still the author's separate yes (step 6 above applies), recorded as `- Access: shared | public` under Publishing. Then publish the readers as artifacts and share the links when asked; the interactive review tools stay the better surface for picking. Readers embed their images, and `build_readers.py` prints each file's size: **one artifact holds about 16 MB**, so publish **one artifact per chapter** rather than the whole book in one page, and dial the art back with `--page-px` / `--slide-px` / `--slide-q` if a chapter comes out over. Publish the contents page as its own artifact and link the chapters from it. **Elsewhere** — any static host (below).
 
 The story files are the source of truth on every host. A Site or an artifact is the review handoff, not the book's permanent home.
 
