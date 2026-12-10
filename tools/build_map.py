@@ -834,24 +834,21 @@ def panel_detail(p, idx, total, ids, ch, n):
             needs = [need(PENDING, "Chosen. Kav still has to add the text", None)]
         main_l = thumb(p["lettered"], DETAIL_PX) if p["lettered"] else None
         main_c = thumb(cur_img, DETAIL_PX) if cur_img else None
-        imgs = (f'<img class="pvl" alt="{esc(name)}, lettered" src="{main_l}">' if main_l else "") + \
-               (f'<img class="pvc" alt="{esc(name)}, without lettering" src="{main_c}"{" hidden" if main_l else ""}>' if main_c else "")
+        where_txt = f"{name} of {total}, chapter {int(n)}"
+        imgs = (f'<img class="pvl" alt="{esc(where_txt)}, lettered" src="{main_l}">' if main_l else "") + \
+               (f'<img class="pvc" alt="{esc(where_txt)}, without lettering" src="{main_c}"{" hidden" if main_l else ""}>' if main_c else "")
         toggle = ('<label class="pvtog"><input type="checkbox" class="pvtoggle" checked> Show the lettering</label>'
                   if main_l and main_c else "")
         alt = ""
         if alt_img:
             alt = (f'<h4>The other option</h4><div class="pvalt"><img alt="The other option" src="{thumb(alt_img, 260)}">'
                    f'<div><p dir="auto"><b>Option {esc(alt_opt)}:</b> {esc(idea(alt_opt))}</p>'
-                   f'<p class="alt">To switch, tap "Use this one". Kav letters it and puts it on the page.</p>'
-                   + pick_buttons([("Use this one", "panel", f"{where} use {alt_opt}", f"{cmd} use {alt_opt} for {pid}")])
+                   + pick_buttons([("use the other option", "panel", f"{where} use {alt_opt}", f"{cmd} use {alt_opt} for {pid}")])
                    + "</div></div>")
         elif alt_opt and idea(alt_opt):
             alt = (f'<h4>The other option</h4><p dir="auto"><b>Alternative option:</b> {esc(idea(alt_opt))}</p>'
-                   f'<p class="alt">Not drawn yet. Tap "Draw it" and it shows here, beside this one, for you to choose.</p>'
-                   + pick_buttons([("Draw it", "panel", f"{where} draw {alt_opt}", f"{cmd} draw the other option for {pid}")]))
-        reroll = ('<h4>Re-roll</h4><p class="alt">Say what to change, and Kav draws this panel again.</p>'
-                  + pick_buttons([("Re-roll", "panel", f"{where} reroll:", f"{cmd} reroll {pid}:")],
-                                 field="What should change? e.g. closer on his face, no smile"))
+                   + pick_buttons([("draw the other option", "panel", f"{where} draw {alt_opt}", f"{cmd} draw the other option for {pid}")]))
+        reroll = '<p class="howto">\U0001F4AC To draw it again, comment on the picture with the change, e.g. \u201ccloser on his face\u201d.</p>'
         extra = nav + f'<div class="imgs pvbig">{imgs}</div>{toggle}' + alt + reroll
     elif tk:
         face = tk[min(tk)]
@@ -895,7 +892,7 @@ def chapter_view(sd, ch_piece):
     status = ""
     if ch_piece["needs"]:
         nd = ch_piece["needs"][0]
-        status = f'<div class="hint"><span>{esc(nd["text"])}</span>{cmdbox(nd["cmd"]) if nd["cmd"] else ""}</div>'
+        status = f'<p class="meta">{esc(nd["text"])}</p>'
     reads = "".join(f'<a class="rd" href="{esc(u)}" target="_blank" rel="noopener">{esc(READ_LABELS.get(l, l))}</a>'
                     for l, u in ch_piece["links"])
     drawn = sum(1 for p in flat if p.get("state") == "done")
@@ -910,7 +907,8 @@ def chapter_view(sd, ch_piece):
                 pc = by_id[f"{ch}-{p['pid']}"]
                 src = thumb(pc["face"], 900) if pc["face"] else None
                 num = flat.index(p) + 1
-                inner = f'<img alt="" src="{src}">' if src else f'<span class="num" aria-hidden="true">{num}</span>'
+                inner = (f'<img alt="Panel {num} of {len(flat)}, chapter {int(n)}" src="{src}">' if src
+                         else f'<span class="num" aria-hidden="true">{num}</span>')
                 wait = pc["needs"] and pc["needs"][0]["reason"] == "Waiting for your pick"
                 drawing = p.get("state") == "drawing" and not src
                 badge = ('<span class="dot"></span><span class="tag" dir="ltr">Your pick</span>' if wait else
@@ -995,7 +993,7 @@ def cost_tab(sd):
     return (f'<section><h2>Cost</h2><div class="kpis"><div class="kpi"><span class="kv">{money(total)}</span><span class="kl">Spent so far</span></div>'
             f'<div class="kpi"><span class="kv">{len(ok)}</span><span class="kl">Images</span></div>'
             f'<div class="kpi"><span class="kv">{money(total / len(ok))}</span><span class="kl">Average per image</span></div></div>'
-            f'<p class="hint">A log of all image generations for this story{(". " + " ".join(notes)) if notes else ""}</p>'
+            + (f'<p class="hint">{" ".join(notes)}</p>' if notes else "")
             + table("By step", by_step, lambda k: k)
             + table("By item", by_item, lambda k: f"{k[0]} · {k[1]}")
             + table("By model", by_model, lambda k: names.get(k, k))
@@ -1003,6 +1001,56 @@ def cost_tab(sd):
 
 
 # --- page ----------------------------------------------------------------------
+
+def tips_html(items, title="What you can ask Kav here"):
+    """A folded list of what the author can say to Kav: (what it does, what to write)."""
+    rows = "".join(f'<li><span>{esc(t)}</span>{cmdbox(c) if c else ""}</li>' for t, c in items)
+    return f'<details class="tips"><summary>{esc(title)}</summary><ul>{rows}</ul></details>'
+
+
+STEP = {"story": "Your story, and Kav's read of it: the curve, who wants what, and the review.",
+        "storyboard": "Each chapter as scenes, one panel each.",
+        "style": "The look of the book, and how the lettering looks.",
+        "cast": "The characters, places and objects, each with the pictures that keep them the same in every panel.",
+        "panels": "The comic itself, page by page. Click a panel to see it large.",
+        "produce": "Package and share your story here.",
+        "cost": "A log of all image generations for this story.",
+        "notes": "Ideas for later, by you or Kav."}
+
+
+def tab_tips(k, slug):
+    T = {
+        "story": [("Start or change the story", f"/kav-story {slug}"),
+                  ("Take back one of Kav's edits", "undo R003"),
+                  ("See the other way to fix it", "other option for R003"),
+                  ("Change any line: comment on it, or say it", "change the intention to …")],
+        "storyboard": [("Approve the board and go on", "approve"),
+                       ("Change a scene: comment on it, or say it", "scene 3: make it night"),
+                       ("Let Kav draw the whole chapter without stopping", "run with it"),
+                       ("Storyboard the next chapter", f"/kav-story {slug} ch02")],
+        "style": [("Pick or add a look (Kav asks: add it, or replace the old one)", "/kav-style <name>"),
+                  ("Use a look you see here: comment on it", "use this look"),
+                  ("Set the lettering: captions, balloons, colours, borders", "/kav-lettering <how it should look>"),
+                  ("See a sample scene in the look", "/kav-style <name> sample")],
+        "cast": [("Add someone, a place or an object", "/kav-cast <name>"),
+                 ("Change a picture: comment on it, or say it", "/kav-cast <name> change: older, shorter hair"),
+                 ("Draw them again from a new description", "/kav-cast <name> new prompt: …"),
+                 ("Approve a character sheet", "/kav-cast <name> approve")],
+        "panels": [("Draw a chapter", "/kav-panels <NN>"),
+                   ("Pick an option: comment on the picture", "A or B"),
+                   ("Go on panel by panel, or let Kav finish the chapter", "next panel · run with it"),
+                   ("Draw a panel again: comment on it with the change", "re-roll: closer on his face"),
+                   ("Switch to the other option, or draw it", "use the other option · draw the other option"),
+                   ("Change the lettering style", "/kav-lettering <how it should look>")],
+        "produce": [("Make or remake the readers", "/kav-produce readers"),
+                    ("Change the trailer", "trailer: use panel 7, a shorter line"),
+                    ("Post to Instagram", "/kav-produce post"),
+                    ("See how the posts did", "/kav-produce numbers")],
+        "cost": [("Ask about the spend", "how much did chapter 1 cost?")],
+        "notes": [("Add an idea", "/kav-note <idea>")],
+    }
+    return tips_html(T.get(k, [])) if k in T else ""
+
 
 def hints(slug):
     return {"cast": ("To add someone", "/kav-cast <name>"),
@@ -1086,6 +1134,12 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pcell .tag .spark{width:13px;height:13px}
 .chap h2 .count{font-family:var(--body);font-size:14px;font-weight:400;color:var(--soft);margin-inline-start:12px}
 .coming p{font-size:15px;line-height:1.55;margin:6px 0}
+.howto{font-size:14px;color:var(--soft);margin:8px 0;unicode-bidi:plaintext}
+.steplead{font-size:17px;margin:4px 0 8px;color:var(--ink)}
+details.tips{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:6px 0 16px}
+details.tips summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--soft)}
+details.tips ul{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:6px}
+details.tips li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
 .reqs{background:#fff4d6;color:#5a4300;border-radius:8px;padding:8px 14px;margin:0 0 12px}.reqs h4{color:#5a4300}
 .topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0 -6px;font-size:13px;color:var(--soft)}
@@ -1227,7 +1281,7 @@ LIVE_JS = """
     document.querySelectorAll('.pcell').forEach(c=>{
       const id=c.dataset.id;let tag=null;
       if(id===drawing&&!c.querySelector('img')&&!c.classList.contains('drawing')){tag=spark+'Drawing…'}
-      else if(landed.has(id)&&c.classList.contains('empty')){tag='Drawn · Refresh to see it'}
+      else if(landed.has(id)&&c.classList.contains('empty')){tag='Drawn'}
       if(tag){c.classList.add('livedraw');c.insertAdjacentHTML('beforeend','<span class="tag live livetag" dir="ltr">'+tag+'</span>')}
     });
   }
@@ -1351,14 +1405,14 @@ def esc(s):
 
 
 def pick_buttons(items, field=None):
-    """One tap answers Kav: the Story Tool saves the pick for Kav (Claude), or copies the command elsewhere.
-    items: (label, kind, value, cmd). With a field, its text is added to the value and the command."""
-    return ('<div class="todo pickbox">'
-            + (f'<input class="pickin" type="text" dir="auto" placeholder="{esc(field)}">' if field else "")
-            + '<div class="pickrow">'
-            + "".join(f'<button class="pickbtn" type="button" data-kind="{esc(k)}" data-value="{esc(v)}" '
-                      f'data-cmd="{esc(c)}">{esc(lbl)}</button>' for lbl, k, v, c in items)
-            + '</div><p class="pickmsg" dir="auto" aria-live="polite"></p></div>')
+    """What the author can tell Kav here. No buttons: the author comments on the picture (Claude's
+    artifact comments), which reaches Kav with the spot it was made on. items: (label, kind, value,
+    cmd); only the labels are shown, as examples of what to write."""
+    ex = [lbl for lbl, *_ in items if lbl]
+    say = " or ".join(f"\u201c{esc(x)}\u201d" for x in ex[:3])
+    if field:
+        say = (say + ", " if say else "") + "or say what should change"
+    return f'<p class="howto">\U0001F4AC Comment on the picture to tell Kav{": " + say if say else ""}.</p>'
 
 
 def pick_button(kind, value, cmd, label="Use this look"):
@@ -1470,17 +1524,17 @@ def detail(p):
         parts.append(f'<h4>Description</h4><div class="about">{rows}</div><button class="more" type="button">Read more</button>')
     if p["needs"] or p["extras"]:
         todo = []
+        cmds = []
         for n in p["needs"]:
-            todo.append(f'<p dir="auto">{esc(n["text"])}</p>' + (cmdbox(n["cmd"]) if n["cmd"] else ""))
-            for alt in n["alts"]:
-                if alt:
-                    todo.append(f'<p class="alt">{esc(alt[0])}</p>' + (cmdbox(alt[1]) if alt[1] else ""))
-        if p["needs"] and p["extras"] and p["row"] in ("cast", "location", "object"):
-            todo.append('<h4 class="sub">Change the picture</h4>')
-        for text, cmd in p["extras"]:
-            todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
-        head = "To do" if p["needs"] else ("Change the picture" if p["row"] in ("cast", "location", "object") else "Optional")
-        parts.append(f'<div class="todo"><h4>{head}</h4>{"".join(todo)}</div>')
+            todo.append(f'<p dir="auto">{esc(n["text"])}</p>')
+            if n["cmd"]:
+                cmds.append((n["text"].split(".")[0], n["cmd"]))
+            cmds += [alt for alt in n["alts"] if alt and alt[1]]
+        cmds += list(p["extras"])
+        if p["needs"]:
+            parts.append(f'<div class="todo"><h4>To do</h4>{"".join(todo)}</div>')
+        if cmds:
+            parts.append(tips_html(cmds, "What you can ask Kav"))
     panel_row = p["row"] == "play" or p["row"].startswith("panels-")
     gens_title = ("Waiting for your pick" if p.get("labels") else "The panel") if panel_row else "Made by Kav"
     order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
@@ -1547,7 +1601,7 @@ def main():
     labels = dict(ROWS + [("play", "Playground")])
 
     def section(k, label=None):
-        return (f'<section><h2>{label or labels[k]}</h2><div class="hint"><span>{esc(hint[k][0])}</span>{cmdbox(hint[k][1])}</div>'
+        return (f'<section><h2>{label or labels[k]}</h2>'
                 + (f'<div class="grid">{"".join(tile(p) for p in rows[k])}</div>' if rows[k] else '<p class="none">None yet</p>')
                 + "</section>")
 
@@ -1569,7 +1623,8 @@ def main():
             ("panels", "Panels", panels),
             ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons, thumb)),
             ("cost", "Cost", cost_tab(sd))]
-    tabs = [(k, tl.get(k, lbl), body) for k, lbl, body in tabs if body is not None]
+    tabs = [(k, tl.get(k, lbl), f'<p class="steplead">{esc(STEP.get(k, ""))}</p>{tab_tips(k, slug)}' + body)
+            for k, lbl, body in tabs if body is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)
     global DETAIL_PX
     status_lines = []
@@ -1600,15 +1655,15 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en
             f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
     d = ""  # the interface reads left to right; story text carries its own direction (dir="auto")
     panes = "".join(f'<div id="tab-{k}" class="tabpanel" role="tabpanel"{d if k in ("story", "storyboard") else ""} hidden>{body}</div>' for k, _, body in tabs)
-    panes += f'<div id="tab-notes" role="tabpanel" hidden>{ideas_html}</div>'
+    panes += (f'<div id="tab-notes" role="tabpanel" hidden><p class="steplead">{esc(STEP["notes"])}</p>'
+              f'{tab_tips("notes", "")}{ideas_html}</div>')
     details = "".join(detail(p) for ps in rows.values() for p in ps)
     return f"""<meta charset="utf-8">
 <title>{esc(title)} · Story Tool</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">
 <style>{CSS}{story_page.CSS}{ideas_css}</style>
 <!--body--><div class="wrap"><div class="topbar"><span class="stamp" data-built="{time.strftime('%Y-%m-%dT%H:%M:%S%z')}">Updated {time.strftime('%d %b, %H:%M')}</span>
-<button type="button" id="refresh" class="refresh" title="Load the latest version, and ask Kav to rebuild it from the story files">↻ Refresh</button>
-<span id="refreshmsg" class="stamp" aria-live="polite"></span></div>
+</div>
 <div id="livebar" class="livebar" role="status" aria-live="polite" hidden><div class="now"></div><details class="log"><summary>What Kav did so far</summary><ol></ol></details></div>
 <h1 dir="auto">{esc(title)}</h1>
 <nav class="tabs" role="tablist"{d}>{nav}</nav>

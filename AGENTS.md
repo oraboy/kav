@@ -75,7 +75,7 @@ An author who sees nothing move does not know whether Kav is working, stuck or w
 1. **Before each step, one line on what starts now**, with the count: "Drawing panel 5 of 10: Guy arguing with his computer."
 2. **After each step, one line on what Kav's own check found and what it decided**: "Panel 5 kept: Guy and Nero match their sheets." or "Panel 5: drawing it again, Maya came out with three hands ($0.04)." A redraw always says why and what it costs.
 3. **The same line goes on the Story Tool at the same moment**, live, with `python3 tools/status.py <slug> "<line>" --state drawing|done|redo|step|waiting|idle [--panel chNN-sNpM]` and the db write it prints (`docs/know-how/story-tool.md`, "Live status"). The panel's square shows "Drawing…" while it is drawn.
-4. **Every stop ends with what the author can do now**, as up to three numbered choices or the buttons on the Story Tool, and the same as a `waiting` status line ("Your turn: pick A or B for panel 1"). Never end a turn with only a result.
+4. **Every stop ends with what the author can do now**, as up to three numbered choices (the author answers in the chat or by commenting on the Story Tool), and the same as a `waiting` status line ("Your turn: pick A or B for panel 1"). Never end a turn with only a result.
 5. When the work ends, an `idle` status line ("Chapter 1 drawn: 10 panels") so the Story Tool stops showing Kav as busy.
 
 Lines are short and in the author's terms: panel numbers, names and what we see, never file names or ids.
@@ -121,7 +121,7 @@ Reviewing or breaking down any story material, with or without a command: apply 
 
 **At every gate**, open with the one-line progress header — where the author is in the book — and show the work on their review surface: `docs/know-how/progress.md`, `docs/know-how/review-surfaces.md`.
 
-**The Story Tool** opens beside the chat as soon as a story's first piece lands, and stays current after every change: one tab per part of the work (Story, Storyboard, Style, Cast & Places, Panels, Produce) and a Notes tab where the author drops thoughts any time. Every command opens it on its own tab (`#story`, `#panels`, ...). Read their pinned ideas at every gate, and their picks (`picks`: a look chosen with one tap) at the start of every turn. `docs/know-how/story-tool.md`.
+**The Story Tool** opens beside the chat as soon as a story's first piece lands, and stays current after every change: one tab per part of the work (Story, Storyboard, Style, Cast & Places, Panels, Produce) and a Notes tab where the author drops thoughts any time. Every command opens it on its own tab (`#story`, `#panels`, ...). Read their pinned ideas at every gate, and the comments on the page (and any `picks` from older pages) at the start of every turn. `docs/know-how/story-tool.md`.
 
 ## Tools
 

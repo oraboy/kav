@@ -409,7 +409,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
         return any((d / "pages").glob("p[0-9]*.png")) or any((d / "panels").glob("p[0-9]*-panel[0-9]*.png"))
     ready = [d for d in chapters if lettered(d)]
     plan = chapter_plan(sd)
-    out = ['<p class="lead">Package and share your story here.</p>']
+    out = []
     banner_at = len(out)
     out.append("")
     # readers
@@ -491,7 +491,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     if not ready:
         msg.append("Nothing yet: first draw a chapter on the Panels tab.")
     if ready:
-        msg.append('After a tap, write "go" in the chat.')
+        pass
     out[banner_at] = f'<p class="interim">{" ".join(msg)}</p>'
     return "".join(out)
 
