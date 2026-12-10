@@ -410,19 +410,9 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
         return any((d / "pages").glob("p[0-9]*.png")) or any((d / "panels").glob("p[0-9]*-panel[0-9]*.png"))
     ready = [d for d in chapters if lettered(d)]
     plan = chapter_plan(sd)
-    out = ['<p class="lead">Production turns the drawn story into things people read and share: a phone reader '
-           'for each chapter, a trailer image, and Instagram posts.</p>']
+    out = ['<p class="lead">Package and share your story here.</p>']
     banner_at = len(out)
     out.append("")
-    # one chapter, or the first of more
-    plan_txt = {"single": "This story is one chapter. The readers show no chapter number.",
-                "series": "This story is chapter 1 of more. The readers end with \u201cstay tuned for the next chapter\u201d.",
-                "": "Is this story one chapter, or the first chapter of more? Tap one."}[plan]
-    out.append(f'<p class="meta">{plan_txt}</p>')
-    if buttons:
-        alt = [("It's one chapter", "plan single")] if plan != "single" else []
-        alt += [("More chapters will come", "plan series")] if plan != "series" else []
-        out.append(buttons([(lbl, "produce", v, f"/kav-produce {v}") for lbl, v in alt]))
     # readers
     rows, unpublished, published, todo = [], [], [], []
     for d in chapters:
@@ -490,8 +480,6 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
                    "and it makes the readers.")
     if not ready:
         msg.append("Nothing to produce yet. Production opens up once a chapter is drawn and lettered on the Panels tab.")
-    elif not plan:
-        msg.append("Also tell Kav: is this story one chapter, or the first chapter of more? (buttons below)")
     if ready:
         msg.append('After a tap, write anything in the chat with Kav (even just "go").')
     out[banner_at] = f'<p class="interim">{" ".join(msg)}</p>'
