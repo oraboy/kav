@@ -32,6 +32,7 @@ The prompt names each by index *and* role: *"Image 1 shows <name>: …"*, *"Imag
 - **Wide panels:** put the subject in the centre third; the phone crop keeps only the middle.
 - **Never put story dialogue in the line.** Lettering is post-process.
 - **Name a real surface where the caption goes** ("the dark ceiling above him", "an empty wall"). "Empty dark space above him for a caption" came back as a solid black box (Dec 2026).
+- **No figures of speech in a scene line.** The model draws words literally: "a fiery argument" drew flames, "mid-question" drew a question mark (Dec 2026). Say what is seen: "leaning in, jaw tight, voice raised", "her mouth open on a word, eyebrows up".
 - **One mention per person.** "{Nero}'s hand holds the statuette … {Nero} small behind it" drew two Neros. For a foreground object, name the hand without the character ("a hand holds…") and name the character once, where they stand.
 
 ## Choosing a model

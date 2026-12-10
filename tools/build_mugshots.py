@@ -170,8 +170,17 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
     # full body seen from above twice in a row (Dec 2026), whatever the framing words said, and
     # every view copied that camera; drawn in the look with the style images, the close-up came
     # out right.
-    if (cast_dir() / name / "source.made").exists():
-        seeds = [p for p in seeds if p.name != "source.png"]
+    # The marker may name the Kav-drawn files ("file: source-01.png" lines); an older marker names
+    # none, and then it means this character has no photo of the author's at all. A Kav-drawn seed
+    # is already in some look: seeded from it, a sheet in another look copied the old rendering
+    # (Nero stayed anime in a linocut story, Dec 2026). Leave them out; the description and the
+    # new look draw the close-up.
+    marker = cast_dir() / name / "source.made"
+    if marker.exists():
+        named = set(re.findall(r"(?m)^file:\s*(\S+)", marker.read_text(encoding="utf-8", errors="ignore")))
+        seeds = [p for p in seeds if p.name not in named] if named else []
+        if not seeds:
+            print(f"  {name}: no photo of yours, so the sheet is drawn from the description in this look")
     if not seeds and not who:
         sys.exit(f"{name}: nothing to work from. Put a photo at cast/{name}/source.jpg, "
                  f"or pass --from <image> or --describe '<text>'")
