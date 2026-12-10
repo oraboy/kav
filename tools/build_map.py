@@ -1559,7 +1559,7 @@ def main():
             ("style", "Style", section("style")),
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
-            ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons)),
+            ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons, thumb)),
             ("cost", "Cost", cost_tab(sd))]
     tabs = [(k, tl.get(k, lbl), body) for k, lbl, body in tabs if body is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)

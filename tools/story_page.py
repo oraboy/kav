@@ -334,97 +334,140 @@ def storyboard_tab(sd, slug, cmdbox):
     return "".join(out)
 
 
-def produce_tab(sd, slug, cmdbox, links_in, buttons=None):
-    """The Production tab: what Production makes, what is ready to make now, and one button (or a
-    command to type) for each thing."""
+def _published(state, want):
+    """[(label, url, access)] for Links lines matching `want`: `- ch01 story (public): https://…`.
+    Access is public, shared or private (the default: a new artifact is private to its owner)."""
+    out = []
+    for line in state.splitlines():
+        if not re.search(want, line, re.I):
+            continue
+        m = re.search(r"([A-Za-z][\w-]*)\s*(?:\(([^)]*)\))?\s*:?\s*(https://[^\s)>`\"'·]+)", line)
+        if m:
+            acc = (m.group(2) or "") + " " + line[m.end():]
+            access = "public" if re.search(r"public", acc, re.I) else "shared" if re.search(r"shared", acc, re.I) else "private"
+            out.append((m.group(1).lower(), m.group(3).rstrip(".,"), access))
+    return out
+
+
+ACCESS = {"public": ("Public", "Anyone with the link can read it."),
+          "shared": ("Shared", "The people you shared it with can read it."),
+          "private": ("Private", "Only you can open it.")}
+HOW_TO_PUBLISH = ("To publish: open it, tap Share at the top, and choose who can see it. Kav shows the new status "
+                  "here on its next rebuild (or tap Refresh after your next message).")
+
+
+def _card(label, img, url, access, note="", none="Not on the Story Tool yet"):
+    """One produced thing: a thumbnail you click to open, its link and who can see it."""
+    pic = f'<img alt="" src="{img}">' if img else '<span class="noimg"></span>'
+    if url:
+        name, why = ACCESS[access]
+        return (f'<figure class="prod"><a href="{esc(url)}" target="_blank" rel="noopener">{pic}</a><figcaption>'
+                f'<b>{esc(label)}</b> <span class="acc {access}">{name}</span>'
+                f'<a class="url" href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a>'
+                f'<span class="meta">{why}{"" if access == "public" else " " + HOW_TO_PUBLISH}</span></figcaption></figure>')
+    return (f'<figure class="prod">{pic}<figcaption><b>{esc(label)}</b> <span class="acc none">{esc(none)}</span>'
+            f'{f"<span class=meta>{note}</span>" if note else ""}</figcaption></figure>')
+
+
+def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
+    """The Production tab: the readers and the trailer, each as a thumbnail that opens it, with its
+    link and who can see it; what is ready to make; and one button (or a command) for each job."""
     state = read(sd / "story-state.md") or read(sd / "kickoff-state.md")
-    ask = (lambda label, part: buttons([(label, "produce", part, f"/kav-produce {part}")])) if buttons else \
-          (lambda label, part: cmdbox(f"/kav-produce {part}"))
+    ask = (lambda label, part, field=None: buttons([(label, "produce", part, f"/kav-produce {part}")], field=field)) \
+        if buttons else (lambda label, part, field=None: cmdbox(f"/kav-produce {part}"))
+    th = (lambda f: thumb(f, 520) if f and Path(f).is_file() else None) if thumb else (lambda f: None)
     chapters = sorted(d for d in (sd / "chapters").glob("ch[0-9]*") if d.is_dir()) if (sd / "chapters").is_dir() else []
 
     def lettered(d):
         return any((d / "pages").glob("p[0-9]*.png")) or any((d / "panels").glob("p[0-9]*-panel[0-9]*.png"))
     ready = [d for d in chapters if lettered(d)]
+    plan = (re.search(r"(?im)^\**\s*-?\s*\**Chapters:\**\s*(single|series)", state + "\n" + read(sd / "story.md"))
+            or [None, ""])[1].lower()
     out = ['<p class="lead">Production turns the drawn story into things people read and share: a phone reader '
-           'for each chapter, the brief, a trailer, and Instagram posts.</p>']
+           'for each chapter, a trailer image, and Instagram posts.</p>']
     banner_at = len(out)
-    if ready:
-        out.append("")  # filled in once the readers are known
-    else:
-        out.append('<p class="interim">Nothing to produce yet. Production opens up once a chapter is drawn and '
-                   'lettered on the Panels tab.</p>')
-    # readers: every built reader opens from here; its state says who can see it
-    names = {"story": "Swipe reader", "comic": "Comic reader", "reader": "Reader", "classic": "Classic reader",
-             "carousel": "Carousel", "site": "Site", "published": "Published", "instagram": "Instagram"}
-    access = (re.search(r"(?im)^-\s*Access:\s*(owner-only|private|shared|public)", state) or [None, "private"])[1].lower()
-    who = {"public": "public: anyone with the link", "shared": "shared with the people you chose"}.get(
-        access, "private: only you can open them until you share them")
-    rows, unpublished, published = [], [], []
+    out.append("")
+    # one chapter, or the first of more
+    plan_txt = {"single": "This story is one chapter. The readers show no chapter number.",
+                "series": "This story is chapter 1 of more. The readers end with \u201cstay tuned for the next chapter\u201d.",
+                "": "Is this story one chapter, or the first chapter of more? Tap one."}[plan]
+    out.append(f'<p class="meta">{plan_txt}</p>')
+    if buttons:
+        alt = [("It's one chapter", "plan single")] if plan != "single" else []
+        alt += [("More chapters will come", "plan series")] if plan != "series" else []
+        out.append(buttons([(lbl, "produce", v, f"/kav-produce {v}") for lbl, v in alt]))
+    # readers
+    rows, unpublished, published, todo = [], [], [], []
     for d in chapters:
         ch = d.name
-        urls = links_in(state, rf"\b{ch}\b") + links_in(read(d / "chapter-state.md"))
-        built = [f for f in ("reader-story.html", "reader-comic.html") if (d / "pages" / f).is_file()]
-        links = "".join(f'<a class="rd" href="{esc(u)}" target="_blank" rel="noopener">{esc(names[lbl])} ↗</a>'
-                        for lbl, u in urls if lbl in names)
-        if links:
-            published.append(d)
-            body = links + f'<span class="meta">{esc(who)}</span>'
-        elif built:
-            unpublished.append(d)
-            body = ('<span class="none">Built on your computer, not on the Story Tool yet.</span>'
-                    + "".join(cmdbox(f"open stories/{slug}/chapters/{ch}/pages/{f}") for f in built))
-        elif d in ready:
-            body = '<span class="none">Ready for its readers.</span>'
-        else:
-            body = '<span class="none">Not drawn yet.</span>'
-        rows.append(f'<li><b>Chapter {int(ch[2:4])}</b> {body}</li>')
-    out.append('<h3>Readers</h3><p class="meta">A swipe reader and a comic reader for each drawn chapter, for the '
-               'phone. Each opens from here as soon as it is built, private to you; sharing is a separate step.</p>'
-               + (f'<ul class="readers-list">{"".join(rows)}</ul>' if rows else ""))
+        links = {lbl: (u, acc) for lbl, u, acc in _published(state + "\n" + read(d / "chapter-state.md"), rf"\b{ch}\b")}
+        built = {k: (d / "pages" / f"reader-{k}.html").is_file() for k in ("story", "comic")}
+        car = sorted((d / "pages" / "carousel").glob("*.jpg")) if (d / "pages" / "carousel").is_dir() else []
+        pages = sorted((d / "pages").glob("p[0-9]*.png"))
+        cover = {"story": car[0] if car else (pages[0] if pages else None), "comic": pages[0] if pages else None}
+        if not (built["story"] or built["comic"] or links):
+            if d in ready:
+                todo.append(d)
+                rows.append(f'<h4>Chapter {int(ch[2:4])}</h4><p class="none">Drawn and lettered. The readers are '
+                            'made when you say the panels are good.</p>')
+            else:
+                rows.append(f'<h4>Chapter {int(ch[2:4])}</h4><p class="none">Not drawn yet.</p>')
+            continue
+        (published if any(k in links for k in ("story", "comic")) else unpublished).append(d)
+        cards = "".join(_card(name, th(cover[k]), *(links.get(k, (None, "private"))),
+                              note=f"Built on your computer. Open it there: <code>open stories/{esc(slug)}/chapters/{ch}/pages/reader-{k}.html</code>")
+                        for k, name in (("story", "Swipe reader"), ("comic", "Comic reader")) if built[k] or k in links)
+        head = f"<h4>Chapter {int(ch[2:4])}</h4>" if plan != "single" else ""
+        rows.append(f'{head}<div class="prods">{cards}</div>')
+    out.append('<h3>Readers</h3><p class="meta">A swipe reader and a comic reader, for the phone. Click a picture to '
+               'open it.</p>' + "".join(rows))
     if unpublished:
         out.append(ask("Show the readers here", "readers here"))
+    elif todo:
+        out.append(ask("Make the readers", "readers"))
+    elif published:
+        out.append(ask("Make the readers again", "readers"))
+    # trailer: one image
+    tr = sd / "package" / "trailer.png"
+    tl = _published(state, r"trailer")
+    out.append('<h3>Trailer</h3><p class="meta">One image to post on Instagram and elsewhere: a hero panel, the '
+               'title, a one-liner, and "Made with Kav" at the bottom.</p>')
+    if tr.is_file() or tl:
+        u, acc = (tl[-1][1], tl[-1][2]) if tl else (None, "private")
+        out.append(f'<div class="prods">{_card("Trailer", th(tr), u, acc, none="No link yet", note="Kav gives it a link of its own (private to you) on its next turn, so you can download it or share it.")}</div>')
+        if ready:
+            out.append(ask("Change the trailer", "trailer", field="What should change? e.g. use panel 7, a shorter line"))
     elif ready:
-        out.append(ask("Rebuild the readers" if published else "Build the readers", "readers"))
-    if ready:
-        chn = lambda ds: ", ".join(f"chapter {int(d.name[2:4])}" for d in ds)  # noqa: E731
-        todo = [d for d in ready if d not in published and d not in unpublished]
-        msg = []
-        if published:
-            msg.append(f"The readers for {chn(published)} are ready: open them below.")
-        if unpublished:
-            msg.append(f"The readers for {chn(unpublished)} are built but not on this page yet. "
-                       'Tap "Show the readers here".')
-        if todo:
-            msg.append(f"{chn(todo).capitalize()} {'is' if len(todo) == 1 else 'are'} drawn and lettered, "
-                       "so the readers can be built.")
-        msg.append('After a tap, write anything in the chat with Kav (even just "go"), or type the command shown.')
-        out[banner_at] = f'<p class="interim">{" ".join(msg)}</p>'
-    # brief
-    brief = sd / "package" / "brief.md"
-    brief_url = [u for _, u in links_in(state, r"brief")][-1:]
-    out.append('<h3>The brief</h3><p class="meta">One page about the book: what it is, who it is for, and where '
-               'to read it.</p>' + (
-        f'<p><a href="{esc(brief_url[0])}" target="_blank" rel="noopener">Read the brief ↗</a></p>' if brief_url else
-        ('<p class="none">Written, not published yet.</p>' if brief.is_file() else '<p class="none">Not written yet.</p>')))
-    if ready:
-        out.append(ask("Write the brief" if not brief.is_file() else "Update the brief", "brief"))
-    # trailer
-    trailer = sd / "package" / "trailer.html"
-    out.append('<h3>Trailer</h3><p class="meta">A short deck of the best panels that sells the story, with an '
-               'Instagram carousel cut from it.</p>'
-               + ('<p>Built.</p>' if trailer.is_file() else '<p class="none">Not built yet.</p>'))
-    if ready:
-        out.append(ask("Build the trailer" if not trailer.is_file() else "Rebuild the trailer", "trailer"))
+        out.append('<p class="none">Not made yet.</p>' + ask("Make the trailer", "trailer"))
+    else:
+        out.append('<p class="none">Made once a chapter is drawn.</p>')
     # instagram
     posts = sd / "instagram" / "posts.jsonl"
     n = len([l for l in read(posts).splitlines() if l.strip()])
-    out.append('<h3>Instagram</h3><p class="meta">Post panels or the trailer carousel to your Instagram, then see '
-               'how the posts did.</p>'
+    out.append('<h3>Instagram</h3><p class="meta">Post the trailer or panels to your Instagram, then see how the '
+               'posts did.</p>'
                + (f'<p>{n} post{"s" if n != 1 else ""}.</p>' if n else '<p class="none">Nothing posted yet.</p>'))
     if ready:
         out.append(ask("Post to Instagram", "post"))
     if n:
         out.append(ask("How did the posts do?", "numbers"))
+    # the banner: what is ready, and what to do
+    chn = lambda ds: ", ".join(f"chapter {int(d.name[2:4])}" for d in ds)  # noqa: E731
+    msg = []
+    if published:
+        msg.append(f"The readers for {chn(published)} are on the Story Tool: click a picture to open one.")
+    if unpublished:
+        msg.append(f'The readers for {chn(unpublished)} are built but not on the Story Tool yet. Tap "Show the readers here".')
+    if todo:
+        msg.append(f"{chn(todo).capitalize()} {'is' if len(todo) == 1 else 'are'} drawn. Tell Kav the panels are good, "
+                   "and it makes the readers.")
+    if not ready:
+        msg.append("Nothing to produce yet. Production opens up once a chapter is drawn and lettered on the Panels tab.")
+    elif not plan:
+        msg.append("Also tell Kav: is this story one chapter, or the first chapter of more? (buttons below)")
+    if ready:
+        msg.append('After a tap, write anything in the chat with Kav (even just "go").')
+    out[banner_at] = f'<p class="interim">{" ".join(msg)}</p>'
     out.append('<p class="alt">You can also type <code>/kav-produce</code> in the chat, and Kav says what is '
                'ready and asks what to make.</p>')
     return "".join(out)
@@ -466,6 +509,14 @@ ul.checks,ul.edits,ul.notes{list-style:none;margin:0;padding:0}
 ul.checks li,ul.edits li,ul.notes li{font-size:14.5px;line-height:1.5;padding:3px 0}
 ul.checks .mk{color:var(--ready);font-weight:700;margin-inline-end:8px}
 ul.notes li::before{content:"•";margin-inline-end:8px;color:#d98a1f}
+.prods{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0 12px}
+figure.prod{margin:0;width:260px;background:var(--surface);border-radius:12px;overflow:hidden}
+figure.prod img,figure.prod .noimg{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#2a2f38}
+figure.prod figcaption{padding:10px 12px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+figure.prod .url,figure.prod code{font-size:12px;word-break:break-all}
+.acc{display:inline-block;width:max-content;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--line);color:var(--soft)}
+.acc.public{background:var(--ready);color:#fff}.acc.private{background:#dfe6f5;color:#2b4a8a}.acc.shared{background:#f3e2c2;color:#6a4a10}
+.tabpanel h4{margin:14px 0 4px;font-size:16px}
 .readers-list{list-style:none;padding:0;margin:6px 0 10px}
 .readers-list li{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .readers-list a.rd{font-weight:600}

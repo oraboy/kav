@@ -280,12 +280,12 @@ Then the chapter. Save to `cold-reads/<date>-pages.md`; update the ledger and `s
 
 Adding a beat at this stage costs images. Make the cheaper version — a caption or a line on an existing panel — one of the two fixes where it honestly solves the issue: worse craft, real money saved, their call.
 
-**GATE on the chapter:** the author reads it end to end in a reader. Before locking, check the Story Tool (`picks` with `done: false` for this chapter, notes, and comments on the page): if anything is waiting, a chapter is not locked, whatever the author's last word was. List what is waiting and ask whether to do those first or lock now. On lock:
+**GATE on the chapter:** the author reads it end to end in a reader. Before locking, check the Story Tool (`picks` with `done: false` for this chapter, notes, and comments on the page): if anything is waiting, a chapter is not locked, whatever the author's last word was. List what is waiting and ask whether to do those first or lock now. **When the author says the panels are good**, make the chapter's readers at once, without asking (`/kav-produce`, Part 1, "When the panels are good"): build both readers, publish them privately in Claude, and show them on the Production tab with their thumbnails and links. Before the story's first readers, ask once whether the story is one chapter or chapter 1 of more (`**Chapters:** single | series`). On lock:
 - Update the chapter's rows in `story-state.md`, including its approvals — mark it **on inertia** if the yes came back without comment, and list the defaults that rode along
 - Close the `reader-ledger.md` rows this chapter paid; carry the rest forward as OPEN
 - Append this chapter's events to the locations' History
 - Log unpaid guns and open questions for the next chapter
-- Offer to update the trailer (`/kav-produce trailer`) so its chapter slide links into the readers
+- Offer the trailer image (`/kav-produce trailer`) if the story has none yet
 
 ## One panel — a scene and its text, into a lettered panel
 

@@ -1,38 +1,41 @@
 ---
 name: kav-produce
-description: The Production tab — everything that takes a drawn story to readers. Build and publish the readers for every drawn chapter and the brief, close the book, build the trailer deck and its Instagram carousel, post panels to the author's Instagram, and read how the posts did. Use when the author types /kav-produce [readers|brief|trailer|post|numbers], says "publish the story", "put it online", "build the readers", "share it", "the trailer", "post this to Instagram", "how did chapter 2 do", "what are readers saying", or the book is finished.
-argument-hint: "[readers | brief | trailer | post <chNN [panels]> | numbers [question]] [--story <slug>]"
+description: The Production tab — everything that takes a drawn story to readers. Build the readers for every drawn chapter (made as soon as the author says the panels are good, shown on the Production tab with thumbnails, links and who can see them), close the book, make the trailer (one social-size image), post to the author's Instagram, and read how the posts did. Use when the author types /kav-produce [readers|trailer|post|numbers], says "publish the story", "put it online", "build the readers", "share it", "the trailer", "post this to Instagram", "how did chapter 2 do", "what are readers saying", or the book is finished.
+argument-hint: "[readers | trailer | post <chNN [panels]> | numbers [question]] [--story <slug>]"
 ---
 
-# /kav-produce — the Production tab: readers, brief, trailer, Instagram
+# /kav-produce — the Production tab: readers, trailer, Instagram
 
 Production is the story page's tab for readers of the story page. It takes what is drawn to the people who will read it. Four jobs live here, and the author can ask for any of them at any time:
 
 | Ask | Part |
 |---|---|
-| `/kav-produce readers`, "publish", "put it online", "share it", the book is finished | 1 · Readers, the brief and closing the book |
-| `/kav-produce brief` | 1 · the brief section only |
-| `/kav-produce trailer`, "the slider", "rebuild the slides" | 2 · Trailer |
+| `/kav-produce readers`, "publish", "put it online", "share it", the author says a chapter's panels are good, the book is finished | 1 · Readers and closing the book |
+| `/kav-produce trailer`, "the trailer", "a poster", "something to post" | 2 · Trailer |
 | `/kav-produce post <chNN [panels]>`, "post this to Instagram" | 3 · Post to Instagram |
 | `/kav-produce numbers [question]`, "how did chapter 2 do" | 4 · What the readers did |
 
-**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `readers here`, `brief`, `trailer`, `post`, `numbers`): run that part as if the author typed it, and mark the pick `done`. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
+**A tap on the Production tab** arrives in `picks` as `kind: produce` with the part (`readers`, `readers here`, `trailer` or `trailer <what to change>`, `post`, `numbers`, `plan single`, `plan series`): run that part as if the author typed it, and mark the pick `done`. `plan single` / `plan series` set the story's chapter plan (below) and rebuild the readers if they exist. Narrate long parts step by step, in the chat and as status lines (`AGENTS.md`, "While Kav works").
 
-**`/kav-produce` alone:** rebuild the story page, open it on the Production tab (`#produce`), say in one line what is done (brief, readers per chapter, trailer, posts) and offer the next move as up to three choices. Wait for the author.
+**`/kav-produce` alone:** rebuild the story page, open it on the Production tab (`#produce`), say in one line what is done (readers per chapter, trailer, posts) and offer the next move as up to three choices. Wait for the author.
 
 After any part, rebuild the story page and open it on `#produce`.
 
+**The Production tab shows everything Production made**, as soon as it exists: each reader and the trailer as a thumbnail that opens it, its link, and who can see it (Private, Shared or Public). Kav never leaves a made thing only as a file on the author's computer.
+
+**One chapter, or the first of more? Ask once per story**, before the first readers are built, unless `story-state.md` already says: "Is this story one chapter, or chapter 1 of more to come?" Record it as `**Chapters:** single` or `**Chapters:** series` in `story-state.md`. It changes the readers: **single** shows no chapter number anywhere (no "ch01", no "Chapter 1"); **series** labels the chapter in the book's language ("פרק 1", "Chapter 1") and ends on a final page, "Stay tuned for chapter 2" in the book's language. `build_readers.py` reads the line itself (`--plan` overrides).
+
 The rest of this file was four commands in Kav 1.x: `/kav-produce readers`, `/kav-produce trailer`, `/kav-produce post` and `/kav-produce numbers`. Where a part below names one of those, it means that part of `/kav-produce`.
 
-## Part 1 · Readers, the brief and closing the book
+## Part 1 · Readers and closing the book
 
 ### 1 · Inventory
 
 List `stories/<slug>/chapters/ch*/`. A chapter is **publishable** when `pages/layout.json` exists and every panel in it has a lettered `panels/pNN-panelK.png` (the chapter's Panels and Lettering done in `story-state.md`). Show the author the list: publishable, in progress, not started. Only publishable chapters get readers.
 
-### 1b · The brief → `package/brief.md`
+### When the panels are good, the readers are made
 
-If the story has no brief yet, write one before building: the story in a page, for readers. The pitch line, a short synopsis that gestures and withholds (never the ending), the main characters with their one-line summaries, and the look. Take it from `story.md`, the cast cards and `style/style.md`; quote the author's own words where they fit. Show it to the author and take their edits. It becomes `brief.html` on the site.
+When the author approves a chapter's panels ("the panels are good", "approve", "lock" on `/kav-panels`), make that chapter's readers right away, without asking: assemble the pages if needed, build both readers, and in Claude publish each as a private artifact (only the author can open it) and record the links. Then rebuild the Story Tool and say in one line that the readers open from the Production tab. Making a private link is not sharing; making them public stays the author's own step.
 
 ### 2 · Build and link
 
@@ -41,7 +44,7 @@ Decide the output folder with the author. Default: in place, `stories/<slug>/cha
 For each publishable chapter in order (make sure `pages/` and `carousel/` are current — `python3 tools/assemble.py chapters/chNN/pages/layout.json` if the lettering changed):
 
 ```
-python3 tools/build_readers.py --story <slug> --chapters chNN --title "<chapter title>" --out <dir>/chNN \
+python3 tools/build_readers.py --story <slug> --chapters chNN --title "<story title>" --out <dir>/chNN \
   --next "<next chapter title>" \
   --next-story-url ../chMM/reader-story.html \
   --next-pages-url ../chMM/reader-comic.html \
@@ -70,7 +73,6 @@ stories/<slug>/site/
   .openai/hosting.json        {"project_id": "<id>", "static": {"directory": "dist"}}
   dist/
     index.html                contents page
-    brief.html                the story brief
     chapter-art/chNN.jpg      one representative panel per chapter
     chNN/reader-story.html    swipe reader
     chNN/reader-comic.html    page reader
@@ -80,9 +82,9 @@ The Story Tool is not part of this Site: it's a working tool, not the book, and 
 
 Every path relative, every font, image, stylesheet and script inside the package. Nothing may point at a source tree or a localhost port.
 
-2. **The contents page** carries: the title, a one-sentence premise, a link to the brief and storyboard, and per chapter a representative panel, the number and title, and **both** links — swipe reader and comic reader. Say plainly that it is a work in progress.
+2. **The contents page** carries: the title, a one-sentence premise, the trailer image, and per chapter a representative panel, the number and title, and **both** links — swipe reader and comic reader. Say plainly that it is a work in progress.
 3. **Readers:** build every publishable chapter, keep next/previous working in the same mode, link each reader home. Give the author the comic-reader link as well as the story one without being asked.
-4. **Mobile is the point:** single column, no horizontal overflow, tappable controls, type that doesn't clip, lazy-loaded art after the first chapter, alt text on every image. **Check at phone width and click through**: home → brief, home → swipe, home → comic, reader → next and previous chapter, reader → home. A build that only works on a desktop is not done.
+4. **Mobile is the point:** single column, no horizontal overflow, tappable controls, type that doesn't clip, lazy-loaded art after the first chapter, alt text on every image. **Check at phone width and click through**: home → swipe, home → comic, reader → next and previous chapter, reader → home. A build that only works on a desktop is not done.
 5. **Deploy** with the `sites-building` and `sites-hosting` skills: register the Site once, keep the `project_id`, deploy **owner-only**, wait for success, and give back the URL as the deliverable. Later updates deploy a new version of the same Site — never a new Site per chapter.
 6. **Access is a separate decision, every time.** Deploying privately is not sharing. Sharing with named people, and making it public, are each their own explicit yes. Say so rather than assuming an owner-only deployment is visible to a friend.
 7. **Record it** in `story-state.md`:
@@ -98,7 +100,7 @@ Every path relative, every font, image, stylesheet and script inside the package
 - Package path: stories/<slug>/site/dist/
 ```
 
-Mark the site **stale** whenever a deployed reader, the brief, a chapter title, chapter art or a navigation link changes.
+Mark the site **stale** whenever a deployed reader, the trailer, a chapter title, chapter art or a navigation link changes.
 
 **In Claude** — a reader that is built is published at once, as a private artifact (only the author can open it, so this needs no question), and shows on the Production tab straight away. Never leave a built reader only as a file on disk: the author cannot find it. Record each link in `story-state.md` → Links as `- chNN story: <url>` and `- chNN comic: <url>` (the Production tab reads those lines), rebuild and republish the Story Tool, and say in one line that the chapter's readers open from the Production tab, private to them. A Production tap `readers here` means readers are built but not published yet: publish them privately the same way. Sharing them with anyone, or making them public, is still the author's separate yes (step 6 above applies), recorded as `- Access: shared | public` under Publishing. Then publish the readers as artifacts and share the links when asked; the interactive review tools stay the better surface for picking. Readers embed their images, and `build_readers.py` prints each file's size: **one artifact holds about 16 MB**, so publish **one artifact per chapter** rather than the whole book in one page, and dial the art back with `--page-px` / `--slide-px` / `--slide-q` if a chapter comes out over. Publish the contents page as its own artifact and link the chapters from it. **Elsewhere** — any static host (below).
 
@@ -122,7 +124,7 @@ Ask the author, once per story: which surfaces; for a site, where it's hosted an
 
 When the last chapter is published, say so plainly — the book is finished, here is the whole thing in one link — and update `story-state.md`'s Progress to **Done**.
 
-**Offer the whole-book cold read** (`/kav-panels coldread book`): two fresh readers, every chapter in one pass, nothing but the title, chapter titles and pages. It is the only read that sees the arc — whether the curve's turns reached the page, which questions the reader carried for five chapters, what the ending pays. It costs a few minutes and no images, and it tells the author how the finished book actually reads to someone who never saw the brief. Offer it once; it's theirs to take.
+**Offer the whole-book cold read** (`/kav-panels coldread book`): two fresh readers, every chapter in one pass, nothing but the title, chapter titles and pages. It is the only read that sees the arc — whether the curve's turns reached the page, which questions the reader carried for five chapters, what the ending pays. It costs a few minutes and no images, and it tells the author how the finished book actually reads to someone who never saw the storyboard. Offer it once; it's theirs to take.
 
 **Report what it cost**, from the story's own ledger:
 
@@ -153,7 +155,7 @@ Then offer every delivery route and let them choose:
 
 Nothing is sent anywhere by Kav. The file is theirs; they send it.
 
-Record every published link (each chapter's readers, the brief) in `story-state.md` (Links) as `classic <url>` / `carousel <url>` / `Book brief: <url>`, then rebuild the Story Tool (`docs/know-how/story-tool.md`) — its chapter and concept squares link straight to them.
+Record every link in `story-state.md` (Links), one per line, with who can see it: `- chNN story (private): <url>`, `- chNN comic (public): <url>`, `- trailer (private): <url>`. The Production tab shows the thumbnail, the link and the status from these lines. **Keep the status true:** on every rebuild, check each artifact's sharing (`get_artifact`: `read` is owner, users, org or public) and update the word in brackets: owner → private, users/org → shared, public → public. Kav cannot change who can see an artifact; the author does it from the artifact's Share menu, and the tab says how.
 
 ### Hard rules
 
@@ -165,51 +167,14 @@ Record every published link (each chapter's readers, the brief) in `story-state.
 
 ## Part 2 · Trailer
 
-A swipeable deck of full-bleed slides, everything in the story's language, nothing that reads like a spec. It sits beside `package/brief.md`: the brief is the page you read, the trailer is the thing you flick through on a phone.
+**The trailer is one image**, sized for posting (Instagram feed 1080×1350 by default; `--size story` for 1080×1920, `--size square`): a hero image, the story's title, a one-liner, and a small "Made with Kav" footer. Everything in the story's language except that footer.
 
-**Register: trailer, not spec.** Every line gestures and withholds. The one-liner never gives away the ending; chapter lines create curiosity, they don't narrate. Reader-facing names are the reader-facing forms. No production details, lanes, packs or internal notes anywhere on it.
+1. **Pick the hero image**: the panel that sells the story best without giving the ending away, usually a striking early or middle panel with the protagonist's face. Use the picked take without lettering (`chapters/chNN/panels/candidates/<id>-<k>.png`). Say which panel and why in one line.
+2. **Write the one-liner**: one sentence that hooks and withholds, in the story's language, from `story.md` (the intention and the obstacle, never the ending). The author's own words win where they wrote a logline.
+3. **Build it:** `python3 tools/trailer_card.py --story <slug> --hero <image> --line "<one-liner>"` → `package/trailer.png`. Look at it: the title and line are readable, no text over a face, nothing clipped.
+4. **Show it** on the Production tab (in Claude, publish it as a private artifact page that shows the image and lets the author download it, and record `- trailer (private): <url>`), and in the chat. A change the author asks for ("use panel 7", "shorter line") is a rebuild, free.
 
-### Where it lives
-
-```
-stories/<slug>/package/trailer.json     the content (the only thing you edit)
-stories/<slug>/package/trailer.html     the built deck
-stories/<slug>/package/slides/slide-NN.png   1080×1920 statics (with --statics)
-```
-
-### Slide order (adapt per story, keep the arc)
-
-1. **Opener** — the story's key image full-bleed, the title as display type, the one-liner.
-2. **Cast divider** — "the characters" in the story language + one breath about who's in it.
-3. **One slide per principal character** — round portrait (the styled `front.png`), name, one line.
-4. **"And also"** — the rest of the world (background cast, places) on one slide: a generated scene with them in it. Text at the top so the action stays visible.
-5. **Contents divider** — a plain table-of-contents slide.
-6. **One slide per chapter** — concept image full-bleed, chapter eyebrow, title, the reader-facing synopsis. A drawn chapter shows two pills: **Story** (filled — one panel per screen) and **Comic** (outlined — full pages), linking to its readers; an undrawn chapter shows a quiet "in progress".
-7. **Closer** — title · place · "coming soon" or dates.
-
-Content goes into `trailer.json` (see `tools/build_trailer.py --help` and the example in `tools/examples/` for the exact schema): title, opener line, cast entries (name, line, image), the "and also" slide, chapters (title, synopsis, image, reader URLs), closer. Images resolve from the story's own folders only — `cast/<name>/<pack>/front.png`, `storyboard/chNN-concept.png`, `style/samples/`.
-
-### Interaction — like a phone story, not a slideshow
-
-Swipe, or tap a side (left third back, the rest forward). Every line is visible the moment its slide is; nothing types, fills or waits. Arrow keys and space move exactly one slide. On desktop the deck is a centred phone column with arrows outside. Reduced motion: no smooth scroll. No "swipe" hint slide. (The builder implements this; check it when verifying.)
-
-### Building
-
-1. Edit `trailer.json` — the author's lines **verbatim** (fix obvious typos, never rephrase). Swapping an image is a storyboard decision; the author picks.
-2. `python3 tools/build_trailer.py --story <slug> --statics` → the deck plus one PNG per slide, rendered from the same page so statics always match the live deck.
-3. **Verify.** Look at every `slides/*.png`: text over faces, clipped titles, wrong images. Open `trailer.html` in a browser and actually swipe/tap/arrow through it with real input — synthetic events miss scroll-snap bugs. Phones: check at ≥500px wide renders, since headless Chrome clamps narrower windows.
-4. Log the rebuild in `story-state.md` (what changed, why) and record the trailer path under Links.
-
-### Sharing
-
-The deck is a single HTML file plus images; it can go on any static host alongside the chapter readers (`/kav-produce readers`). The slide PNGs are an Instagram carousel as-is. **Never post or upload anywhere without asking the author.**
-
-### Hard rules
-
-- Reader-facing only. If a line explains instead of previewing, it doesn't go on a slide.
-- Story-local images only (the linked style pack is the one exception).
-- Statics come from the same build as the live deck — never hand-cropped screenshots.
-- Every text change goes through `trailer.json`, then rebuild. The HTML is never edited by hand.
+Posting it to Instagram is Part 3, on the author's yes. The old swipeable trailer deck (`tools/build_trailer.py`) still works when the author asks for one by name.
 
 ## Part 3 · Post to Instagram
 
