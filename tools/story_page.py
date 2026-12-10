@@ -387,10 +387,10 @@ def _card(label, img, url, access, note="", none="Not live yet", stale=False):
     if url:
         name, why = ACCESS[access]
         return (f'<figure class="prod"><a href="{esc(url)}" target="_blank" rel="noopener">{pic}</a><figcaption>'
-                f'<b>{esc(label)}</b> <span class="acc {access}">{name}</span>'
+                f'<b>{esc(label)}</b> <span class="acc {access}" data-link="{esc(url)}">{name}</span>'
                 + ('<span class="acc stale">Updating</span>' if stale else "")
                 + f'<a class="url" href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a>'
-                f'<span class="meta">{"" if access == "public" else "You can share and make this public in the reader."}</span></figcaption></figure>')
+                f'<span class="meta sharehint"{" hidden" if access == "public" else ""}>You can share and make this public in the reader.</span></figcaption></figure>')
     return (f'<figure class="prod">{pic}<figcaption><b>{esc(label)}</b> <span class="acc none">{esc(none)}</span>'
             f'{f"<span class=meta>{note}</span>" if note else ""}</figcaption></figure>')
 

@@ -1189,6 +1189,14 @@ font-size:40px;line-height:1;color:#fff;border-radius:8px;background:rgba(255,25
 """
 
 LIVE_JS = """
+// Who can see each reader and the trailer: Kav checks the sharing of every link each turn and
+// writes it to the db's `access` collection ({url, access}); the labels follow at once.
+(async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+  const names={public:'Public',shared:'Shared',private:'Private'};
+  db.collection('access').onSnapshot(sn=>{sn.docs.forEach(d=>{const v=d.data()||{};if(!v.url||!names[v.access])return;
+    document.querySelectorAll('.acc[data-link]').forEach(el=>{if(el.dataset.link!==v.url)return;
+      el.textContent=names[v.access];el.className='acc '+v.access;
+      const h=el.closest('figcaption')&&el.closest('figcaption').querySelector('.sharehint');if(h)h.hidden=v.access==='public'})})},()=>{})}catch(e){}})();
 // What Kav is doing now: the latest status lines, from the build (status.jsonl) and live from the
 // db's `status` collection, which Kav writes as it works (tools/status.py). The panel being drawn
 // shows "Drawing…" on its square; a panel that just landed says so until the page is refreshed.

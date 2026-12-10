@@ -161,7 +161,7 @@ Then offer every delivery route and let them choose:
 
 Nothing is sent anywhere by Kav. The file is theirs; they send it.
 
-Record every link in `story-state.md` (Links), one per line, with who can see it: `- chNN story (private): <url>`, `- chNN comic (public): <url>`, `- trailer (private): <url>`. The Production tab shows the thumbnail, the link and the status from these lines. **Keep the status true:** on every rebuild, check each artifact's sharing (`get_artifact`: `read` is owner, users, org or public) and update the word in brackets: owner → private, users/org → shared, public → public. Kav cannot change who can see an artifact; the author does it from the artifact's Share menu, and the tab says how.
+Record every link in `story-state.md` (Links), one per line, with who can see it: `- chNN story (private): <url>`, `- chNN comic (public): <url>`, `- trailer (private): <url>`. The Production tab shows the thumbnail, the link and the status from these lines. **Keep the status true, every turn** (and on a Story Tool Refresh): check each reader's and the trailer's sharing with `get_artifact` (`read` is owner, users, org or public; owner → private, users/org → shared, public → public). When one changed, update the word in brackets in `story-state.md` and write `{url, access}` to the Story Tool's `access` collection with `db_write` (one document per link, e.g. `access/<artifact slug>`; read it first for its version): the label on the open page changes at once, with no republish. The page cannot see another page's sharing by itself, so the label follows the author's change on Kav's next turn. Kav cannot change who can see an artifact; the author does it from the artifact's Share menu, and the tab says how.
 
 ### Hard rules
 
