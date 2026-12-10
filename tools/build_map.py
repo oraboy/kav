@@ -1017,6 +1017,9 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .pcell .req{position:absolute;bottom:8px;inset-inline-end:8px;background:#f0b429;color:#1d2330;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px}
 .reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
 .reqs{background:#fff4d6;color:#5a4300;border-radius:8px;padding:8px 14px;margin:0 0 12px}.reqs h4{color:#5a4300}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0 -6px;font-size:13px;color:var(--soft)}
+.refresh{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.refresh:disabled{opacity:.6}
 .cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;min-width:170px;display:flex;flex-direction:column;gap:4px}.kv{font-family:var(--display);font-size:3em;line-height:1;font-weight:700}.kl{color:var(--soft);font-size:.95em}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
 .opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
 .pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
@@ -1185,6 +1188,20 @@ function showWaiting(){
     const id='ch'+m[1].padStart(2,'0')+'-'+m[2];const what=m[3].replace(/^reroll:\\s*/,'Re-roll: ').replace(/^use ([AB])$/,'Use option $1').replace(/^draw ([AB])$/,'Draw option $1').replace(/^([AB])$/,'Pick $1');
     (waiting[id]=waiting[id]||[]).push(what)});paintWaiting()},()=>{});
 }catch(e){}})();
+// Refresh: load the latest published version now, and ask Kav to rebuild from the story files
+// on its next turn (a picks doc, shown as waiting until Kav marks it done).
+(function(){const b=document.getElementById('refresh'),m=document.getElementById('refreshmsg');if(!b)return;
+  let open=false;
+  (async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+    db.collection('picks').onSnapshot(s=>{open=s.docs.some(d=>{const v=d.data()||{};return v.kind==='refresh'&&!v.done});
+      if(open&&!m.textContent)m.textContent='Rebuild sent to Kav: it happens on your next message.';if(!open&&m.textContent.startsWith('Rebuild sent'))m.textContent=''},()=>{})}catch(e){}})();
+  b.addEventListener('click',async()=>{b.disabled=true;
+    try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+      if(db&&!open){await db.collection('picks').add({kind:'refresh',value:'rebuild',created:new Date().toISOString(),done:false});}
+      m.textContent=db?'Rebuild sent to Kav: it happens on your next message. Loading the latest version…':'Loading the latest version…';}
+    catch(e){m.textContent='Loading the latest version…'}
+    setTimeout(()=>{try{sessionStorage.setItem('kav-tab-before-refresh',location.hash)}catch(e){}location.reload()},700);});
+})();
 function goPanel(id){const t=document.querySelector('.pcell[data-id="'+id+'"],.tile[data-id="'+id+'"]');if(t)t.click()}
 panel.addEventListener('change',e=>{const t=e.target.closest('.pvtoggle');if(!t)return;
   const v=body.querySelector('.pvbig');v.querySelector('.pvl').hidden=!t.checked;v.querySelector('.pvc').hidden=t.checked});
@@ -1460,7 +1477,9 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en
 <title>{esc(title)} · Story Tool</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">
 <style>{CSS}{story_page.CSS}{ideas_css}</style>
-<!--body--><div class="wrap"><h1 dir="auto">{esc(title)}</h1>
+<!--body--><div class="wrap"><div class="topbar"><span class="stamp" data-built="{time.strftime('%Y-%m-%dT%H:%M:%S%z')}">Updated {time.strftime('%d %b, %H:%M')}</span>
+<button type="button" id="refresh" class="refresh" title="Load the latest version, and ask Kav to rebuild it from the story files">↻ Refresh</button>
+<span id="refreshmsg" class="stamp" aria-live="polite"></span></div><h1 dir="auto">{esc(title)}</h1>
 <nav class="tabs" role="tablist"{d}>{nav}</nav>
 {panes}</div>
 <aside id="panel" hidden><div id="panel-body"></div></aside>

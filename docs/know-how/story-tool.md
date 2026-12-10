@@ -35,7 +35,9 @@ Say that once per story. Record the Story Tool's link in `story-state.md` under 
 
 ## When it rebuilds
 
-After anything that changes a piece: a character or location added or changed, photos added or removed, a style locked, the concept or storyboard edited, a chapter moving a step, a chapter or the brief published, a note filed or adopted. Rebuild and republish to the same link, silently. Also rebuild when a session resumes a story.
+After anything that changes a piece: a character or location added or changed, photos added or removed, a style locked, the concept or storyboard edited, a chapter moving a step, a chapter or the brief published, a note filed or adopted. Lettering, a re-roll, a switch of option, a page re-laid out and any image redrawn count too: if a file under the story changed, the Story Tool is stale. Rebuild and republish to the same link, silently, **with `deadline: "now"`** where the publish call takes one, so pages already open move to the new version at once instead of at their next quiet moment. Also rebuild when a session resumes a story.
+
+**The Refresh button** at the top of the Story Tool reloads the page to the latest published version, and saves `{kind: "refresh"}` to `picks`. Treat it like any other request (AGENTS.md hard rule 2b): rebuild from the story files, republish with `deadline: "now"`, mark it `done`, and say in one line that the Story Tool is up to date. The page shows when it was built ("Updated 10 Dec, 17:23") beside the button.
 
 ## Where it lives, per host
 
