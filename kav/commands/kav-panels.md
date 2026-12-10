@@ -189,6 +189,8 @@ Flag what you found and what you did in one line. Never quietly letter a panel w
 
 ## Stage D — Lettering (post-process, never in generation)
 
+**The story's lettering style comes first** (`/kav-lettering`, `style/lettering.json`): its **strategy** decides what goes where (`mix`: narration in captions, speech and thought in balloons; `captions`: everything in captions, dialogue quoted; `balloons`: no captions), its **balloon** shape decides classic balloons with a pointer or plain boxes with none, and `tools/letter.py` applies its colours and borders by itself. A panel in a second lettering style names it in its spec as `"lettering_style": "<name>"`. With no style set, Kav's defaults (mix, classic).
+
 Story text is never generated into the image. **Never letter an unpicked image.** For each picked panel, **look at the image first**, then write `panels/lettering/pNN-panelK.json` and render:
 
 ```

@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""The story's lettering styles: how captions and balloons look, and how the text is split
+between them. Kept in stories/<slug>/style/lettering.json; tools/letter.py reads it for every
+panel of the story.
+
+    python3 tools/lettering_style.py <slug> show
+    python3 tools/lettering_style.py <slug> set <name> '<json>' [--use]   create or change a style
+    python3 tools/lettering_style.py <slug> use <name>                     the story's default style
+    python3 tools/lettering_style.py <slug> remove <name>
+    python3 tools/lettering_style.py <slug> sample [<name>] [--panel <image>] [--lang he]
+
+A style (all keys optional; what is left out keeps Kav's default):
+    {"strategy": "mix" | "captions" | "balloons",
+     "balloon": "classic" | "box",          classic: oval talk, cloud thought, burst shout, with a
+                                             pointer; box: a plain box beside the speaker, no pointer
+     "caption": {"fill": "#fdf6d8", "stroke": "black", "stroke_w": 7, "color": "black",
+                 "font": "'Karantina', sans-serif", "size": 100, "weight": "bold", "radius": 0},
+     "speech":  {...same keys...}, "thought": {..., "dash": "18 10"}, "shout": {...},
+     "note": "one line, in the author's words, of what they asked for"}
+
+Strategy is how Kav writes the lettering: "captions" puts everything in captions (dialogue
+quoted inside them), "balloons" uses no captions (the narration goes into what characters say
+or think), "mix" (default) is narration in captions and speech in balloons.
+
+A story can keep several named styles (a flashback in another style, a narrator's box): the
+lettering spec of a panel names one with "lettering_style"; otherwise the active one is used.
+`sample` letters one panel with a caption, a talk balloon and a thought in the style and writes
+style/lettering-<name>-sample.png, to show the author before any panel is lettered.
+"""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kav_env import REPO  # noqa: E402
+
+KEYS = {"strategy", "balloon", "caption", "speech", "thought", "shout", "note"}
+SAMPLE = {"he": {"caption": "באותו ערב, הכול השתנה.", "speech": "אתה בא?", "thought": "אולי מחר..."},
+          "en": {"caption": "That evening, everything changed.", "speech": "Are you coming?", "thought": "Maybe tomorrow..."}}
+
+
+def path(slug):
+    return REPO / "stories" / slug / "style" / "lettering.json"
+
+
+def load(slug):
+    try:
+        return json.loads(path(slug).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"active": "default", "styles": {}}
+
+
+def save(slug, data):
+    f = path(slug)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def merge(a, b):
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = merge(out.get(k, {}), v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def pick_panel(slug):
+    """A picked, unlettered panel of the story to letter the sample on."""
+    sd = REPO / "stories" / slug
+    for f in sorted((sd / "chapters").glob("ch*/panels/candidates/s*p*-*.png")):
+        return f
+    return None
+
+
+def sample(slug, name, panel, lang):
+    from PIL import Image
+    data = load(slug)
+    name = name or data.get("active") or "default"
+    sd = REPO / "stories" / slug
+    out_dir = sd / "style"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    img = Path(panel) if panel else pick_panel(slug)
+    if not img or not img.is_file():
+        img = out_dir / "lettering-sample-bg.png"
+        Image.new("RGB", (1600, 2000), (196, 200, 208)).save(img)
+    im = Image.open(img)
+    if im.width < 1600 or im.height < 1200:  # small or wide: a 4:5 crop, sized like a real panel
+        side = min(im.width, round(im.height * .8))
+        im = im.crop(((im.width - side) // 2, 0, (im.width - side) // 2 + side, im.height))
+        im = im.convert("RGB").resize((1600, 2000))
+        img = out_dir / "lettering-sample-bg.png"
+        im.save(img)
+    w, h = im.size
+    style = (data.get("styles") or {}).get(name, {})
+    strat = style.get("strategy", "mix")
+    words = SAMPLE.get(lang, SAMPLE["en"])
+    u = w / 1600
+    ov = []
+    if strat != "balloons":
+        ov.append({"type": "caption", "y": round(40 * u), "lang": lang, "lines": [words["caption"]]})
+    if strat != "captions":
+        ov.append({"type": "balloon", "kind": "speech", "cx": round(w * .3), "cy": round(h * .38), "rx": round(300 * u),
+                   "ry": round(150 * u), "tail": [round(w * .42), round(h * .62)], "lang": lang, "lines": [words["speech"]]})
+        ov.append({"type": "balloon", "kind": "thought", "cx": round(w * .7), "cy": round(h * .24), "rx": round(300 * u),
+                   "ry": round(150 * u), "tail": [round(w * .6), round(h * .5)], "lang": lang, "lines": [words["thought"]]})
+    else:
+        ov.append({"type": "caption", "y": round(h - 360 * u), "lang": lang,
+                   "lines": [f"“{words['speech']}”"]})
+    spec = {"story": slug, "panel": str(img.resolve()), "size": [w, h], "lettering_style": name, "overlays": ov}
+    spec_f = out_dir / f"lettering-{name}-sample.json"
+    spec_f.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+    out = out_dir / f"lettering-{name}-sample.png"
+    subprocess.run([sys.executable, str(Path(__file__).with_name("letter.py")), str(spec_f), str(out)], check=True)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("slug")
+    ap.add_argument("action", choices=["show", "set", "use", "remove", "sample"])
+    ap.add_argument("name", nargs="?")
+    ap.add_argument("style", nargs="?", help="for set: the style as JSON (merged into the existing one)")
+    ap.add_argument("--use", action="store_true", help="for set: make it the story's default style")
+    ap.add_argument("--replace", action="store_true", help="for set: replace the style instead of merging")
+    ap.add_argument("--panel", help="for sample: the image to letter (default: a panel of the story)")
+    ap.add_argument("--lang", help="for sample: he, en… (default: story.json lang)")
+    a = ap.parse_args(argv)
+    if not (REPO / "stories" / a.slug).is_dir():
+        sys.exit(f"no story {a.slug}")
+    data = load(a.slug)
+    data.setdefault("styles", {})
+    if a.action == "show":
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return
+    if a.action == "sample":
+        lang = a.lang
+        if not lang:
+            try:
+                lang = json.loads((REPO / "stories" / a.slug / "story.json").read_text(encoding="utf-8")).get("lang", "en")
+            except (OSError, ValueError):
+                lang = "en"
+        print(f"wrote {sample(a.slug, a.name, a.panel, lang)}")
+        return
+    if not a.name:
+        sys.exit("name the style")
+    if a.action == "set":
+        try:
+            new = json.loads(a.style or "{}")
+        except ValueError as e:
+            sys.exit(f"style is not JSON: {e}")
+        bad = set(new) - KEYS
+        if bad:
+            sys.exit(f"unknown keys: {', '.join(sorted(bad))} (allowed: {', '.join(sorted(KEYS))})")
+        if new.get("strategy") not in (None, "mix", "captions", "balloons"):
+            sys.exit("strategy is mix, captions or balloons")
+        if new.get("balloon") not in (None, "classic", "box"):
+            sys.exit("balloon is classic or box")
+        data["styles"][a.name] = new if a.replace else merge(data["styles"].get(a.name, {}), new)
+        if a.use or not data.get("active") or data["active"] not in data["styles"]:
+            data["active"] = a.name
+    elif a.action == "use":
+        if a.name not in data["styles"]:
+            sys.exit(f"no style {a.name}: {', '.join(data['styles']) or 'none yet'}")
+        data["active"] = a.name
+    elif a.action == "remove":
+        data["styles"].pop(a.name, None)
+        if data.get("active") == a.name:
+            data["active"] = next(iter(data["styles"]), "default")
+    save(a.slug, data)
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

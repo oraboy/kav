@@ -111,11 +111,12 @@ When the author types `/kav-<name>` (in Codex: `/prompts:kav-<name>`), or asks f
 | `/kav-style [pack]` · "add these images as a style", "lock the style", "styled mug shots" | `kav/commands/kav-style.md` |
 | `/kav-cast [name]` · add or fix a character, a place or an object; photos of a person, a place or a thing | `kav/commands/kav-cast.md` |
 | `/kav-panels [NN]` · "draw chapter N", "next chapter", "run with it", "picks are in", one scene into a lettered panel, "is this clear", "cold read chapter N" | `kav/commands/kav-panels.md` |
+| `/kav-lettering <how it should look>` · "change the lettering", "no captions", "boxes without pointers" | `kav/commands/kav-lettering.md` |
 | `/kav-note <note>` · "note this", "jot this down", a note pinned on the Story Tool | `kav/commands/kav-note.md` |
 | `/kav-produce [readers\|brief\|trailer\|post\|numbers]` · "publish", "build all the readers", "the brief", "the trailer", "post this to Instagram", "how did chapter N do", "what are readers saying" | `kav/commands/kav-produce.md` |
 | `/kav-update` · "update Kav", "get the latest version" | `kav/commands/kav-update.md` |
 
-Kav 2.0 has eight commands. An author who types a Kav 1.x name gets the new one, said in one line: `/kav-kickoff` → `/kav-story`; `/kav-chapter`, `/kav-panel`, `/kav-review`, `/kav-coldread` → `/kav-panels`; `/kav-character`, `/kav-location`, `/kav-object` → `/kav-cast`; `/kav-visual-style-lock` → `/kav-style`; `/kav-publish`, `/kav-trailer`, `/kav-post`, `/kav-readers` → `/kav-produce`; `/kav-view`, `/kav-report` → `/kav-start view`, `/kav-start report`.
+Kav 2.0 has nine commands. An author who types a Kav 1.x name gets the new one, said in one line: `/kav-kickoff` → `/kav-story`; `/kav-chapter`, `/kav-panel`, `/kav-review`, `/kav-coldread` → `/kav-panels`; `/kav-character`, `/kav-location`, `/kav-object` → `/kav-cast`; `/kav-visual-style-lock` → `/kav-style`; `/kav-publish`, `/kav-trailer`, `/kav-post`, `/kav-readers` → `/kav-produce`; `/kav-view`, `/kav-report` → `/kav-start view`, `/kav-start report`.
 
 Reviewing or breaking down any story material, with or without a command: apply `docs/know-how/story-craft.md`. Writing any image prompt: apply `docs/know-how/image-prompting.md`. Judging whether any of it reaches a reader: `docs/know-how/cold-read.md` — you can see the brief and they can't, so you cannot run that check on yourself.
 

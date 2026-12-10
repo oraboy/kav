@@ -120,6 +120,7 @@ Details: [docs/process.md](docs/process.md).
 | `/kav-style [pack]` | `/prompts:kav-style [pack]` | pick or register a look; a sample scene on request |
 | `/kav-cast [name]` | `/prompts:kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
 | `/kav-panels [NN]` | `/prompts:kav-panels [NN]` | draw a chapter panel by panel: two options each, picks, lettering, pages; or "run with it"; also one panel, and a cold read |
+| `/kav-lettering <how it should look>` | `/prompts:kav-lettering <…>` | how captions and balloons look (classic with a pointer, or plain boxes), and captions only, a mix, or balloons only; several styles per story |
 | `/kav-note <note>` | `/prompts:kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
 | `/kav-produce [part]` | `/prompts:kav-produce [part]` | readers for every chapter and where to post them, the brief, the trailer deck, Instagram posts and how they did |
 | `/kav-update` | `/prompts:kav-update` | get the latest version of Kav; your stories are not touched |

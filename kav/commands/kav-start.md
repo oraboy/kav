@@ -136,6 +136,7 @@ The order above is a suggestion, not a track. Someone with a finished story star
 | `/kav-style [pack]` | pick or register a look; a sample scene on request |
 | `/kav-cast [name]` | bring a character, a place or an object into the story, with references that keep panels consistent |
 | `/kav-panels [NN]` | draw a chapter: two options per panel, picks, lettering, pages; or "run with it"; also one panel on its own, and a cold read |
+| `/kav-lettering <how it should look>` | how the captions and balloons look, and how the text is split between them |
 | `/kav-note <note>` | jot down any idea — a scene, a visual, an object — for Kav to pick up when it fits |
 | `/kav-produce [part]` | readers for every drawn chapter, the trailer image, Instagram posts and how they did |
 | `/kav-update` | get the latest version of Kav, stories untouched |

@@ -228,6 +228,17 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
               and not done(sd / "cast" / k / pack)]
     draft_notes = "\n".join(read(sd / "cast" / k / pack / "draft" / "notes.md").strip() for k in keys or [stem] if pack)
     gens = drafts + gens
+    # sheets in the story's other looks (an added look keeps its own sheet beside the main one)
+    try:
+        added_looks = (json.loads(read(sd / "briefs.json") or "{}").get("defaults") or {}).get("extra_style_packs") or []
+    except ValueError:
+        added_looks = []
+    other = []
+    for k in keys or [stem]:
+        d = sd / "cast" / k
+        for sub in sorted(d.iterdir()) if d.is_dir() else []:
+            if sub.is_dir() and sub.name in added_looks and sub.name != pack and (sub / "front.png").is_file():
+                other.append((sub.name, [sub / f"{x}.png" for x in SHOTS if (sub / f"{x}.png").is_file()]))
 
     name = heading(text, stem)
     one_liner = field(text, "Who they are") or field(text, "What they are") or field(text, "Bio")
@@ -267,8 +278,11 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
         next((g for g in drafts + gens if g.name == "front.png"), None)
     drawn_from = "" if refs or not (prompt or look) else (
         f'<h4>Drawn from this prompt</h4><p class="prompt" dir="auto">{esc(prompt or clean(look))}</p>')
+    looks = "".join(f'<h4>In the {esc(look.replace("-", " ").title())} look</h4><div class="imgs">'
+                    + "".join(f'<img alt="{esc(name)}, {esc(look)} look" src="{thumb(f, 260)}">' for f in fs) + "</div>"
+                    for look, fs in other)
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
-                 about=about, extras=extras, draft_cmd=None, extra=drawn_from)
+                 about=about, extras=extras, draft_cmd=None, extra=drawn_from + looks)
 
 
 # --- locations and objects -------------------------------------------------------
@@ -349,7 +363,8 @@ def style_row(sd, repo, briefs, principals, playground=False):
                 if p.is_dir() and images(p):
                     packs.setdefault(p.name, p)
     out = []
-    for name, p in sorted(packs.items(), key=lambda kv: (kv[0] != active, kv[0] in builtin, kv[0])):
+    added = [x for x in (briefs.get("defaults", {}) or {}).get("extra_style_packs", []) or [] if x != active]
+    for name, p in sorted(packs.items(), key=lambda kv: (kv[0] != active, kv[0] not in added, kv[0] in builtin, kv[0])):
         refs = images(p)
         kind = "built in" if name in builtin else "custom"
         readme = read(p / "README.md")
@@ -359,10 +374,18 @@ def style_row(sd, repo, briefs, principals, playground=False):
             kind = "Pocket Kav" if maker.group(1) == "Pocket Kav" else f"by {maker.group(1)}"
         label = title.group(1).strip() if title else name
         medium = read(p / "medium.txt").strip()
+        if name in added:
+            missing = [k for k in principals if not done(sd / "cast" / k / name)]
+            needs = [need(PENDING, f"Character sheets still to draw in this look: {', '.join(missing)}", "/kav-cast")] if missing else []
+            out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, text=medium, source=p / "medium.txt",
+                             about=[("", medium), ("Used for", "the panels Kav marks for this look; the main look for the rest")],
+                             tile_text=f"✓ Added · {kind}"))
+            continue
         if name != active:
             out.append(piece("style", f"style-{name}", label, state="available",
-                             extra=pick_button("style", name, f"/kav-style {name}"), refs=refs, text=medium, source=p / "medium.txt",
-                             about=[("", medium)], tile_text=kind))
+                             extra=pick_buttons([("use this look", "style", name, f"/kav-style {name}"),
+                                                 ("add this look", "style", f"add {name}", f"/kav-style {name} add")]),
+                             refs=refs, text=medium, source=p / "medium.txt", about=[("", medium)], tile_text=kind))
             continue
         samples = [s for s in images(sd / "style" / "samples") if "old" not in s.stem]
         needs = []
@@ -829,6 +852,10 @@ def panel_detail(p, idx, total, ids, ch, n):
            + (f'<button type="button" class="pvgo" data-go="{esc(next_id)}">Next ›</button>' if next_id else "<span></span>")
            + "</div>")
     needs, face, extra = [], p["lettered"] or cur_img, ""
+    look_line = (f'<p class="meta">Look: {esc(str(pn.get("style") or "main").replace("-", " ").title())}'
+                 + (f' · lettering: {esc(pn["lettering_style"])}' if pn.get("lettering_style") else "") + "</p>"
+                 if pn.get("style") or pn.get("lettering_style") else "")
+    nav = nav + look_line
     if p["lettered"] or cur_img:
         if not p["lettered"]:
             needs = [need(PENDING, "Chosen. Kav still has to add the text", None)]
@@ -1002,6 +1029,31 @@ def cost_tab(sd):
 
 # --- page ----------------------------------------------------------------------
 
+def lettering_section(sd):
+    """The Style tab's lettering: each of the story's lettering styles with its sample."""
+    try:
+        data = json.loads(read(sd / "style" / "lettering.json") or "{}")
+    except ValueError:
+        data = {}
+    styles = data.get("styles") or {}
+    if not styles:
+        return ('<section><h2>Lettering</h2><p class="none">Kav\u2019s default: narration in captions, speech in '
+                'classic balloons.</p></section>')
+    strat = {"mix": "Captions and balloons", "captions": "Captions only", "balloons": "Balloons only"}
+    shape = {"classic": "classic balloons with a pointer", "box": "plain boxes, no pointer"}
+    cards = []
+    for name, st in styles.items():
+        smp = sd / "style" / f"lettering-{name}-sample.png"
+        img = f'<img alt="Lettering style {esc(name)}" src="{thumb(smp, 520)}">' if smp.is_file() else '<span class="noimg"></span>'
+        on = name == data.get("active")
+        cards.append(f'<figure class="prod">{img}<figcaption><b>{esc(name)}</b>'
+                     + ('<span class="acc public">In use</span>' if on else '<span class="acc">For some panels</span>')
+                     + f'<span class="meta">{strat.get(st.get("strategy", "mix"))}, {shape.get(st.get("balloon", "classic"))}.</span>'
+                     + (f'<span class="meta" dir="auto">{esc(st["note"])}</span>' if st.get("note") else "")
+                     + '</figcaption></figure>')
+    return f'<section><h2>Lettering</h2><div class="prods">{"".join(cards)}</div></section>'
+
+
 def tips_html(items, title="What you can ask Kav here"):
     """A folded list of what the author can say to Kav: (what it does, what to write)."""
     rows = "".join(f'<li><span>{esc(t)}</span>{cmdbox(c) if c else ""}</li>' for t, c in items)
@@ -1137,7 +1189,7 @@ h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--
 .howto{font-size:14px;color:var(--soft);margin:8px 0;unicode-bidi:plaintext}
 .steplead{font-size:17px;margin:4px 0 8px;color:var(--ink)}
 details.tips{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:6px 0 16px}
-details.tips summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--soft)}
+details.tips summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--soft);font-family:var(--body)}
 details.tips ul{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:6px}
 details.tips li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
@@ -1618,7 +1670,7 @@ def main():
     tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground, pick_buttons)
              + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
             ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
-            ("style", "Style", section("style")),
+            ("style", "Style", section("style") + lettering_section(sd)),
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
             ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons, thumb)),

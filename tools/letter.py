@@ -10,9 +10,11 @@ uses it for the carousel). See tools/examples/lettering.example.json.
 
 Spec: panel (path relative to stories/<story>/ when "story" is set, else to the repo, or
 absolute), size [w, h], style {speech|thought|shout|caption: fill, stroke, stroke_w, font,
-color, size, weight, slant}, fonts [stylesheet URLs], overlays:
+color, size, weight, slant, radius, dash}, fonts [stylesheet URLs], lettering_style (a named
+style from the story's style/lettering.json; default its active one, see lettering_style.py),
+overlays:
   {type: "balloon", kind: speech|thought|shout, cx, cy, rx, ry, tail: [x, y] (optional),
-   lang: he|en|..., lines: [...], size?}
+   lang: he|en|..., lines: [...], size?, shape?: classic|box (default from the story's style)}
   {type: "caption", y, lang, lines}   full-width band, 1.5x text, right-aligned for he
   {type: "text", x, y, w, h, lang, lines, color?, weight?, font?: "balloon"}  free text, no box
 """
@@ -70,10 +72,31 @@ PANEL_W = PANEL_H = 0
 PHONE = False
 
 
+def story_lettering(spec):
+    """The story's lettering style (stories/<story>/style/lettering.json, written by
+    tools/lettering_style.py): the style the spec names in "lettering_style", else the active one.
+    {} when the story has none."""
+    if not spec.get("story"):
+        return {}
+    f = REPO / "stories" / spec["story"] / "style" / "lettering.json"
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    styles = data.get("styles") or {}
+    return styles.get(spec.get("lettering_style") or data.get("active") or "default") or {}
+
+
 def theme(spec, kind):
     t = dict(DEFAULT_STYLE[kind])
+    t.update(story_lettering(spec).get(kind, {}))
     t.update(spec.get("style", {}).get(kind, {}))
     return t
+
+
+def balloon_shape(spec, o):
+    """classic (oval, cloud, burst, with a pointer) or box (a plain box, no pointer)."""
+    return o.get("shape") or story_lettering(spec).get("balloon", "classic")
 
 
 def ellipse_pt(cx, cy, rx, ry, a):
@@ -100,7 +123,8 @@ def burst_points(cx, cy, rx, ry, spikes=20, outer=1.18, inner=0.85):
 
 
 def stroke_attrs(t):
-    return f'fill="{t["fill"]}" stroke="{t["stroke"]}" stroke-width="{t["stroke_w"]}" stroke-linejoin="round"'
+    dash = f' stroke-dasharray="{t["dash"]}"' if t.get("dash") else ""
+    return f'fill="{t["fill"]}" stroke="{t["stroke"]}" stroke-width="{t["stroke_w"]}" stroke-linejoin="round"{dash}'
 
 
 def tail_svg(o, t):
@@ -193,7 +217,8 @@ def text_div(o, t):
         style = (
             f"left:{left:.0f}px;top:{o['y']}px;width:{width:.0f}px;"
             f"box-sizing:border-box;padding:{size * 0.22:.0f}px {size * 0.4:.0f}px;"
-            f"background:{t['fill']};border:{t['stroke_w']}px solid {t['stroke']};"
+            f"background:{t['fill']};border:{t['stroke_w']}px {'dashed' if t.get('dash') else 'solid'} {t['stroke']};"
+            f"border-radius:{t.get('radius', 0)}px;"
             f"text-align:{'right' if lang == 'he' else 'left'};{common}"
         )
     direction = ' dir="rtl"' if lang in ("he", "ar", "fa", "ur", "yi") else ""
@@ -232,8 +257,15 @@ def main():
     for o in spec["overlays"]:
         if o["type"] == "balloon":
             t = theme(spec, o.get("kind", "speech"))
-            shapes += tail_svg(o, t) + body_svg(o, t)
-            texts += text_div(o, t)
+            if balloon_shape(spec, o) == "box":
+                # a plain box, no pointer: placed beside its speaker; thought boxes can be dashed
+                r = t.get("radius", 18)
+                shapes += (f'<rect x="{o["cx"] - o["rx"]}" y="{o["cy"] - o["ry"]}" width="{2 * o["rx"]}" '
+                           f'height="{2 * o["ry"]}" rx="{r}" ry="{r}" {stroke_attrs(t)}/>')
+                texts += text_div({**o, "kind": "speech", "_box": True}, t)
+            else:
+                shapes += tail_svg(o, t) + body_svg(o, t)
+                texts += text_div(o, t)
         else:
             texts += text_div(o, theme(spec, "caption"))
 
