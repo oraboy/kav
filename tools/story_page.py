@@ -232,7 +232,26 @@ def kv(rows):
     return '<dl class="kv">' + "".join(f'<dt>{esc(k)}</dt><dd dir="auto">{inline(v)}</dd>' for k, v in rows if v) + "</dl>"
 
 
-def story_tab(sd, slug, cmdbox, playground=False):
+def chapter_plan(sd):
+    """single (the story is one chapter) or series (chapter 1 of more), or "" when only the author
+    can say. An explicit **Chapters:** line wins (story-state.md or story.md); otherwise the start
+    style answers it: a full story in one chapter is single, in several chapters a series; an
+    outline then chapter 1 is a series; chapter 1 only stays open (Kav asks at the read-out)."""
+    state, story = read(Path(sd) / "story-state.md"), read(Path(sd) / "story.md")
+    m = re.search(r"(?im)^\**\s*-?\s*\**Chapters:\**\s*(single|series)", state + "\n" + story)
+    if m:
+        return m.group(1).lower()
+    start = (re.search(r"(?im)\*\*Start:\*\*\s*([^·\n*]+)", story) or [None, ""])[1].strip().lower()
+    chap = story.split("\n## Chapters", 1)[1].split("\n## ", 1)[0] if "\n## Chapters" in story else ""
+    rows = [l for l in chap.splitlines() if re.match(r"\s*\|\s*\d+", l)]
+    if start.startswith("outline"):
+        return "series"
+    if start.startswith("full"):
+        return "series" if len(rows) > 1 else "single"
+    return ""
+
+
+def story_tab(sd, slug, cmdbox, playground=False, buttons=None):
     lang = story_lang(sd)
     lb = L(lang)
     story = read(sd / "story.md")
@@ -254,6 +273,15 @@ def story_tab(sd, slug, cmdbox, playground=False):
         return "".join(out)
     io = s.get("Story", "") or s.get("I/O", "")
     out.append(kv([(lb["protagonist"], prot), (lb["intention"], field(io, "Intention")), (lb["obstacle"], field(io, "Obstacle"))]))
+    plan = chapter_plan(sd)
+    if plan:
+        out.append(f'<p class="meta">{"The whole story is one chapter." if plan == "single" else "Chapter 1 of a story with more chapters to come."}</p>')
+    else:
+        out.append('<p class="interim">Is chapter 1 the whole story, or will more chapters come? Kav needs this for '
+                   'the readers: one chapter shows no chapter number, more chapters end on \u201cstay tuned\u201d.</p>')
+        if buttons:
+            out.append(buttons([("It's the whole story", "produce", "plan single", "/kav-produce plan single"),
+                                ("More chapters will come", "produce", "plan series", "/kav-produce plan series")]))
     curve = s.get("Curve", "") or s.get("Shape", "")
     if curve:
         shape = field(curve, "Shape")
@@ -381,8 +409,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     def lettered(d):
         return any((d / "pages").glob("p[0-9]*.png")) or any((d / "panels").glob("p[0-9]*-panel[0-9]*.png"))
     ready = [d for d in chapters if lettered(d)]
-    plan = (re.search(r"(?im)^\**\s*-?\s*\**Chapters:\**\s*(single|series)", state + "\n" + read(sd / "story.md"))
-            or [None, ""])[1].lower()
+    plan = chapter_plan(sd)
     out = ['<p class="lead">Production turns the drawn story into things people read and share: a phone reader '
            'for each chapter, a trailer image, and Instagram posts.</p>']
     banner_at = len(out)

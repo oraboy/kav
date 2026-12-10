@@ -46,14 +46,10 @@ def chapter_title(story, ch, label=""):
 
 
 def chapter_plan(story):
-    """single (the story is one chapter) or series (chapter 1 of more), from story-state.md."""
-    for f in ("story-state.md", "story.md"):
-        p = REPO / "stories" / story / f
-        if p.is_file():
-            m = re.search(r"(?im)^\**\s*-?\s*\**Chapters:\**\s*(single|series)", p.read_text(encoding="utf-8"))
-            if m:
-                return m.group(1).lower()
-    return "series"
+    """single or series (story_page.chapter_plan: the **Chapters:** line, else the start style);
+    series when only the author could say."""
+    import story_page
+    return story_page.chapter_plan(REPO / "stories" / story) or "series"
 
 
 def page_files(pages_dir):

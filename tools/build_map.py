@@ -1553,7 +1553,7 @@ def main():
         panels += section("play")
     lang = story_page.story_lang(sd)
     tl = {}  # tab names stay in English whatever the story's language
-    tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground)
+    tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground, pick_buttons)
              + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
             ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
             ("style", "Style", section("style")),
