@@ -380,9 +380,6 @@ def _published(state, want):
 ACCESS = {"public": ("Public", "Anyone with the link can read it."),
           "shared": ("Shared", "The people you shared it with can read it."),
           "private": ("Private", "Only you can open it.")}
-HOW_TO_PUBLISH = ("To publish: open it, tap Share at the top, and choose who can see it. Kav shows the new status "
-                  "here on its next rebuild (or tap Refresh after your next message).")
-
 
 def _card(label, img, url, access, note="", none="Not live yet", stale=False):
     """One produced thing: a thumbnail you click to open, its link and who can see it."""
@@ -391,10 +388,9 @@ def _card(label, img, url, access, note="", none="Not live yet", stale=False):
         name, why = ACCESS[access]
         return (f'<figure class="prod"><a href="{esc(url)}" target="_blank" rel="noopener">{pic}</a><figcaption>'
                 f'<b>{esc(label)}</b> <span class="acc {access}">{name}</span>'
-                + ('<span class="acc stale">Updating</span><span class="meta">The panels changed since it was built. '
-                   'Kav refreshes it at the same link on its next turn.</span>' if stale else "")
+                + ('<span class="acc stale">Updating</span>' if stale else "")
                 + f'<a class="url" href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a>'
-                f'<span class="meta">{why}{"" if access == "public" else " " + HOW_TO_PUBLISH}</span></figcaption></figure>')
+                f'<span class="meta">{"" if access == "public" else "You can share and make this public in the reader."}</span></figcaption></figure>')
     return (f'<figure class="prod">{pic}<figcaption><b>{esc(label)}</b> <span class="acc none">{esc(none)}</span>'
             f'{f"<span class=meta>{note}</span>" if note else ""}</figcaption></figure>')
 
@@ -427,8 +423,7 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
         if not (built["story"] or built["comic"] or links):
             if d in ready:
                 todo.append(d)
-                rows.append(f'<h4>Chapter {int(ch[2:4])}</h4><p class="none">Drawn and lettered. The readers are '
-                            'made when you say the panels are good.</p>')
+                rows.append(f'<h4>Chapter {int(ch[2:4])}</h4><p class="none">Made when you say the panels are good.</p>')
             else:
                 rows.append(f'<h4>Chapter {int(ch[2:4])}</h4><p class="none">Not drawn yet.</p>')
             continue
@@ -440,13 +435,11 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
             f = d / "pages" / f"reader-{k}.html"
             return f.is_file() and f.stat().st_mtime < newest
         cards = "".join(_card(name, th(cover[k]), *(links.get(k, (None, "private"))), stale=stale(k),
-                              note="Kav puts it up as a live page, private to you, and keeps it fresh at the same "
-                                   "link. It happens on Kav's next turn.")
+                              note="Kav puts it live on its next turn.")
                         for k, name in (("story", "Swipe reader"), ("comic", "Comic reader")) if built[k] or k in links)
         head = f"<h4>Chapter {int(ch[2:4])}</h4>" if plan != "single" else ""
         rows.append(f'{head}<div class="prods">{cards}</div>')
-    out.append('<h3>Readers</h3><p class="meta">A swipe reader and a comic reader, for the phone. Click a picture to '
-               'open it.</p>' + "".join(rows))
+    out.append('<h3>Readers</h3>' + "".join(rows))
     if unpublished:
         out.append(ask("Put the readers live now", "readers here"))
     elif todo:
@@ -456,22 +449,20 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     # trailer: one image
     tr = sd / "package" / "trailer.png"
     tl = _published(state, r"trailer")
-    out.append('<h3>Trailer</h3><p class="meta">One image to post on Instagram and elsewhere: a hero panel, the '
-               'title, a one-liner, and "Made with Kav" at the bottom.</p>')
+    out.append('<h3>Trailer</h3>')
     if tr.is_file() or tl:
         u, acc = (tl[-1][1], tl[-1][2]) if tl else (None, "private")
-        out.append(f'<div class="prods">{_card("Trailer", th(tr), u, acc, none="No link yet", note="Kav gives it a link of its own (private to you) on its next turn, so you can download it or share it.")}</div>')
+        out.append(f'<div class="prods">{_card("Trailer", th(tr), u, acc, none="No link yet", note="Kav gives it a link on its next turn.")}</div>')
         if ready:
             out.append(ask("Change the trailer", "trailer", field="What should change? e.g. use panel 7, a shorter line"))
     elif ready:
         out.append('<p class="none">Not made yet.</p>' + ask("Make the trailer", "trailer"))
     else:
-        out.append('<p class="none">Made once a chapter is drawn.</p>')
+        out.append('<p class="none">Not made yet.</p>')
     # instagram
     posts = sd / "instagram" / "posts.jsonl"
     n = len([l for l in read(posts).splitlines() if l.strip()])
-    out.append('<h3>Instagram</h3><p class="meta">Post the trailer or panels to your Instagram, then see how the '
-               'posts did.</p>'
+    out.append('<h3>Instagram</h3>'
                + (f'<p>{n} post{"s" if n != 1 else ""}.</p>' if n else '<p class="none">Nothing posted yet.</p>'))
     if ready:
         out.append(ask("Post to Instagram", "post"))
@@ -481,19 +472,17 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
     chn = lambda ds: ", ".join(f"chapter {int(d.name[2:4])}" for d in ds)  # noqa: E731
     msg = []
     if published:
-        msg.append(f"The readers for {chn(published)} are on the Story Tool: click a picture to open one.")
+        msg.append("Click a picture to open it.")
     if unpublished:
-        msg.append(f"The readers for {chn(unpublished)} are not live yet. Kav puts them up on its next turn.")
+        msg.append(f"The readers for {chn(unpublished)} go live on Kav's next turn.")
     if todo:
-        msg.append(f"{chn(todo).capitalize()} {'is' if len(todo) == 1 else 'are'} drawn. Tell Kav the panels are good, "
-                   "and it makes the readers.")
+        msg.append(f"{chn(todo).capitalize()} {'is' if len(todo) == 1 else 'are'} drawn: say the panels are good "
+                   "and Kav makes the readers.")
     if not ready:
-        msg.append("Nothing to produce yet. Production opens up once a chapter is drawn and lettered on the Panels tab.")
+        msg.append("Nothing yet: first draw a chapter on the Panels tab.")
     if ready:
-        msg.append('After a tap, write anything in the chat with Kav (even just "go").')
+        msg.append('After a tap, write "go" in the chat.')
     out[banner_at] = f'<p class="interim">{" ".join(msg)}</p>'
-    out.append('<p class="alt">You can also type <code>/kav-produce</code> in the chat, and Kav says what is '
-               'ready and asks what to make.</p>')
     return "".join(out)
 
 
