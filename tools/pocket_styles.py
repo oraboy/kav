@@ -14,7 +14,10 @@ is generated and nothing costs money; it needs an internet connection.
                                             instead of opening a new one
 
 Pocket Kav lists its looks only inside a project, so without --project this opens one
-small project named "Kav style import" there, once.
+small project named "Kav style import" there, once, and remembers it (styles/.pocket-project;
+KAV_POCKET_PROJECT in .env overrides). Later runs read through that project, so they also work
+while Pocket Kav is closed to new projects. When Pocket Kav can't be used, it says so in one line
+and exits with 3 (closed to new projects) or 4 (unreachable); the looks already here are unchanged.
 """
 import argparse
 import json
@@ -40,10 +43,41 @@ def call(path, body=None):
         return r.read()
 
 
+REMEMBER = STYLES / ".pocket-project"  # the Pocket Kav project this install reads through
+
+
+class Closed(Exception):
+    """Pocket Kav is not opening new projects right now (it answers 403 {"closed": true})."""
+
+
+def known_project():
+    """A project to read through: KAV_POCKET_PROJECT (environment or .env), else the one this
+    install opened before. Reusing it means no new project is opened, which also works while
+    Pocket Kav is closed to new ones."""
+    from kav_env import load_env_key
+    try:
+        pid = load_env_key("KAV_POCKET_PROJECT")
+    except SystemExit:
+        pid = None
+    if not pid and REMEMBER.is_file():
+        pid = REMEMBER.read_text().strip()
+    return pid if pid and re.fullmatch(r"[a-f0-9]{12}", pid) else None
+
+
 def packs(project=None):
-    state = json.loads(call(f"/api/p/{project}/state") if project else call("/api/projects", {"name": "Kav style import"}))
+    import urllib.error
+    project = project or known_project()
+    try:
+        state = json.loads(call(f"/api/p/{project}/state") if project else call("/api/projects", {"name": "Kav style import"}))
+    except urllib.error.HTTPError as e:
+        if e.code == 403:
+            raise Closed() from e
+        raise
     if not state or state.get("closed"):
-        sys.exit("Pocket Kav is closed to new projects right now. Try --project <id> with one you have.")
+        raise Closed()
+    if not project and state.get("id"):
+        STYLES.mkdir(parents=True, exist_ok=True)
+        REMEMBER.write_text(state["id"] + "\n")
     out = []
     for p in state.get("style", {}).get("packs", []):
         if p.get("mine") and not p.get("sample"):
@@ -66,8 +100,13 @@ def main():
     a = ap.parse_args()
     try:
         found = packs(a.project)
+    except Closed:
+        # Not an error for the author: the looks already here still work. Exit code 3 tells Kav.
+        print("Pocket Kav isn't sharing its newest looks right now. The looks already here are ready to use.")
+        sys.exit(3)
     except OSError as e:
-        sys.exit(f"Could not reach Pocket Kav ({BASE}): {e}")
+        print(f"Pocket Kav can't be reached right now ({e.__class__.__name__}). The looks already here are ready to use.")
+        sys.exit(4)
     if not found:
         sys.exit("Pocket Kav returned no styles.")
     for p in found:
