@@ -397,13 +397,28 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             if shot != "face":
                 print(f"  {shot}: no face close-up yet, drawing it from the photos")
             style = style_pack_images(style_pack, limit=2)
+            # Another character's approved close-up in this look is the surest guide to how a face is
+            # rendered in it: a photo-based sheet in a text-made look came out flatter and cleaner than
+            # the cast already drawn (Dec 2026). Used as a style reference, never for who they are.
+            others = spec.get("characters", {}) or {}
+            peer = None if animal else next(
+                (f for f in sorted(cast_dir().glob(f"*/{style_pack}/face.png"))
+                 if f.parent.parent.name != name and not re.search(
+                     ANIMAL_RE, f"{f.parent.parent.name} {others.get(f.parent.parent.name, '')}", re.I)), None)
+            if peer:
+                style = style + [peer]
             cap = lanes.max_refs(provider, lane)
             photos = list(seeds)[: max(1, cap - len(style))] if cap else list(seeds)
             images = style + photos
             ratio = "1:1" if shot == "face" else "9:16"
             s, n = len(style), len(images)
-            style_span = ("" if not s else "Image 1 is an illustration that defines the art style. " if s == 1
-                          else f"Images 1 to {s} are illustrations that define the art style. ")
+            base = s - (1 if peer else 0)
+            style_span = ("" if not base else "Image 1 is an illustration that defines the art style. " if base == 1
+                          else f"Images 1 to {base} are illustrations that define the art style. ")
+            if peer:
+                style_span += (f"Image {s} is another character of this story, a different person, already drawn in this "
+                               f"style: draw this character with exactly the same rendering of face, skin, hair and "
+                               f"clothes (line, texture, shading, level of detail), but none of that person's features. ")
             plural = len(photos) > 1
             close = ("" if shot != "face" else " Only the head and chest are in the frame: no legs or paws." if animal
                      else " Only the head and upper chest are in the frame: no legs, feet or shoes, nothing below the chest.")
@@ -417,8 +432,9 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
                     f"runs edge to edge. No text, letters or labels anywhere.")
             drawing = (f"It is a drawing: the face, skin and hair are drawn in the style's own technique like everything "
                        f"else, with no photographic skin and no realistic shading anywhere. The character's head and face "
-                       f"are simplified and stylised like the figures in the style images, with the same proportions and "
-                       f"the same way of drawing the eyes, nose and mouth; the clothes and hair are drawn the same way.")
+                       f"are simplified and stylised like the figures in the style images, with the same way of drawing the "
+                       f"eyes, nose and mouth; the clothes and hair are drawn the same way. Height, build and body "
+                       f"proportions are the character's own, as the description says, never borrowed from the style's figures.")
             if photos:
                 photo_span = (f"Image {s + 1} is a photograph" if not plural else f"Images {s + 1} to {n} are photographs")
                 prompt = (f"{style_span}{photo_span} of {'an animal' if animal else 'a person'}. Create a brand-new "
@@ -427,7 +443,9 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
                           f"artist had drawn them from life: a {medium}. {drawing} Never a photograph with a filter. "
                           f"{pose} Keep the {kind} recognisable: the same "
                           f"{'muzzle, eye shape, fur colour and markings' if animal else 'hair shape and colour, face shape, facial hair and apparent age'} "
-                          f"as in the photograph.{tail}")
+                          f"as in the photograph. The photograph says only who this is: its camera angle, framing, "
+                          f"pose, lighting, background and photographic finish are not used; the rendering is entirely "
+                          f"the style's.{tail}")
             else:
                 prompt = (f"{style_span}Create a brand-new hand-drawn illustration in exactly that art style of one "
                           f"{kind}, a character in that illustrated world: a {medium}. {drawing} {pose}{tail}")
@@ -595,6 +613,8 @@ def main():
     ap.add_argument("--shots", help="comma list of shots (face,front,three-quarter,side); default all")
     ap.add_argument("--seed", type=int, default=7,
                     help="generation seed (default 7). Change it to reroll a shot that drifted")
+    ap.add_argument("--check-face", action="store_true",
+                    help="free, no drawing: say whether the face view already drawn counts as a close-up")
     ap.add_argument("--clean-top", action="store_true",
                     help="free, no drawing: paint out a blank band or line along the top of the full-body "
                          "views already drawn (with --style-pack, and --draft for a sheet waiting for approval)")
@@ -604,6 +624,16 @@ def main():
     if not names:
         sys.exit("Name a character: --char <name>")
     print(f"[root] {root().relative_to(REPO)}")
+    if a.check_face:
+        for n in names:
+            folder = cast_dir() / n / (a.style_pack or "")
+            f = (folder / "draft" if a.draft else folder) / "face.png"
+            if not f.is_file():
+                print(f"  {n}: no face view at {f}")
+                continue
+            box = _not_closeup(f)
+            print(f"  {n}: {'NOT a close-up, Kav would redraw it from a crop ' + str(box) if box else 'counts as a close-up (or the background is not plain enough to tell)'}")
+        return
     if a.clean_top:
         for n in names:
             folder = cast_dir() / n / (a.style_pack or "")
