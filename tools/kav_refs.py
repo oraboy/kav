@@ -518,7 +518,8 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
             f"appears exactly once. The "
             f"rendering changes how they are drawn; it never changes who they are, and where the style "
             f"description names a feature (an eye or hair colour) that differs from a character's own, "
-            f"the character's own wins."
+            f"the character's own wins. Their expression, gaze and pose come from this scene, never from "
+            f"their reference images or description."
         )
 
     # A place erodes the same way a face does, and for the same reason: nothing in the
