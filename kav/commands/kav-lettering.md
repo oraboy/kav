@@ -1,7 +1,7 @@
 ---
 name: kav-lettering
-description: Set how the lettering looks in a story — captions and balloons (colour, border, font, rounded or square), classic talk and thought balloons with a pointer or plain boxes with no pointer — and the strategy (captions only, a mix, or balloons only). A story can keep several lettering styles and use a different one per panel (a flashback, a narrator). Use when the author types /kav-lettering <how it should look>, says "change the lettering", "make the captions black", "no pointers on the balloons", "only captions", "no captions", or asks for another lettering style for some panels.
-argument-hint: "<how the lettering should look> | show | use <name> | for panel N: <name>"
+description: Set how the lettering looks in a story — captions and balloons (colour, border, font, rounded or square), classic talk and thought balloons with a pointer, the same ovals with no pointer, or plain boxes — compact or full-width captions, corner ornaments, and the strategy (captions only, a mix, or balloons only). A story can keep several lettering styles and use a different one per panel (a flashback, a narrator). Use when the author types /kav-lettering <how it should look>, says "change the lettering", attaches a picture of lettering they like, "make the captions black", "no pointers on the balloons", "only captions", "no captions", or asks for another lettering style for some panels.
+argument-hint: "<how the lettering should look, and/or a reference picture> | show | use <name> | for panel N: <name>"
 ---
 
 # /kav-lettering — how the words on the page look
@@ -13,11 +13,14 @@ The author describes the lettering in their own words; Kav turns it into a named
 | Part | Choices |
 |---|---|
 | **Strategy** | `mix` (default): narration in captions, speech and thought in balloons · `captions`: everything in captions, dialogue quoted inside them · `balloons`: no captions, the story told by what characters say and think |
-| **Balloons** | `classic`: oval talk balloon and cloud thought balloon, each with a pointer to the speaker · `box`: a plain box beside the speaker, no pointer |
-| **Caption, talk, thought, shout** | fill colour, border colour and width, corner radius, dashed border (`dash`), text colour, font, size, weight, italic |
+| **Balloons** | `classic`: oval talk balloon and cloud thought balloon, each with a pointer to the speaker · `oval`: the same oval and cloud with no pointer, beside the speaker · `box`: a plain box beside the speaker, no pointer |
+| **Captions** | `layout`: `band` (default, across the panel, text to the reading side) or `compact` (a box just around the words, centred on the panel, text centred) |
+| **Corner ornaments** (captions) | `ornament`: `flower`, `leaf`, `star` or `dot` on the four corners, in `ornament_color` (default: the border colour). Simple shapes only: an intricate ornament from a reference (a vine, a crest) is matched by the nearest of these, and Kav says so |
+| **Caption, talk, thought, shout** | fill colour, border colour and width, corner radius, dashed border (`dash`), text colour, font (`serif`, `sans`, `round`, `comic`, or a CSS font family), size, weight, italic |
 
 ## Steps
 
+0. **A reference picture** (the author attaches lettering they like): save it as `style/lettering-<name>-ref.<ext>` (it shows on the style's tile on the Story Tool), look at it closely, and read it into the choices above: fill, border colour and width, corner radius, font (serif or not), caption layout (band or compact), balloon kind (pointer or not), ornaments. Say in one line what you read, and anything the table cannot do.
 1. **Turn the ask into a style.** One name for it (the author's word, or `default` for the first). Write only what the author asked for; everything else keeps Kav's default. Example: "black captions with gold edge, boxes without pointers, thoughts dashed":
    ```
    python3 tools/lettering_style.py <slug> set default '{"balloon":"box","caption":{"fill":"#111","color":"#f4ecd6","stroke":"#d9a066","stroke_w":4,"radius":10},"thought":{"dash":"18 10"},"note":"<the author's words>"}' --use
@@ -33,5 +36,5 @@ A new ask that sounds like a second style ("flashbacks in sepia boxes", "the nar
 ## Rules
 
 - `tools/letter.py` reads the story's style for every panel: the spec's `lettering_style`, else the active style, else Kav's defaults. A spec's own `style` still wins for that one panel.
-- Box balloons have no pointer, so place each one beside its speaker, never between two speakers, and keep reading order clear.
+- Box and oval balloons have no pointer, so place each one beside its speaker, never between two speakers, and keep reading order clear.
 - Every lettering rule in `/kav-panels` still holds: nothing over a face, phone-safe zone, check every render.

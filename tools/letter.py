@@ -34,7 +34,8 @@ import chrome  # noqa: E402
 # Round for balloons, Karantina for captions, both OFL, loaded from Google Fonts on every
 # render; a spec's "fonts" list adds further stylesheets on top.
 DEFAULT_FONTS = [
-    "https://fonts.googleapis.com/css2?family=Varela+Round&family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Varela+Round&family=Karantina:wght@700&family=Rubik:wght@400;500;700"
+    "&family=Frank+Ruhl+Libre:wght@500;700&display=swap",
 ]
 BALLOON_STACK = "'Varela Round', 'Raanana', 'Arial Hebrew', sans-serif"
 # Hebrew balloons: in Varela Round ח and ת look alike, and two cold readers read "למדיח" as
@@ -87,15 +88,56 @@ def story_lettering(spec):
     return styles.get(spec.get("lettering_style") or data.get("active") or "default") or {}
 
 
+# Plain words a lettering style may use for its font; anything else is used as CSS as written.
+FONT_ALIASES = {
+    "serif": "'Frank Ruhl Libre', 'David', Georgia, serif",
+    "sans": "'Rubik', 'Arial Hebrew', Arial, sans-serif",
+    "round": BALLOON_STACK,
+    "comic": "'Karantina', 'New Peninim MT', sans-serif",
+}
+
+
 def theme(spec, kind):
     t = dict(DEFAULT_STYLE[kind])
     t.update(story_lettering(spec).get(kind, {}))
     t.update(spec.get("style", {}).get(kind, {}))
+    t["font"] = FONT_ALIASES.get(str(t.get("font", "")).strip().lower(), t["font"])
     return t
 
 
+def ornament_svg(kind, color, px):
+    """A small corner ornament: flower, leaf, star or dot. Drawn in a 20x20 box."""
+    if kind == "flower":
+        petals = "".join(f'<circle cx="{10 + 5 * math.cos(a * math.pi / 2.5):.1f}" cy="{10 + 5 * math.sin(a * math.pi / 2.5):.1f}" r="4"/>'
+                         for a in range(5))
+        body = f'<g fill="{color}">{petals}</g><circle cx="10" cy="10" r="2.6" fill="#fff8e6" stroke="{color}" stroke-width="1"/>'
+    elif kind == "leaf":
+        body = f'<path d="M3 17 C3 8 8 3 17 3 C17 12 12 17 3 17 Z" fill="{color}"/>'
+    elif kind == "star":
+        pts = " ".join(f"{10 + (9 if i % 2 == 0 else 4) * math.cos(math.pi * i / 5 - math.pi / 2):.1f},"
+                       f"{10 + (9 if i % 2 == 0 else 4) * math.sin(math.pi * i / 5 - math.pi / 2):.1f}" for i in range(10))
+        body = f'<polygon points="{pts}" fill="{color}"/>'
+    else:
+        body = f'<circle cx="10" cy="10" r="5" fill="{color}"/>'
+    return (f'<svg viewBox="0 0 20 20" style="position:static;width:{px}px;height:{px}px" '
+            f'xmlns="http://www.w3.org/2000/svg">{body}</svg>')
+
+
+def corners(t, size):
+    """Ornaments on the four corners of a caption or box, when the style names one."""
+    kind = t.get("ornament")
+    if not kind or kind == "none":
+        return ""
+    px = round(size * 0.55)
+    off = -round(px * 0.45)
+    color = t.get("ornament_color") or t["stroke"]
+    return "".join(f'<span style="position:absolute;{v}:{off}px;{h}:{off}px;line-height:0">{ornament_svg(kind, color, px)}</span>'
+                   for v in ("top", "bottom") for h in ("left", "right"))
+
+
 def balloon_shape(spec, o):
-    """classic (oval, cloud, burst, with a pointer) or box (a plain box, no pointer)."""
+    """classic (oval, cloud, burst, with a pointer), oval (the same shapes, no pointer) or box
+    (a plain box, no pointer)."""
     return o.get("shape") or story_lettering(spec).get("balloon", "classic")
 
 
@@ -214,13 +256,21 @@ def text_div(o, t):
             left, width = (PANEL_W - crop) / 2 + CAPTION_MARGIN, crop - 2 * CAPTION_MARGIN
         else:
             left, width = CAPTION_MARGIN, PANEL_W - 2 * CAPTION_MARGIN
+        if t.get("layout") == "compact" or o.get("layout") == "compact":
+            # A compact box around the words, centred on the panel (or on o["x"]), text centred.
+            mid = o.get("x", left + width / 2)
+            place = (f"left:{mid:.0f}px;top:{o['y']}px;transform:translateX(-50%);width:max-content;"
+                     f"max-width:{width * 0.72:.0f}px;text-align:center;")
+        else:
+            place = (f"left:{left:.0f}px;top:{o['y']}px;width:{width:.0f}px;"
+                     f"text-align:{'right' if lang == 'he' else 'left'};")
         style = (
-            f"left:{left:.0f}px;top:{o['y']}px;width:{width:.0f}px;"
+            place +
             f"box-sizing:border-box;padding:{size * 0.22:.0f}px {size * 0.4:.0f}px;"
             f"background:{t['fill']};border:{t['stroke_w']}px {'dashed' if t.get('dash') else 'solid'} {t['stroke']};"
-            f"border-radius:{t.get('radius', 0)}px;"
-            f"text-align:{'right' if lang == 'he' else 'left'};{common}"
+            f"border-radius:{t.get('radius', 0)}px;{common}"
         )
+        lines += corners(t, size)
     direction = ' dir="rtl"' if lang in ("he", "ar", "fa", "ur", "yi") else ""
     return f'<div class="ov"{direction} style="{style}">{lines}</div>'
 
@@ -263,6 +313,10 @@ def main():
                 shapes += (f'<rect x="{o["cx"] - o["rx"]}" y="{o["cy"] - o["ry"]}" width="{2 * o["rx"]}" '
                            f'height="{2 * o["ry"]}" rx="{r}" ry="{r}" {stroke_attrs(t)}/>')
                 texts += text_div({**o, "kind": "speech", "_box": True}, t)
+            elif balloon_shape(spec, o) == "oval":
+                # the classic shapes with no pointer: placed beside its speaker
+                shapes += body_svg(o, t)
+                texts += text_div(o, t)
             else:
                 shapes += tail_svg(o, t) + body_svg(o, t)
                 texts += text_div(o, t)

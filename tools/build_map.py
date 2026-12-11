@@ -1043,7 +1043,8 @@ def lettering_row(sd, slug):
     styles = data.get("styles") or {"default": {}}
     active = data.get("active") or "default"
     strat = {"mix": "Captions and balloons", "captions": "Captions only", "balloons": "Balloons only"}
-    shape = {"classic": "classic balloons with a pointer", "box": "plain boxes, no pointer"}
+    shape = {"classic": "classic balloons with a pointer", "oval": "oval balloons, no pointer",
+             "box": "plain boxes, no pointer"}
     out = []
     for name, st in styles.items():
         t = sd / "style" / f"lettering-{name}-tile.png"
@@ -1054,10 +1055,15 @@ def lettering_row(sd, slug):
             except Exception:
                 pass
         smp = sd / "style" / f"lettering-{name}-sample.png"
+        ref = [f for f in sorted((sd / "style").glob(f"lettering-{name}-ref*")) if f.suffix.lower() in IMG]
         on = name == active
         label = "Kav\u2019s default" if name == "default" and not data.get("styles") else name
-        what = f'{strat.get(st.get("strategy", "mix"))}, {shape.get(st.get("balloon", "classic"))}.'
-        out.append(piece("lettering", f"lettering-{name}", label, state="ready" if on else "available",
+        cap = st.get("caption") or {}
+        what = (f'{strat.get(st.get("strategy", "mix"), "Captions and balloons")}, '
+                f'{shape.get(st.get("balloon", "classic"), "classic balloons with a pointer")}'
+                + ("; compact captions" if cap.get("layout") == "compact" else "")
+                + (f'; {cap["ornament"]}s on the corners' if cap.get("ornament") not in (None, "none") else "") + ".")
+        out.append(piece("lettering", f"lettering-{name}", label, state="ready" if on else "available", refs=ref,
                          gens=[smp] if smp.is_file() else [], face=t if t.is_file() else (smp if smp.is_file() else None),
                          about=[("", what), ("", st.get("note", ""))],
                          tile_text="\u2713 In use" if on else "For some panels", placeholder="Aa"))
@@ -1581,7 +1587,10 @@ def detail(p):
             f'<span><a href="{esc(u)}" target="_blank" rel="noopener">{esc(READ_LABELS.get(lbl, lbl.capitalize()))} ↗</a>'
             f'<button class="cp" type="button" data-copy="{esc(u)}" title="Copy link" aria-label="Copy link">{COPY_ICON}</button></span>'
             for lbl, u in p["links"]) + "</div>")
-    if p["state"] == "ready":
+    if p["row"] == "lettering":
+        parts.append('<p class="ok-line">✓ In use</p>' if p["state"] == "ready" else
+                     '<p class="ok-line" style="color:var(--soft)">For some panels</p>')
+    elif p["state"] == "ready":
         parts.append('<p class="ok-line">✓ Ready</p>')
     elif p["state"] == "available":
         parts.append('<p class="ok-line" style="color:var(--soft)">Available, not used in this story</p>')
@@ -1604,7 +1613,7 @@ def detail(p):
     panel_row = p["row"] == "play" or p["row"].startswith("panels-")
     gens_title = ("Waiting for your pick" if p.get("labels") else "The panel") if panel_row else ("Sample" if p["row"] == "lettering" else "Made by Kav")
     order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
-             ((p["refs"], "Reference images"), (p["gens"], gens_title))) + ((p["pages"], "Pages"),)
+             ((p["refs"], "Your reference" if p["row"] == "lettering" else "Reference images"), (p["gens"], gens_title))) + ((p["pages"], "Pages"),)
     grids = "".join(sheet_html(items, title) if title == "Character sheet" else
                     image_grid(items, title, p.get("labels") if items is p["gens"] else None)
                     for items, title in order)

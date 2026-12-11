@@ -11,10 +11,14 @@ panel of the story.
 
 A style (all keys optional; what is left out keeps Kav's default):
     {"strategy": "mix" | "captions" | "balloons",
-     "balloon": "classic" | "box",          classic: oval talk, cloud thought, burst shout, with a
-                                             pointer; box: a plain box beside the speaker, no pointer
+     "balloon": "classic" | "oval" | "box", classic: oval talk, cloud thought, burst shout, with a
+                                             pointer; oval: the same shapes, no pointer; box: a plain
+                                             box beside the speaker, no pointer
      "caption": {"fill": "#fdf6d8", "stroke": "black", "stroke_w": 7, "color": "black",
-                 "font": "'Karantina', sans-serif", "size": 100, "weight": "bold", "radius": 0},
+                 "font": "serif" | "sans" | "round" | "comic" | <CSS font-family>,
+                 "size": 100, "weight": "bold", "radius": 0,
+                 "layout": "band" (across the panel) | "compact" (a box around the words, centred),
+                 "ornament": "flower" | "leaf" | "star" | "dot", "ornament_color": "#7a4a2a"},
      "speech":  {...same keys...}, "thought": {..., "dash": "18 10"}, "shout": {...},
      "note": "one line, in the author's words, of what they asked for"}
 
@@ -25,7 +29,8 @@ or think), "mix" (default) is narration in captions and speech in balloons.
 A story can keep several named styles (a flashback in another style, a narrator's box): the
 lettering spec of a panel names one with "lettering_style"; otherwise the active one is used.
 `sample` letters one panel with a caption, a talk balloon and a thought in the style and writes
-style/lettering-<name>-sample.png, to show the author before any panel is lettered.
+style/lettering-<name>-sample.png, to show the author before any panel is lettered, and the
+square close-up the Story Tool's tile shows (style/lettering-<name>-tile.png; `tile` remakes it).
 """
 import argparse
 import json
@@ -100,9 +105,10 @@ def sample(slug, name, panel, lang):
     if strat != "balloons":
         ov.append({"type": "caption", "y": round(40 * u), "lang": lang, "lines": [words["caption"]]})
     if strat != "captions":
-        ov.append({"type": "balloon", "kind": "speech", "cx": round(w * .3), "cy": round(h * .38), "rx": round(300 * u),
+        low = 0.08 if ((style.get("caption") or {}).get("layout") == "compact" and strat != "balloons") else 0
+        ov.append({"type": "balloon", "kind": "speech", "cx": round(w * .3), "cy": round(h * (.38 + low)), "rx": round(300 * u),
                    "ry": round(150 * u), "tail": [round(w * .42), round(h * .62)], "lang": lang, "lines": [words["speech"]]})
-        ov.append({"type": "balloon", "kind": "thought", "cx": round(w * .7), "cy": round(h * .24), "rx": round(300 * u),
+        ov.append({"type": "balloon", "kind": "thought", "cx": round(w * .7), "cy": round(h * (.24 + low)), "rx": round(300 * u),
                    "ry": round(150 * u), "tail": [round(w * .6), round(h * .5)], "lang": lang, "lines": [words["thought"]]})
     else:
         ov.append({"type": "caption", "y": round(h - 360 * u), "lang": lang,
@@ -196,8 +202,14 @@ def main(argv=None):
             sys.exit(f"unknown keys: {', '.join(sorted(bad))} (allowed: {', '.join(sorted(KEYS))})")
         if new.get("strategy") not in (None, "mix", "captions", "balloons"):
             sys.exit("strategy is mix, captions or balloons")
-        if new.get("balloon") not in (None, "classic", "box"):
-            sys.exit("balloon is classic or box")
+        if new.get("balloon") not in (None, "classic", "oval", "box"):
+            sys.exit("balloon is classic (with a pointer), oval (no pointer) or box (no pointer)")
+        cap = new.get("caption") or {}
+        if cap.get("layout") not in (None, "band", "compact"):
+            sys.exit("caption layout is band (across the panel) or compact (a box around the words, centred)")
+        for k in ("caption", "speech", "thought"):
+            if (new.get(k) or {}).get("ornament") not in (None, "none", "flower", "leaf", "star", "dot"):
+                sys.exit("ornament is flower, leaf, star, dot or none")
         data["styles"][a.name] = new if a.replace else merge(data["styles"].get(a.name, {}), new)
         if a.use or not data.get("active") or data["active"] not in data["styles"]:
             data["active"] = a.name
