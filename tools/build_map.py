@@ -366,6 +366,13 @@ def style_row(sd, repo, briefs, principals, playground=False):
                     packs.setdefault(p.name, p)
     out = []
     added = [x for x in (briefs.get("defaults", {}) or {}).get("extra_style_packs", []) or [] if x != active]
+    for gone in [x for x in [active] + added if x and x not in packs]:
+        # the story names a look that is not on this machine (an update or a move removed it)
+        out.append(piece("style", f"style-{gone}", gone.replace("-", " ").capitalize(), placeholder="!",
+                         needs=[need(IMAGES, f"This story's look \u201c{gone}\u201d is missing from your looks "
+                                     f"folder, so Kav can't draw in it. Put its pictures back in styles/{gone}/, "
+                                     f"or pick another look", "/kav-style")],
+                         tile_text="Missing"))
     for name, p in sorted(packs.items(), key=lambda kv: (kv[0] != active, kv[0] not in added, kv[0] in builtin, kv[0])):
         refs = images(p)
         kind = "built in" if name in builtin else "custom"

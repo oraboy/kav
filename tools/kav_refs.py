@@ -32,6 +32,7 @@ def set_story(slug):
     _STORY = (slug or "").strip()
     if _STORY and not (REPO / "stories" / _STORY).is_dir():
         raise SystemExit(f"No such story: stories/{_STORY}")
+    styles_dir()  # puts back any built-in look missing from styles/, so a story's link to it resolves
     return root()
 
 
@@ -273,9 +274,14 @@ def style_pack_images(name, limit=None):
     sent: mug-shot generation passes a small number, scene generation passes none (all).
     """
     d = styles_dir() / name
-    if not d.exists():
-        return []
-    images = sorted(p for p in d.iterdir() if p.suffix.lower() in IMG_EXT)
+    images = sorted(p for p in d.iterdir() if p.suffix.lower() in IMG_EXT) if d.is_dir() else []
+    if not images:
+        # Never draw without the story's look: a run that silently dropped it came out in the
+        # model's default style. Say so plainly and stop.
+        raise SystemExit(
+            f"The look \"{name}\" is missing: styles/{name}/ has no pictures (an update or a move may have "
+            f"removed it). Nothing was drawn. Put the look's pictures and medium.txt back in styles/{name}/, "
+            f"or pick another look with /kav-style.")
     return images[:limit] if limit is not None else images
 
 
