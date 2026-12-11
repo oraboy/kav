@@ -468,6 +468,26 @@ def produce_tab(sd, slug, cmdbox, links_in, buttons=None, thumb=None):
         out.append('<p class="none">Not made yet.</p>' + ask("Make the trailer", "trailer"))
     else:
         out.append('<p class="none">Not made yet.</p>')
+    # the PDF: the whole book in one file, downloaded from the trailer page (a plain file link does
+    # nothing inside an artifact). Stale when a page or the trailer changed after it was made.
+    pdf = sd / "package" / f"{sd.name}.pdf"
+    if pdf.is_file():
+        srcs = [p for d in chapters for p in (d / "pages").glob("p[0-9]*.png")] + [tr]
+        pdf_stale = any(f.is_file() and f.stat().st_mtime > pdf.stat().st_mtime for f in srcs)
+        npages = sum(1 for d in chapters for p in (d / "pages").glob("p[0-9]*.png") if re.fullmatch(r"p\d+", p.stem))
+        first = next((p for d in chapters for p in sorted((d / "pages").glob("p[0-9]*.png"))), None)
+        img = th(first)
+        pic = f'<img alt="" src="{img}">' if img else '<span class="noimg"></span>'
+        u = tl[-1][1] if tl else None
+        where = (f'<a class="url" href="{esc(u)}" target="_blank" rel="noopener">Download it from the trailer page.</a>'
+                 if u else '<span class="meta">Kav puts the download on the trailer page on its next turn.</span>')
+        out.append('<h3>PDF</h3><div class="prods"><figure class="prod">'
+                   + (f'<a href="{esc(u)}" target="_blank" rel="noopener">{pic}</a>' if u else pic)
+                   + f'<figcaption><b>The book</b> <span class="meta">{npages} pages · {pdf.stat().st_size / 1048576:.1f} MB</span>'
+                   + ('<span class="acc stale">Updating</span>' if pdf_stale else "")
+                   + where + '</figcaption></figure></div>')
+    elif ready:
+        out.append('<h3>PDF</h3><p class="none">Not made yet.</p>')
     # instagram
     posts = sd / "instagram" / "posts.jsonl"
     n = len([l for l in read(posts).splitlines() if l.strip()])

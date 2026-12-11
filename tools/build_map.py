@@ -1132,6 +1132,7 @@ def tab_tips(k, slug):
                    ("Change the lettering style", "/kav-lettering <how it should look>")],
         "produce": [("Make or remake the readers", "/kav-produce readers"),
                     ("Change the trailer", "trailer: use panel 7, a shorter line"),
+                    ("Make the book as a PDF", "/kav-produce pdf"),
                     ("Post to Instagram", "/kav-produce post"),
                     ("See how the posts did", "/kav-produce numbers")],
         "cost": [("Ask about the spend", "how much did chapter 1 cost?")],

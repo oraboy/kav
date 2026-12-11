@@ -6,7 +6,9 @@
 A hero image (a panel without lettering, usually), the story's title, a one-liner that hooks
 without giving away the ending, and a small "Made with Kav" footer. Text is real text rendered by
 Chrome, so Hebrew and Arabic come out right. Writes stories/<slug>/package/trailer.png
-(and trailer.html, the page it was rendered from).
+(and trailer.html, the page it was rendered from), plus package/download/index.html: the page to
+publish as the trailer artifact, with download buttons (a plain file link does nothing in an
+artifact). Publish it with the files printed on the "publish:" line and declare `downloads`.
 
 Sizes: post 1080x1350 (4:5, the Instagram feed, default) · story 1080x1920 (9:16) · square 1080x1080.
 """
@@ -76,6 +78,10 @@ p{{font-size:{int(w * .036)}px;line-height:1.45;margin:0 auto;max-width:30ch;col
     page_file.write_text(page, encoding="utf-8")
     chrome.screenshot(page_file, out, w, h, scale=1)
     print(f"wrote {out} ({w}x{h})")
+    if not a.out:  # the trailer page: the image with download buttons (and the PDF, once made)
+        import make_pdf
+        files = make_pdf.download_page(sd)
+        print("publish: " + json.dumps({"files": files, "capabilities": {"downloads": True}}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

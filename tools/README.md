@@ -211,6 +211,18 @@ python3 tools/build_readers.py --story <slug> --chapters chNN [chNN ...] --title
 - **Links:** every link uses `target="_top"`. The home link has a house icon and appears only when `--home-url` is set.
 - **Defaults:** `--brand` comes from `story.json` `title`. `--dir` comes from `story.json` `dir`, or from `lang`, falling back to ltr.
 
+## make_pdf.py
+
+The whole book as one PDF, under 19 MB, plus the trailer page with download buttons.
+
+```
+python3 tools/make_pdf.py --story <slug> [--chapters ch01 ...] [--max-mb 19] [--no-cover] [--out <pdf>]
+```
+
+- **Input:** `CH/pages/pNN.png` for each chapter, and `S/package/trailer.png` as the cover when it exists.
+- **Output:** `S/package/<slug>.pdf` and `S/package/download/index.html`; the last line (`publish:`) lists the files to publish with that page and the `downloads` capability it needs. `trailer_card.py` writes the same page.
+- **How:** headless Chrome re-encodes each page as JPEG and prints one page per picture; the file is redone smaller up to five times until it fits. Right-to-left books are marked R2L (with pypdf, when installed), never reversed.
+
 ## build_trailer.py
 
 Builds the story's trailer deck.
