@@ -1047,7 +1047,10 @@ def lettering_row(sd, slug):
         data = json.loads(read(sd / "style" / "lettering.json") or "{}")
     except ValueError:
         data = {}
-    styles = data.get("styles") or {"default": {}}
+    # Kav's own lettering is always a tile of its own; the author's styles sit beside it, each
+    # under its own name (an older story may still hold one named "default": shown as it is).
+    styles = {"default": (data.get("styles") or {}).get("default", {})}
+    styles.update({k: v for k, v in (data.get("styles") or {}).items() if k != "default"})
     active = data.get("active") or "default"
     strat = {"mix": "Captions and balloons", "captions": "Captions only", "balloons": "Balloons only"}
     shape = {"classic": "classic balloons with a pointer", "oval": "oval balloons, no pointer",
@@ -1064,7 +1067,7 @@ def lettering_row(sd, slug):
         smp = sd / "style" / f"lettering-{name}-sample.png"
         ref = [f for f in sorted((sd / "style").glob(f"lettering-{name}-ref*")) if f.suffix.lower() in IMG]
         on = name == active
-        label = "Kav\u2019s default" if name == "default" and not data.get("styles") else name
+        label = "Kav\u2019s default" if name == "default" and not (data.get("styles") or {}).get("default") else name
         cap = st.get("caption") or {}
         what = (f'{strat.get(st.get("strategy", "mix"), "Captions and balloons")}, '
                 f'{shape.get(st.get("balloon", "classic"), "classic balloons with a pointer")}'
@@ -1073,7 +1076,8 @@ def lettering_row(sd, slug):
         out.append(piece("lettering", f"lettering-{name}", label, state="ready" if on else "available", refs=ref,
                          gens=[smp] if smp.is_file() else [], face=t if t.is_file() else (smp if smp.is_file() else None),
                          about=[("", what), ("", st.get("note", ""))],
-                         tile_text="\u2713 In use" if on else "For some panels", placeholder="Aa"))
+                         tile_text="\u2713 In use" if on else ("Available" if name == "default" else "For some panels"),
+                         placeholder="Aa"))
     return out
 
 
@@ -1596,7 +1600,7 @@ def detail(p):
             for lbl, u in p["links"]) + "</div>")
     if p["row"] == "lettering":
         parts.append('<p class="ok-line">✓ In use</p>' if p["state"] == "ready" else
-                     '<p class="ok-line" style="color:var(--soft)">For some panels</p>')
+                     f'<p class="ok-line" style="color:var(--soft)">{esc(p["tile_text"])}</p>')
     elif p["state"] == "ready":
         parts.append('<p class="ok-line">✓ Ready</p>')
     elif p["state"] == "available":

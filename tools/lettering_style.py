@@ -6,7 +6,11 @@ panel of the story.
     python3 tools/lettering_style.py <slug> show
     python3 tools/lettering_style.py <slug> set <name> '<json>' [--use]   create or change a style
     python3 tools/lettering_style.py <slug> use <name>                     the story's default style
+    python3 tools/lettering_style.py <slug> rename <name> <new-name>
     python3 tools/lettering_style.py <slug> remove <name>
+
+"default" is Kav's own lettering: it is never set or changed, only chosen (use default). Every
+style the author asks for gets its own name.
     python3 tools/lettering_style.py <slug> sample [<name>] [--panel <image>] [--lang he]
 
 A style (all keys optional; what is left out keeps Kav's default):
@@ -171,9 +175,9 @@ def tile(slug, name, lang):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("slug")
-    ap.add_argument("action", choices=["show", "set", "use", "remove", "sample", "tile"])
+    ap.add_argument("action", choices=["show", "set", "use", "rename", "remove", "sample", "tile"])
     ap.add_argument("name", nargs="?")
-    ap.add_argument("style", nargs="?", help="for set: the style as JSON (merged into the existing one)")
+    ap.add_argument("style", nargs="?", help="for set: the style as JSON (merged into the existing one); for rename: the new name")
     ap.add_argument("--use", action="store_true", help="for set: make it the story's default style")
     ap.add_argument("--replace", action="store_true", help="for set: replace the style instead of merging")
     ap.add_argument("--panel", help="for sample: the image to letter (default: a panel of the story)")
@@ -200,6 +204,9 @@ def main(argv=None):
     if not a.name:
         sys.exit("name the style")
     if a.action == "set":
+        if a.name == "default":
+            sys.exit("\"default\" is Kav's own lettering and is never changed: give the new style a name of its own "
+                     "(it becomes the selected one with --use)")
         try:
             new = json.loads(a.style or "{}")
         except ValueError as e:
@@ -220,14 +227,36 @@ def main(argv=None):
         data["styles"][a.name] = new if a.replace else merge(data["styles"].get(a.name, {}), new)
         if a.use or not data.get("active") or data["active"] not in data["styles"]:
             data["active"] = a.name
+    elif a.action == "rename":
+        new_name = a.style
+        if not new_name or new_name == "default" or new_name in data["styles"]:
+            sys.exit("rename <old> <new>: the new name must be new, and not \"default\"")
+        if a.name not in data["styles"]:
+            sys.exit(f"no style {a.name}: {', '.join(data['styles']) or 'none yet'}")
+        data["styles"] = {(new_name if k == a.name else k): v for k, v in data["styles"].items()}
+        if data.get("active") == a.name:
+            data["active"] = new_name
+        sd = REPO / "stories" / a.slug / "style"
+        for f in sorted(sd.glob(f"lettering-{a.name}-*")):
+            f.rename(sd / f.name.replace(f"lettering-{a.name}-", f"lettering-{new_name}-", 1))
+        for spec in sorted((REPO / "stories" / a.slug / "chapters").glob("ch*/panels/lettering/*.json")):
+            txt = spec.read_text(encoding="utf-8")
+            if f'"lettering_style": "{a.name}"' in txt:
+                spec.write_text(txt.replace(f'"lettering_style": "{a.name}"', f'"lettering_style": "{new_name}"'),
+                                encoding="utf-8")
     elif a.action == "use":
+        if a.name == "default":
+            data["active"] = "default"  # Kav's own lettering
+            save(a.slug, data)
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return
         if a.name not in data["styles"]:
             sys.exit(f"no style {a.name}: {', '.join(data['styles']) or 'none yet'}")
         data["active"] = a.name
     elif a.action == "remove":
         data["styles"].pop(a.name, None)
         if data.get("active") == a.name:
-            data["active"] = next(iter(data["styles"]), "default")
+            data["active"] = "default"
     save(a.slug, data)
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
