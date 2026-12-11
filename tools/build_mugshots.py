@@ -98,9 +98,9 @@ SHEET_LANE = "seedream"  # the author can choose nanobanana (--lane); ~4x the co
 POCKET_POSE = {
     "person": {
         "face": "New pose: the character is turned about thirty degrees to one side, seen from the chest up, camera exactly at eye level (never from above or below), eyes on the viewer, with a calm closed-mouth expression.",
-        "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
-        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
-        "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "front": "Full body, the entire figure inside the frame from the top of the head to the feet, standing squarely facing the camera, camera at eye level, arms relaxed at the sides, fully dressed from top to toe, footwear included, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the feet, standing turned about forty-five degrees to one side, camera at eye level, arms relaxed at the sides, fully dressed from top to toe, footwear included, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "side": "Full body, the entire figure inside the frame from the top of the head to the feet, standing in full profile, seen exactly from the side, camera at eye level, arms relaxed at the sides, fully dressed from top to toe, footwear included, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
     },
     "animal": {
         "face": "New pose: the animal's head and chest, turned slightly to one side, camera at the animal's eye level (never from above), calm, mouth closed.",
@@ -282,7 +282,7 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
     # With a photo, the photo wins on the face. The author's photos are often head and shoulders,
     # so dropping the description (as Pocket did) lost Maya's jeans, Guy's beard and the cat's eyes
     # (Dec 2026): it still settles clothes, shoes and every feature it names.
-    settles = "markings and any feature" if animal else "clothes, shoes and any feature"
+    settles = "markings and any feature" if animal else "clothes, footwear and any feature"
     look = (f"the face as in the photograph; for the {settles} named here, this description: {desc}"
             if desc else "exactly as in the photograph.") if seeds else desc
     # the poses see only the close-up, never the photograph
@@ -296,6 +296,14 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
     if not animal:
         rules += (" Dressed exactly as the description says, the same outfit in every view; where it "
                   "names no sleeves, long sleeves.")
+        # Unnamed clothes defaulted to modern ones: an old flute master in a mountain parable got
+        # brown leather shoes under his robe (Dec 2026). The story's world settles them.
+        world = str((spec.get("defaults", {}) or {}).get("world", "")).strip().rstrip(".")
+        rules += (f" The story's world: {world}. Whatever the description does not name, clothes and footwear "
+                  f"included, is plain and everyday for that world and period, never modern by default."
+                  if world else
+                  " Whatever the description does not name, clothes and footwear included, is plain and everyday "
+                  "for the character's own world and period, never modern by default.")
     if re.search(r"\b(scar|mark|birthmark|tattoo|nick|notch)", who, re.I):
         rules += (" Any scar, nick or mark is old and fully healed, pale and flat, part of the skin exactly where "
                   "the description puts it; never a fresh cut, a wound, blood, a plaster or a bandage.")
@@ -324,7 +332,7 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             # Chained, as Pocket's single full-body view was: the outfit is copied from the finished
             # full-body front, not re-invented per view from a chest-up close-up. Drawn separately,
             # Maya's three views wore three outfits (Dec 2026).
-            wear = "fur, markings and colours" if animal else "clothes, shoes, colours and accessories"
+            wear = "fur, markings and colours" if animal else "clothes, footwear, colours and accessories"
             # Degrees alone gave a quarter turn for a "side" view on Seedream (Dec 2026); say what the
             # finished picture looks like instead.
             if animal:
@@ -377,7 +385,7 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
         elif shot != "face" and face.is_file():
             images, ratio = [face], "9:16"
             same = ("" if animal else " The outfit is exactly the one in image 1 and the description, down to "
-                    "the trousers and shoes.")
+                    "the footwear.")
             prompt = (f"Image 1 is this character already drawn in the target style. Draw the very same character "
                       f"again, in exactly the same drawing style as image 1: the same line weight, the same way of "
                       f"drawing the eyes, nose and mouth, the same colours and shading, the same level of "
@@ -542,8 +550,8 @@ def build(name, provider=None, describe=None, extra=None, force=False, style_pac
             # a shirt, a chibi side view, a mid-angle shot from above. Say the obvious.
             prompt += (" Camera at eye level. Body proportions true to their age, the head in "
                        "proportion to the body, never chibi or big-headed. Fully dressed from top to "
-                       "toe: the clothes the description names, and where it doesn't say, plain "
-                       "everyday trousers and shoes. Never barefoot, never without trousers or a skirt.")
+                       "toe: the clothes the description names, and where it doesn't say, plain everyday clothes "
+                       "and footwear of the character's own world and period. Never barefoot unless the description says so.")
         if re.search(r"\b(scar|mark|birthmark|tattoo)", who, re.I):
             # "an old scar above the ear" came back as a plaster on the forehead: say what a mark is
             prompt += (" Any scar or mark in the description is part of the skin, healed and old, "
