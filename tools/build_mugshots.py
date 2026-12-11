@@ -98,9 +98,9 @@ SHEET_LANE = "seedream"  # the author can choose nanobanana (--lane); ~4x the co
 POCKET_POSE = {
     "person": {
         "face": "New pose: the character is turned about thirty degrees to one side, seen from the chest up, camera exactly at eye level (never from above or below), eyes on the viewer, with a calm closed-mouth expression.",
-        "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
-        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
-        "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, a clear empty margin above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "front": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing squarely facing the camera, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "three-quarter": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing turned about forty-five degrees to one side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
+        "side": "Full body, the entire figure inside the frame from the top of the head to the shoes, standing in full profile, seen exactly from the side, camera at eye level, arms relaxed at the sides, fully dressed in trousers or a skirt and shoes, the same plain light-grey background continuing above the head (about a tenth of the frame) and below the feet, nothing cropped.",
     },
     "animal": {
         "face": "New pose: the animal's head and chest, turned slightly to one side, camera at the animal's eye level (never from above), calm, mouth closed.",
@@ -112,26 +112,83 @@ POCKET_POSE = {
 ANIMAL_RE = r"\b(cat|kitten|dog|puppy|horse|bird|fox|rabbit|mouse|animal|parrot|goat|cow|donkey)\b"
 
 
-def _clean_top(out):
-    """Paint a stray line along the top edge in the background colour.
+def _bg_colour(im, y):
+    """The background colour at row y: the median of the pixels at both edges of the frame."""
+    w, h = im.size
+    edge = max(2, w // 20)
+    px = sorted(im.getpixel((x, y)) for x in list(range(0, edge)) + list(range(w - edge, w)))
+    return px[len(px) // 2]
 
-    Seedream leaves a thin line or strip along the top of some tall views (Dec 2026), even at
-    full size. A sheet view has an empty margin of about a tenth of the frame above the head,
-    so the top 2.5% is background only: any row there that differs is that line.
+
+def _clean_top(out):
+    """Paint a blank band or stray line along the top edge in the background colour.
+
+    Seedream leaves a thin line, and sometimes a blank white band, across the top of some tall
+    views (Dec 2026), even at full size. A band is a run of flat rows from the top edge whose
+    colour differs from the background beside the head below it; up to a fifth of the frame
+    is checked. The band is painted in the background colour of the first row below it.
     """
     try:
         from PIL import Image
         im = Image.open(out).convert("RGB")
         w, h = im.size
-        band, ref_row = max(2, int(h * 0.025)), int(h * 0.05)
-        ref = sorted(im.getpixel((x, ref_row)) for x in range(0, w, max(1, w // 64)))
-        bg = ref[len(ref) // 2]
-        if max(sum(abs(a - b) for a, b in zip(p, bg)) for p in ref[len(ref) // 4: 3 * len(ref) // 4]) > 30:
-            return  # not a plain background under the band: leave the picture alone
-        im.paste(bg, (0, 0, w, band))
+        step = max(1, w // 128)
+
+        def flat(y):
+            row = [im.getpixel((x, y)) for x in range(0, w, step)]
+            mid = sorted(row)[len(row) // 2]
+            return mid, all(sum(abs(a - b) for a, b in zip(p, mid)) <= 24 for p in row)
+
+        def near(a, b, tol=18):
+            return sum(abs(x - y) for x, y in zip(a, b)) <= tol
+
+        limit = int(h * 0.2)
+        band = 0
+        top, ok = flat(0)
+        while band < limit:
+            c, ok = flat(band)
+            if not ok or not near(c, top):
+                break
+            band += 1
+        if band == 0 or band >= limit:
+            return  # no flat top run, or a flat picture: leave it alone
+        below = min(h - 1, band + max(2, h // 100))
+        bg = _bg_colour(im, below)
+        if near(top, bg, 40):
+            return  # the top run is the background itself, give or take a soft vignette: leave it
+        # Fill each column from the background just below the band, so a soft gradient carries on;
+        # where the head is right below, use the background colour at the edges.
+        px = im.load()
+        for x in range(w):
+            c = px[x, below]
+            c = c if near(c, bg, 40) else bg
+            for y in range(band + 1):
+                px[x, y] = c
         im.save(out)
+        print(f"  painted out a {band}px band along the top")
     except Exception as e:  # never lose a generated picture over a cosmetic fix
         print(f"  (top-edge clean skipped: {e})")
+
+
+def _full_length(out):
+    """True when a face close-up came out as a whole figure.
+
+    A close-up of the head and upper chest is cut by the bottom edge of the frame; a full-length
+    figure stands clear of it, so the bottom rows are background only. (Seen Dec 2026 when a
+    character was drawn from a description alone: the style images' whole figures won.)
+    """
+    try:
+        from PIL import Image
+        im = Image.open(out).convert("RGB")
+        w, h = im.size
+        bg = _bg_colour(im, int(h * 0.02))
+        step = max(1, w // 128)
+        for y in range(int(h * 0.97), h):
+            if any(sum(abs(a - b) for a, b in zip(im.getpixel((x, y)), bg)) > 40 for x in range(0, w, step)):
+                return False
+        return True
+    except Exception:
+        return False
 
 
 def _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot):
@@ -306,8 +363,13 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             plural = len(photos) > 1
             close = ("" if shot != "face" else " Only the head and chest are in the frame: no legs or paws." if animal
                      else " Only the head and upper chest are in the frame: no legs, feet or shoes, nothing below the chest.")
+            # The style images' figures lent their freckles to a character drawn from a description
+            # (Dec 2026). Positive framing: every feature is assigned, the style gives technique only.
+            own = ("" if animal else f" The face has exactly the features {'the photograph shows and ' if photos else ''}the description names and plain, clear "
+                   "skin everywhere else; the style images give the technique only (line, shading, palette), "
+                   "never their figures' freckles, moles, marks, make-up, glasses or hair.")
             tail = (f" Plain flat empty light-grey background. {alone} The people, animals and places in the style "
-                    f"images do not appear. The character: {look}{rules}{close} No border or frame line; the image "
+                    f"images do not appear. The character: {look}{rules}{own}{close} No border or frame line; the image "
                     f"runs edge to edge. No text, letters or labels anywhere.")
             drawing = (f"It is a drawing: the face, skin and hair are drawn in the style's own technique like everything "
                        f"else, with no photographic skin and no realistic shading anywhere. The character's head and face "
@@ -325,7 +387,21 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
             else:
                 prompt = (f"{style_span}Create a brand-new hand-drawn illustration in exactly that art style of one "
                           f"{kind}, a character in that illustrated world: a {medium}. {drawing} {pose}{tail}")
+            if shot == "face":
+                # Framing first: at the end of a long prompt, "head and chest only" lost to the style
+                # images' whole figures and the close-up came back full length (Dec 2026).
+                frame = ("A close-up portrait of an animal's head and chest, filling the frame. " if animal else
+                         "A close-up portrait from the upper chest up: the head fills the upper half of the "
+                         "square frame and the bottom edge of the picture cuts across the chest. ")
+                prompt = frame + prompt
         failed += _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot)
+        if shot == "face" and out.is_file() and _full_length(out):
+            # One more try, on another seed, and say so: about one more image's cost.
+            print("  face: came out full length, not a close-up; drawing it once more")
+            failed += _gen(name, stage, prompt + " Not a full-length figure: no waist, legs or feet in the picture.",
+                           images, lane, ratio, seed + 1, provider, out, shot)
+            if _full_length(out):
+                print("  face: still full length. Tell the author, and offer another try or a photo.")
     return failed
 
 
@@ -456,12 +532,25 @@ def main():
     ap.add_argument("--shots", help="comma list of shots (face,front,three-quarter,side); default all")
     ap.add_argument("--seed", type=int, default=7,
                     help="generation seed (default 7). Change it to reroll a shot that drifted")
+    ap.add_argument("--clean-top", action="store_true",
+                    help="free, no drawing: paint out a blank band or line along the top of the full-body "
+                         "views already drawn (with --style-pack, and --draft for a sheet waiting for approval)")
     a = ap.parse_args()
     set_story(a.story)
     names = a.char + a.names
     if not names:
         sys.exit("Name a character: --char <name>")
     print(f"[root] {root().relative_to(REPO)}")
+    if a.clean_top:
+        for n in names:
+            folder = cast_dir() / n / (a.style_pack or "")
+            folder = folder / "draft" if a.draft else folder
+            for shot in ("front", "three-quarter", "side"):
+                f = folder / f"{shot}.png"
+                if f.is_file():
+                    print(f"  {n} {shot}:")
+                    _clean_top(f)
+        return
     lane = a.lane
     provider = lanes.resolve(lane, a.provider)
     failed = sum(build(n, provider, a.describe, a.extra, a.force, a.style_pack, lane, a.shots, a.seed,
