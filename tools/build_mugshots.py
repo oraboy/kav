@@ -189,9 +189,10 @@ def _subject_rows(im):
 def _not_closeup(out):
     """None when the face view is a real close-up; else a crop box (head and chest) to redraw from.
 
-    A close-up's head is big: a fifth of the frame down from the top of the hair, the figure is
-    still more than a fifth of the frame wide. A whole figure, or one cut at the knees (seen
-    Dec 2026 when the author's photo was a high-angle full-length shot), has a small head there.
+    A close-up's head is big (more than a fifth of the frame wide just below the top of the hair)
+    and its chest fills the bottom edge. A whole figure, or one cut at the knees, fails one: seen
+    level its head is small; seen from above its head looks big but only legs or feet reach the
+    bottom (Dec 2026, from high-angle photos).
     Works on the plain background a sheet asks for; on anything else it stays quiet.
     """
     try:
@@ -215,10 +216,14 @@ def _not_closeup(out):
         if not probe:
             return None
         head_w = probe[1] - probe[0]
-        if head_w > sw * 0.22:
+        # A close-up's chest fills the bottom edge (0.69 of the width or more on every real sheet);
+        # a figure seen whole or to the knees leaves only legs or feet there (0.26 or less), even
+        # from a high angle, where the head itself looks big (Tenzin and the student, Dec 2026).
+        bottom = max(((r[1] - r[0]) if r else 0) for r in rows[int(sh * 0.92):]) / sw
+        if head_w > sw * 0.22 and bottom >= 0.45:
             return None
         cx = (probe[0] + probe[1]) / 2
-        side = min(sw, sh, max(head_w * 3.2, sw * 0.3))
+        side = min(sw, sh, max(head_w * (3.2 if head_w <= sw * 0.22 else 2.2), sw * 0.3), sw * 0.62 if head_w > sw * 0.22 else sw)
         x0 = max(0, min(sw - side, cx - side / 2))
         y0 = max(0, min(sh - side, top - side * 0.12))
         k = w / sw
