@@ -249,7 +249,7 @@ Look at every rendered PNG (and phone render). Check: no balloon over a face · 
  "pages": [{"id": "p01", "rows": [[["p01-panel1", 1], ["p01-panel2", 2]], [["p01-panel3", 3]]]}]}
 ```
 
-2. `python3 tools/assemble.py pages/layout.json` → `pages/pNN.png` plus `pages/carousel/NN-<panel>.jpg` (every panel as a 1080×1350 image, wide panels cropped to their centre safe zone).
+2. `python3 tools/assemble.py pages/layout.json` (it never cuts lettering: a panel is centre-cropped to its slot only when its words stay whole, else its phone lettering is used, else the whole panel is scaled to fit and a line says so; such a line means re-plan that row, a wide panel gets two or three cells) → `pages/pNN.png` plus `pages/carousel/NN-<panel>.jpg` (every panel as a 1080×1350 image, wide panels cropped to their centre safe zone).
 3. **Look at the pages and the carousel crops**, not just the pages — a balloon that clears the page can still be clipped on the phone.
 4. Build the two readers:
 

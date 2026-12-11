@@ -2,7 +2,9 @@
 """Assemble lettered panels into (a) classic pages and (b) a phone carousel.
 
 Page format: a cell is 4:5; a panel spans 1, 2 or 3 cells; a page is 3 columns of cells,
-as many rows as the layout lists. Wide panels are centre-cropped to their exact slot. For
+as many rows as the layout lists. A panel is centre-cropped to its slot only when its lettering
+stays whole; else its phone lettering, else the whole panel scaled to fit. A row of fewer than
+three cells fills the width at the panels' own shape (taller, never cropped). For
 the carousel every panel becomes one 1080x1350 JPEG, wide panels cropped to their centre
 4:5 (the safe zone the lettering was placed in); <panel>.phone.png is used instead of
 <panel>.png when present. Rows run right to left by default (layout "dir": "ltr" flips).
@@ -18,6 +20,57 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kav_env import REPO, resolve  # noqa: E402
+
+
+def lettering_box(panels, pid, lettered):
+    """Where the words are on a lettered panel: the box of pixels that differ from the picked,
+    unlettered take its lettering spec names. None when that cannot be told."""
+    from PIL import Image, ImageChops
+    spec = panels / "lettering" / f"{pid}.json"
+    try:
+        src = json.loads(spec.read_text(encoding="utf-8")).get("panel", "")
+        # letter.py roots a relative panel path in the story folder (chapters/chNN/panels/..)
+        raw = next(p for p in ([Path(src)] if Path(src).is_absolute() else
+                               [panels.parents[2] / src, panels.parent / src, panels / src]) if p.is_file())
+        base = Image.open(raw).convert("RGB").resize(lettered.size)
+    except Exception:
+        return None
+    diff = ImageChops.difference(lettered, base).convert("L").point(lambda v: 255 if v > 48 else 0)
+    return diff.getbbox()
+
+
+def crop_box(size, w, h):
+    W, H = size
+    r = w / h
+    nw, nh = (round(H * r), H) if W / H > r else (W, round(W / r))
+    x0, y0 = (W - nw) // 2, (H - nh) // 2
+    return (x0, y0, x0 + nw, y0 + nh)
+
+
+def inside(box, crop):
+    return box is None or (box[0] >= crop[0] and box[1] >= crop[1] and box[2] <= crop[2] and box[3] <= crop[3])
+
+
+def place(panels, pid, w, h, bg):
+    """The panel for a w x h slot without ever cutting its lettering: the centre crop when the
+    words stay whole; else the phone lettering (placed for the centre crop); else the whole
+    panel scaled to fit, on the page colour (a stretched row once cut captions and heads, Dec 2026)."""
+    from PIL import Image
+    src = Image.open(panels / f"{pid}.png").convert("RGB")
+    crop = crop_box(src.size, w, h)
+    if inside(lettering_box(panels, pid, src), crop):
+        return fit(src, w, h)
+    phone = panels / f"{pid}.phone.png"
+    if phone.exists():
+        ph = Image.open(phone).convert("RGB")
+        if inside(lettering_box(panels, pid, ph), crop_box(ph.size, w, h)):
+            return fit(ph, w, h)
+    print(f"  {pid}: its lettering would be cut in a {w}x{h} slot, so the whole panel is scaled to fit")
+    k = min(w / src.width, h / src.height)
+    small = src.resize((round(src.width * k), round(src.height * k)), Image.Resampling.LANCZOS)
+    out = Image.new("RGB", (w, h), bg)
+    out.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
+    return out
 
 
 def fit(im, w, h):
@@ -59,26 +112,37 @@ def main():
     if missing:
         sys.exit(f"Missing lettered panels in {panels}: {', '.join(missing)}")
 
+    def row_height(row):
+        # A row whose cells add up to less than three fills the width at the panels' own shape,
+        # so it is taller, never cropped: a page has no hole and no panel loses its words.
+        total = sum(c for _, c in row)
+        if total >= 3:
+            return chh, None
+        room = PW - (len(row) + 1) * G
+        aspects = []
+        for pid, _ in row:
+            with Image.open(panels / f"{pid}.png") as s_:
+                aspects.append(s_.width / s_.height)
+        h = round(room / sum(aspects))
+        return h, [round(h * a) for a in aspects]
+
     seq = 0
     for page in spec["pages"]:
         rows = page["rows"]
-        PH = G + len(rows) * (chh + G)
+        heights = [row_height(r) for r in rows]
+        PH = G + sum(h + G for h, _ in heights)
         im = Image.new("RGB", (PW, PH), bg)
         y = G
-        for row in rows:
+        for row, (rh, widths) in zip(rows, heights):
             # Right-to-left books: the first panel of a row sits at the right edge. Rows in
             # the layout are always listed in reading order.
             x = PW - G if rtl else G
-            # A row whose cells add up to less than three is stretched to the full width: a page
-            # never has a hole (11 panels in rows of three left an empty slot, Dec 2026).
-            total = sum(c for _, c in row)
-            room = PW - (len(row) + 1) * G
-            for pid, cells in row:
-                w = cells * cw + (cells - 1) * G if total >= 3 else round(room * cells / total)
+            for i, (pid, cells) in enumerate(row):
+                w = widths[i] if widths else cells * cw + (cells - 1) * G
                 if rtl:
                     x -= w
                 src = Image.open(panels / f"{pid}.png").convert("RGB")
-                im.paste(fit(src, w, chh), (x, y))
+                im.paste(place(panels, pid, w, rh, bg), (x, y))
                 x = x - G if rtl else x + w + G
                 seq += 1
                 # A wide panel can carry a second lettering pass for the phone: balloons that
@@ -86,7 +150,7 @@ def main():
                 phone = panels / f"{pid}.phone.png"
                 psrc = Image.open(phone).convert("RGB") if phone.exists() else src
                 fit(psrc, 1080, 1350).save(out / "carousel" / f"{seq:02d}-{pid}.jpg", quality=92)
-            y += chh + G
+            y += rh + G
         im.save(out / f"{page['id']}.png")
         print(f"{page['id']}: {im.size}, {sum(len(r) for r in rows)} panels")
     print(f"carousel: {seq} images in {out / 'carousel'}")
