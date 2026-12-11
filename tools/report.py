@@ -3,7 +3,7 @@
 
 Prints the Kav version, the machine (OS and Python only), the setup check, and for each
 story which planning blocks are locked, how many pieces exist and how many images Kav made.
-`/kav-report` adds the author's own words and hands them the text to send.
+`/kav-start report` adds the author's own words and hands them the text to send.
 
 What it leaves out, on purpose: every word of the story, every image, every file path,
 and every API key (only whether one is set). Story names are left out too unless asked:
@@ -28,7 +28,7 @@ import ledger  # noqa: E402
 # 1.x kickoff-state.md blocks, then the Kav 2.0 story-state.md tabs
 BLOCKS = ("concept", "cast", "locations", "objects", "style", "visual lock", "pitch", "storyboard", "package",
           "story", "cast & places", "panels", "produce")
-DONE = ("locked", "done", "complete", "sufficient", "registered", "accepted")
+DONE = ("locked", "done", "complete", "sufficient", "registered", "accepted", "reviewed")
 
 
 def run(cmd):
@@ -78,7 +78,7 @@ def blocks(state):
 def status(cell):
     """One word for a status cell. Authors and agents write these freely, so read generously."""
     text = cell.replace("*", "").strip().lower()
-    m = re.match(r"(locked|done|complete|sufficient|registered|accepted|empty|in[- ]progress)", text)
+    m = re.match(r"(locked|done|complete|sufficient|registered|accepted|reviewed|empty|in[- ]progress)", text)
     if m:
         return m.group(1).replace(" ", "-")
     if re.search(r"\blocked\b", text[:80]):

@@ -18,6 +18,14 @@ Today: `fal` (`seedream` recommended, `nanobanana` tested) · `magnific` (`seedr
 
 Browser renders use Chrome, Chromium or Edge, found automatically or set with `KAV_CHROME`. No tool calls an image API unless it says so below.
 
+## draw_place.py — a place or object from its prompt
+
+`python3 tools/draw_place.py --story <slug> --place <name>` (or `--object <name>`) draws it from the card's **Prompt (from the read)** in the story's look, with no people, saves it as `locations/<name>/<name>-NN.png` (objects: `objects/<name>/…`, alone on a plain ground) and registers it in `briefs.json`. `--prompt` draws from a new description; `--dry-run` shows the prompt.
+
+## pocket_cast.py — a Pocket Kav project's cast and places
+
+`python3 tools/pocket_cast.py --story <slug> --project <id> [--list]` brings a Pocket Kav project's characters (photos as `source-NN.jpg`, look line as the prompt) and places (look line as the prompt; pictures only with `--plates <look>`) into a story. Keeps existing cards unless `--overwrite`. Free; needs internet.
+
 ## Story layout the tools read
 
 ```
@@ -89,7 +97,7 @@ python3 tools/generate.py --story <slug> "<scene line>" [--lane seedream|nanoban
 Builds a character's reference set.
 
 ```
-python3 tools/build_mugshots.py --story <slug> --char <name> [--char <name2>] [--seed N] [--shots front,three-quarter,smile,full-body] [--style-pack <pack>] [--lane nanobanana|seedream] [--draft] [--from <image>] [--describe "<text>"] [--force]
+python3 tools/build_mugshots.py --story <slug> --char <name> [--char <name2>] [--seed N] [--shots face,front,three-quarter,side] [--style-pack <pack>] [--lane seedream|nanobanana] [--draft] [--from <image>] [--describe "<text>"] [--force]
 ```
 
 - **Inputs:** `S/cast/<name>/source*` plus `--from`, and the character's description from briefs.json (or `--describe`).
@@ -150,7 +158,7 @@ python3 tools/review.py <batch.json> [--port 8765] [--host 127.0.0.1] [--no-open
   `{"batch", "story", "chapter", "submittedAt", "panels": {"<id>": {"pick": "2"|null, "reroll": bool, "comment": str, "text": str}}}`
   The page then shows "Saved — tell your AI 'picks in'". If a review file already exists, it pre-fills the page. Stop the server with Ctrl+C.
 - **`--static out.html`:** writes a standalone page instead, with images linked by relative path. Its Submit button shows the JSON to copy.
-- **`--artifact out.html`:** writes one self-contained page, images embedded as 1000px JPEGs, for an author whose review surface is `artifact`. Publish it as a Claude artifact with `capabilities: {"db": {}}`. Submit saves the same JSON to the artifact's store as the document `reviews/<batch-stem>`, and an earlier save pre-fills the page. The agent reads that document back and writes `CH/panels/reviews/<batch-stem>.json`. If the store can't be reached, Submit shows the JSON to copy.
+- **`--artifact out.html`:** writes one self-contained page, images embedded as 1000px JPEGs, for an author whose review surface is `artifact`. Publish it as a Claude artifact, then declare `db` on it once. Submit saves the same JSON to the artifact's store as the document `reviews/<batch-stem>`, and an earlier save pre-fills the page. The agent reads that document back and writes `CH/panels/reviews/<batch-stem>.json`. If the store can't be reached, Submit shows the JSON to copy.
 
 ## cell_crop.py
 
@@ -203,6 +211,18 @@ python3 tools/build_readers.py --story <slug> --chapters chNN [chNN ...] --title
 - **Links:** every link uses `target="_top"`. The home link has a house icon and appears only when `--home-url` is set.
 - **Defaults:** `--brand` comes from `story.json` `title`. `--dir` comes from `story.json` `dir`, or from `lang`, falling back to ltr.
 
+## make_pdf.py
+
+The whole book as one PDF, under 19 MB, plus the trailer page with download buttons.
+
+```
+python3 tools/make_pdf.py --story <slug> [--chapters ch01 ...] [--max-mb 19] [--no-cover] [--out <pdf>]
+```
+
+- **Input:** `CH/pages/pNN.png` for each chapter, and `S/package/trailer.png` as the cover when it exists.
+- **Output:** `S/package/<slug>.pdf` and `S/package/download/index.html`; the last line (`publish:`) lists the files to publish with that page and the `downloads` capability it needs. `trailer_card.py` writes the same page.
+- **How:** headless Chrome re-encodes each page as JPEG and prints one page per picture; the file is redone smaller up to five times until it fits. Right-to-left books are marked R2L (with pypdf, when installed), never reversed.
+
 ## build_trailer.py
 
 Builds the story's trailer deck.
@@ -234,9 +254,22 @@ python3 tools/build_cover.py --story <slug> --portrait-char <name> --scene-image
 - **Scene image:** a path relative to the cwd, the repo or `S`.
 - **Output:** `S/package/cover.png` at 1200x630.
 
+## new_story.py
+
+Sets up a new story's folder in one step: `cast/`, `locations/`, `objects/`, `storyboard/`, `style/moodboard/`, `chapters/`, `package/`, `story.json`, an empty `briefs.json`, and `story-state.md` and `pitch-inbox.md` from `docs/templates.md`. Refuses an existing story; warns when a similar slug exists.
+
+```
+python3 tools/new_story.py the-last-bus --title "The Last Bus" --lang en --start "full story"
+python3 tools/new_story.py my-dog --playground
+```
+
 ## build_map.py
 
-Builds the Story Tool: one page with a tab per part of the work: **Story** (summary, fortune curve, I/O, Kav's review with two fixes per issue) and **Storyboard** (scenes, links, panel splits), both drawn by `story_page.py`; **Style**, **Cast & Places** and **Panels** (a named square per piece; green check when ready, grey with the reason when not; details carry copyable next-step commands); **Produce** (brief, readers, trailer, Instagram); and **Notes** (the notes in `pitch-inbox.md`, plus a drop box). Open a tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`.
+Builds the Story Tool: one page with a tab per part of the work: **Story** (summary, fortune curve, I/O, Kav's review: the changes it made, each with its other option) and **Storyboard** (scenes, links, panel splits), both drawn by `story_page.py`; **Style**, **Cast & Places** and **Panels** (a named square per piece; green check when ready, grey with the reason when not; details carry copyable next-step commands); **Production** (readers and the trailer as thumbnails with their links and who can see them, Instagram); and **Notes** (the notes in `pitch-inbox.md`, plus a drop box). Open a tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`.
+
+`trailer_card.py --story <slug> --hero <image> --line "<one-liner>" [--size post|story|square]` makes the trailer: one image for posting (1080×1350 by default) with the hero image, the title, the one-liner and a "Made with Kav" footer, rendered by Chrome so right-to-left text is right. Writes `package/trailer.png`.
+
+`status.py <slug> "<line>" --state drawing|done|redo|step|waiting|idle [--panel chNN-sNpM]` says what Kav is doing on the Story Tool's live bar: it appends to `stories/<slug>/status.jsonl` and prints the `db_write` call that shows the line on the open page at once.
 
 ```
 python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
@@ -247,7 +280,7 @@ python3 tools/build_map.py --story <slug | path/to/stories/slug> [--out <html>]
 - `--standalone` writes a complete HTML document, for the Story Tool's own ChatGPT Site or any static host. Artifacts don't need it.
 - `--suggest "<text>"` sets the example note on the Notes tab; by default it's read from `S/package/idea-suggestion.txt`.
 - Detail images step down in size until the page fits under 14 MB (artifacts cap at 16 MB).
-- **Publishing:** as a Claude artifact with `capabilities: {"db": {}}` so the author can pin ideas; pinned ideas sit in the artifact's `drops` collection until filed. Elsewhere the Notes tab is read-only. See `docs/know-how/story-tool.md`.
+- **Publishing:** as a Claude artifact, with `db` declared once right after the first publish, so the author can pin ideas; pinned ideas sit in the artifact's `drops` collection until filed. Elsewhere the Notes tab is read-only. See `docs/know-how/story-tool.md`.
 - **Any story folder:** `--story` also takes a path, so a story in another clone can be mapped without touching it (pair it with `--out`).
 - `build_ideas.py` renders the Notes tab on its own, for a standalone Story Tool.
 
@@ -274,7 +307,7 @@ python3 tools/instagram.py stats --story <slug> [--comments] [--json]
 python3 tools/report.py [--names] [--json]
 ```
 
-How far this install has got, as text the author can send: Kav version, OS and Python, the setup check as ok/missing, and per story which planning blocks are done, piece counts, chapters and images made (from the ledger). No story content, no paths, no keys; story names only with `--names`. Sends nothing. `/kav-report` wraps it.
+How far this install has got, as text the author can send: Kav version, OS and Python, the setup check as ok/missing, and per story which planning blocks are done, piece counts, chapters and images made (from the ledger). No story content, no paths, no keys; story names only with `--names`. Sends nothing. `/kav-start report` wraps it.
 
 ## add_candidate.py
 

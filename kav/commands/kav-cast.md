@@ -14,6 +14,27 @@ You are the author's apprentice keeping the book consistent. Every character, pl
 
 Rebuild the Story Tool after every change. Record each one in `story-state.md` (Tabs → Cast & Places).
 
+## The first round: one character first, in the story's look
+
+`/kav-story` already wrote a card for each character and place it found, each marked *from Kav's read, no picture yet* with a **Prompt (from the read)** (a story read before Kav did this has no such cards: read them out now, by `/kav-story` step 7, first). The author has just picked a look (`/kav-style`). With no name, while the cast has no sheets in that look, rebuild the Story Tool on the Cast & Places tab and work **one character first**, the protagonist:
+
+1. **Ask once about that character**, in the chat language: *"First, <name>. Here's how I'd draw them: <the prompt, in the chat language>. Upload a photo or change anything, or shall I go?"*
+2. **Their picture:** the author's photo (*Running intake*), or drawn from the prompt (`python3 tools/generate.py --story <slug> "<the prompt>" --ar 4:5`, one take; a kept picture becomes `cast/<name>/source.png`, labelled as made by Kav).
+3. **Their sheet in the look:** `python3 tools/build_mugshots.py --story <slug> --char <name> --style-pack <pack> --draft` (always the whole sheet: a face close-up and three full-body poses, front, mid angle and side; never a subset. The face is drawn first, the full-body front from it, then the mid angle and side from the front (so the outfit is copied, never re-invented). `--turn-lane nanobanana` draws those two turned views on Nano Banana Pro (about $0.30 a character more), only if the author chose it. Into `cast/<name>/<pack>/draft/`; say the cost in one line first, about $0.16 on Seedream, or $0.60 on Nano Banana Pro if the author chose it, plus $0.04 for a starting photo when the character has none). Look at every shot and write your honest notes on it to `cast/<name>/<pack>/draft/notes.md`, one line each, in the chat language (a scar on the wrong side, a full body with the head cropped, a likeness that drifted from the photo).
+4. **Put it on the Story Tool first**: rebuild and republish it, so the sheet shows on that character's panel with your notes, marked *waiting for your approval*, with `/kav-cast <name> approve` and the ways to change it. A sheet is never shown only in the chat. Then the message, which points at the Story Tool, says in one line what approving means (this becomes their fixed look in every panel), and asks what's next:
+   > *<name> in <look>. What next?*
+   > *1. Change <name> (a photo, or what to change).*
+   > *2. Try another style.*
+   > *3. Go on with the rest of the cast and places.*
+   > *(Want a sample scene in this style first? Just ask.)*
+   - **Change the character:** redo steps 2–3 for them, show again.
+   - **Another style:** back to `/kav-style` to pick; then redraw this sheet in the new look. **A switch of look redraws every character's sheet in the new look**, not only the first: from the author's photos where they exist; from the description where Kav drew the character (never from Kav's own earlier drawing, which carries the old look). Whenever Kav saves an image of its own as a character's source, it adds a line `file: <name>` to `cast/<name>/source.made`, so later sheets know it is not the author's photo.
+   - **A sample scene:** one lettered scene from the story in this look (`/kav-style`, Stage 1 step 2), then ask again.
+   - **Go on** (or `/kav-cast <name> approve`): promote the draft into `cast/<name>/<pack>/` (as `/kav-style` Stage 2 says), and the look is approved. Record `**Locked:** <date> · approved on <name>'s sheet` and the lane in `style/style.md`, set Style to locked in `story-state.md`. Then the rest: each other character the same way (their photo or the prompt, then their sheet) and each place and object (its photos, or drawn from its prompt in the look: `python3 tools/draw_place.py --story <slug> --place <name>` or `--object <name>`, which saves it as the first reference and registers it), all in one go. Show them together on one board; the author changes any of them by name. Say the total cost in one line before starting.
+- An author who wants to look at each one, or upload for several before anything is drawn, is followed.
+- **From Pocket Kav:** when the author made this story in Pocket Kav too and asks for its cast ("use the cast from Pocket Kav"), run `python3 tools/pocket_cast.py --story <slug> --project <id>` (the 12 letters in the Pocket Kav address; ask for it). It brings each character's photos as their source and Pocket Kav's look line as the prompt, and each place's line as its prompt. Place pictures stay behind: Pocket Kav drew them in its own looks. Then continue with the reference sets as below.
+- Casting a face is still the author's call: nothing drawn from a prompt goes into a panel until the author has seen it.
+
 ## Characters
 
 # /kav-cast <name> — intake and mug shots
@@ -22,19 +43,19 @@ Rebuild the Story Tool after every change. Record each one in `story-state.md` (
 
 A story's cast is only what that story defines: `stories/<slug>/cast/*.md`. Never reuse a character, location or style pack from another story unless the author asks in words ("reuse the captain from my other story"). If something needed is missing, say so and offer to create it — a silently borrowed reference is worse than a missing one, because it looks correct. Build characters one at a time by name; never rebuild a whole registry.
 
-### Why mug shots
+### The character sheet
 
-A character enters loose: one portrait, a photo with the right energy, sometimes a sentence. That can't render them from an arbitrary angle — a three-quarter portrait carries no frontal information, so a selfie-angle panel invents a stranger. Intake turns it into a consistent set, **drawn in the story's style**, in `stories/<slug>/cast/<name>/<pack>/`:
+A character enters loose: one portrait, a photo with the right energy, sometimes a sentence. That can't render them from an arbitrary angle — a three-quarter portrait carries no frontal information, so a selfie-angle panel invents a stranger. Intake turns it into a **character sheet**, laid out as in the Kav workshop deck and **drawn in the story's style**, in `stories/<slug>/cast/<name>/<pack>/`:
 
-| File | What it is | Why it earns its slot |
+| Section | File | What it is |
 |---|---|---|
-| `front.png` | Head and shoulders, straight to camera, neutral | The view most often missing; close shots need it |
-| `three-quarter.png` | Turned ~30°, eyes on lens | The everyday conversational angle |
-| `smile.png` | Frontal, laughing openly | Stops every happy moment reverting to the neutral mouth |
-| `full-body.png` | Standing, head to feet | Proportions, height, default wardrobe |
-| `source.*` | What we started from | Provenance |
+| Face close-up | `face.png` | Chest up, turned a little to one side, eyes on the viewer, calm. Drawn first, from the style images and the photo; the poses are drawn from it alone |
+| Poses | `front.png` | Full body, head to shoes, facing the camera |
+| | `three-quarter.png` | Full body, mid angle (about 45°) |
+| | `side.png` | Full body, in profile |
+| | `source.*` | What we started from (provenance) |
 
-Animals and non-human characters get the same four views, adapted.
+Every picture on the sheet is the character alone on a plain, empty, light neutral background: the look applies to how they are drawn, never to a background. The Story Tool shows it as one sheet with those sections. More sections come later, each its own row on the sheet: **Expressions** (face close-ups: laughing, crying, furious…), more poses, and **Wardrobe: <outfit>** (the three poses again in that outfit). Animals get the same sheet, adapted. Sets made before this (front head-and-shoulders, smile, full-body) still bind; the Story Tool shows them under "Other views".
 
 ### Running intake
 
@@ -52,16 +73,16 @@ In a full book this is the job of `/kav-style`, which tests the look first and b
 
 Only a story that is meant to look photographic, with no style pack at all, gets the plain set (the same command without `--style-pack`). That is the author's decision, said in words.
 
-**Runs on the book's lane, not on a model this command picks.** If `style/style.md` names a lane, pass it (`--lane <lane>`); before a lane is locked, the tool's default stands. A character's references and every panel that binds them must come from the same lane — a set rebuilt on another model is a different person in the same clothes, and "this model is stronger" is not authorization to switch. Reopening the lane is a book-level decision, `/kav-style`. Cost per character depends on the lane (roughly $0.16 on Seedream, $0.60 on Nano Banana Pro at four shots). Add `--draft` to explore without writing the bindable set. Existing shots are skipped unless asked to rebuild (see its `--help`).
+**Sheets in a look follow Pocket Kav's method.** The model is the author's choice: Seedream by default (about $0.16 a character), or Nano Banana Pro (`--lane nanobanana`, about $0.60), which Pocket Kav used; on real side-by-side tests the method mattered far more than the model. If `style/style.md` records a sheet model the author chose, pass it. The tool follows Pocket Kav's recipe: the two style images first and the photo last; a close-up in a different pose from the photo's (or the model copies the photo, angle and all); the three full-body poses drawn from that close-up alone, never from the photo; with the author's photo, the photo wins on the face and the description still settles the clothes, shoes and every feature it names (a beard, eye colour, a scar); with no photo, the close-up is drawn straight from the description in the look. Every view keeps one outfit. The style images give the technique only: the character never takes a feature (freckles, a mole, glasses, a hairstyle) from the look's sample figures. If the face close-up comes back with a small head (a whole figure, or cut at the knees, which a full-length or high-angle photo invites), the tool crops the head and chest from that drawing and has it redrawn as a clean close-up (one image more, about $0.04), and says so; if it is still not a close-up, tell the author and offer another try or a head-and-shoulders photo. A character drawn from a photo is given, beside the look's two pictures, the approved close-up of a character already drawn in this look (a person, never an animal) as a rendering guide, so the cast matches; the photo says only who the person is, never the angle, framing, lighting or finish; height and build come from the description, never from the look's sample figures. `build_mugshots.py --story <slug> --char <name> --style-pack <pack> [--draft] --check-face` says, free, whether a face view counts as a close-up. When asking for a photo, ask for head and shoulders at eye level: a full-length or from-above photo pulls the close-up toward its own framing. A blank band or line along the top of a full-body view is painted out in the background colour; on a sheet drawn before this, `build_mugshots.py --story <slug> --char <name> --style-pack <pack> [--draft] --clean-top` does it for free, with no drawing. Panels stay on the book's lane (`style/style.md`) and bind the sheet as their reference. Add `--draft` to explore without writing the bindable set. Existing shots are skipped unless asked to rebuild (see its `--help`).
 
-5. **Look at all four shots before moving on.** When the author approves a set drawn in the story's style, that also approves the look: record the lock as `/kav-style` says ("When the author approves the look"). If the front has drifted from the source, that drift propagates into everything. Rebuild, or add a better seed.
+5. **Look at the whole sheet before moving on.** When the author approves a set drawn in the story's style, that also approves the look: record the lock as `/kav-style` says ("When the author approves the look"). If the front has drifted from the source, that drift propagates into everything. Rebuild, or add a better seed.
 6. **One detail wrong** (a scar missing, the ear shape, a collar colour)? Don't rebuild the set — touch it up:
 
 ```
 python3 tools/touch_up.py --story <slug> --char <name> --shot front --instruction "<one detail>"
 ```
 
-One instruction per call; look at the result.
+One instruction per call; look at the result. On a sheet still waiting for approval, add `--pack <pack> --draft`; the result lands in `touch/` beside it, and replaces the shot once you've looked at it.
 
 7. **Update the Story Tool** (`docs/know-how/story-tool.md`) — or open it, if this is the story's first piece — then offer the fork in one line: another character, or move on.
 
@@ -72,6 +93,11 @@ One instruction per call; look at the result.
 The Story Tool's to-do lines give the author these ready to copy. `<name>` is the display name on the Story Tool; match it against each sheet's heading and file name, and ask if two match.
 
 - `/kav-cast <name> <one line>` — write the line into the sheet's **Who they are**, verbatim. Nothing else changes.
+- `/kav-cast <name>` then a photo — the author's photo replaces the current source (*Running intake* / *Taking a place in*); redraw the sheet in the look.
+- `/kav-cast <name> change: <what>` (or a bare line that says how the picture should differ, e.g. "/kav-cast Nero older, shorter hair") — change the current picture. On a sheet, always in this order: (1) `touch_up.py --shots face` with the change, on the face close-up only (touching up the full-body views gives a giant head on a small body, or a crop); (2) write the change into the character's description (the card's prompt and briefs.json), so clothes, hair and marks reach every view; (3) redraw the three poses from the new face: `build_mugshots.py ... --force --shots front,three-quarter,side` (about $0.12). Show the sheet. Without a sheet yet: a detail on the source with `touch_up.py`, more than a detail a new source from the old one plus the change.
+- `/kav-cast <name> new prompt: <description>` — replace the card's **Prompt** and the `briefs.json` line with the author's words (English for the prompt; keep their meaning), draw a new source from it, show it, and on yes redraw the sheet.
+- `/kav-cast <name> approve` — the author approves the sheet waiting on the Story Tool: promote `cast/<name>/<pack>/draft/` into `cast/<name>/<pack>/`, rebuild. On the first character this is also "go on" (*The first round*).
+- `/kav-cast <name> use the prompt` — draw this character (or place) from its **Prompt (from the read)**, as in *The first round* above, for this one only.
 - `/kav-cast <name> complete as is` — the author's decision that this character is deep enough. Write `*Complete as is — the author's call, <date>.*` under the heading; the Story Tool stops asking for more. Never argue it.
 
 ### No reference at all
@@ -100,6 +126,7 @@ When one changes or turns out wrong, **fix the whole approved set**, not one sho
 - **Thin descriptions cause drift.** "a young woman" gives the model nothing to hold. Name hair, eyes, skin, build, age, and one distinctive feature.
 - **Describe a trait by what it is, never by what it is not.** The prompt rule that negations underperform applies to `briefs.json` descriptions exactly as it does to `medium.txt`, and it is not obvious there. A character written *"muted hazel-green eyes — soft, greenish-brown, never a vivid or emerald green"* rendered vivid emerald in every scene for a whole session: the sentence says *green* three times, and that is what the model drew. Rewriting it without the negation and without the colour name — *"warm hazel eyes, the colour of olive oil — brown flecked through with a little moss, darker at the rim"* — fixed it on the first try. Reach for a substance rather than a colour word when a colour keeps going wrong.
 - **Direct the smile** with `mugshot_direction.<name>` when the default warm smile is wrong for the character ("a slow knowing half-smile, not a grin").
+- **A character's description holds permanent features only:** face, build, age, hair, marks, clothes. Never an expression, a mood, a gaze or a pose ("a half-smile", "looking down", "arms crossed"), even when the photo shows one, and never something they carry ("a flute tucked into the sash", "a bag on his shoulder"): a carried thing is an object of its own (`/kav-cast` object), named in each panel's line while they have it. A flute in Tenzin's description stayed in every panel after he gave it away. Also: written from a photo, a half-smile made a character smile through a tense scene. Expression comes from each panel's scene.
 - **`mugshot_direction` never reaches a panel prompt.** It steers `build_mugshots.py` only. Anything a panel must honour — an age correction, a colour, a feature — belongs in the character description. And an *expression* instruction there fights the shot names: writing "give her the wide open smile" makes the `front` shot fight its own convention. Describe the face; let the shot name drive the expression ("wherever the shot calls for a smile, it is a wide open one that…").
 
 ### Revising

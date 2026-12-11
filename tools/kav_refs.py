@@ -32,6 +32,7 @@ def set_story(slug):
     _STORY = (slug or "").strip()
     if _STORY and not (REPO / "stories" / _STORY).is_dir():
         raise SystemExit(f"No such story: stories/{_STORY}")
+    styles_dir()  # puts back any built-in look missing from styles/, so a story's link to it resolves
     return root()
 
 
@@ -58,8 +59,20 @@ def scenes_path():
 
 def styles_dir():
     """Style packs are the one shared thing: a look is reusable across stories.
-    Everything else (cast, locations, spec, generated output) is story-local."""
+    Everything else (cast, locations, spec, generated output) is story-local.
+    Built-in looks are copied in from looks/ when missing, never over an existing pack."""
+    global _looks_done
+    if not _looks_done:
+        _looks_done = True
+        try:
+            import looks
+            looks.install(REPO, quiet=True)
+        except Exception as e:  # a missing built-in look must never stop a run
+            print(f"  (built-in looks not copied: {e})")
     return REPO / "styles"
+
+
+_looks_done = False
 
 
 def _spec_json():
@@ -261,9 +274,14 @@ def style_pack_images(name, limit=None):
     sent: mug-shot generation passes a small number, scene generation passes none (all).
     """
     d = styles_dir() / name
-    if not d.exists():
-        return []
-    images = sorted(p for p in d.iterdir() if p.suffix.lower() in IMG_EXT)
+    images = sorted(p for p in d.iterdir() if p.suffix.lower() in IMG_EXT) if d.is_dir() else []
+    if not images:
+        # Never draw without the story's look: a run that silently dropped it came out in the
+        # model's default style. Say so plainly and stop.
+        raise SystemExit(
+            f"The look \"{name}\" is missing: styles/{name}/ has no pictures (an update or a move may have "
+            f"removed it). Nothing was drawn. Put the look's pictures and medium.txt back in styles/{name}/, "
+            f"or pick another look with /kav-style.")
     return images[:limit] if limit is not None else images
 
 
@@ -277,7 +295,8 @@ def style_medium(name):
     return f.read_text(encoding="utf-8").strip() if f.exists() else ""
 
 
-MUGSHOT_ORDER = ["front", "three-quarter", "smile", "full-body"]
+# the character sheet (face close-up, then three full-body poses); 2.0 sets before Dec 2026 used smile and full-body
+MUGSHOT_ORDER = ["face", "front", "three-quarter", "side", "smile", "full-body"]
 
 REF_BUDGET = None          # a runner may override how many views per character
 
@@ -333,11 +352,12 @@ def portrait_path(name, pack=None):
     """The best single front-facing image of a character, for covers and cast slides."""
     base = cast_dir() / name
     candidates = []
-    if pack:
-        candidates.append(base / pack / "front.png")
-    candidates.append(base / "front.png")
+    for shot in ("face", "front"):  # the sheet's close-up first; older sets only have front
+        if pack:
+            candidates.append(base / pack / f"{shot}.png")
+        candidates.append(base / f"{shot}.png")
     if base.is_dir():
-        candidates += sorted(base.glob("*/front.png"))
+        candidates += sorted(base.glob("*/face.png")) + sorted(base.glob("*/front.png"))
         candidates += sorted(p for p in base.glob("source*") if p.suffix.lower() in IMG_EXT)
     for c in candidates:
         if c.exists():
@@ -366,6 +386,12 @@ def plan_refs(brief, spec, style_pack=None, max_refs=None):
     for obj in brief.get("objects", []):
         p = next((root() / "objects" / f"{obj}{e}" for e in (".png", ".jpg", ".jpeg", ".webp")
                   if (root() / "objects" / f"{obj}{e}").exists()), None)
+        folder = root() / "objects" / obj
+        if not p and folder.is_dir():
+            # draw_place.py and photo intake keep an object in its own folder:
+            # objects/<obj>/<obj>-NN.png. Missing this left the statuette unbound (Dec 2026).
+            found = sorted(x for x in folder.iterdir() if x.suffix.lower() in IMG_EXT)
+            p = found[0] if found else None
         if p:
             objects.append((obj, p))
     style = style_pack_images(style_pack, limit=style_budget(len(chars), bool(loc))) if style_pack else []
@@ -423,10 +449,15 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
     at = {}                    # where each character's images actually start
     for name in chars:
         shots = plan["characters"][name]
+        desc = spec["characters"].get(name, "")
+        if not shots:
+            # no picture of them yet: describe them, and never point at an image index
+            # that belongs to something else (the style plate would become "the character")
+            lines.append(f"{title(name)} has no reference image; draw them from this description: {desc.strip().rstrip('.')}.")
+            continue
         first = n + 1
         at[name] = first
-        n += max(1, len(shots))
-        desc = spec["characters"].get(name, "")
+        n += len(shots)
         if n == first:
             lines.append(f"Image {first} shows {title(name)}: {desc}.")
         else:
@@ -450,8 +481,9 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
         n += 1
         desc = spec.get("objects", {}).get(obj, {}).get("description", "")
         lines.append(f"Image {n} is a photograph of a real physical object — the "
-                     f"{obj.replace('-', ' ')}." + (f" {desc}" if desc else ""))
-    if brief.get("objects"):
+                     f"{obj.replace('-', ' ')}: this exact object, its shape, parts and "
+                     f"colours unchanged, never a generic one like it." + (f" {desc.rstrip('.')}." if desc else ""))
+    if plan["objects"]:
         # framing these as photographs of real things, rather than objects to draw,
         # is what makes lettering on them carry across verbatim
         lines.append("Place those objects into the scene exactly as they appear, unchanged, as "
@@ -469,18 +501,28 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
     for name in chars:
         # point at where this character's images really start: with more than one mug
         # shot each, a positional guess sends the model to the wrong face
-        scene = scene.replace("{" + name + "}", f"{title(name)} (the character in image {at[name]})")
+        scene = scene.replace("{" + name + "}", f"{title(name)} (the character in image {at[name]})" if name in at
+                              else title(name))
 
     parts = [preamble, scene] if lines else [scene]
 
     # identity is the first thing a style pack erodes: anchor it explicitly
-    if chars:
-        who = " and ".join(title(c) for c in chars)
+    pictured = [c for c in chars if c in at]
+    if pictured:
+        who = " and ".join(title(c) for c in pictured)
         parts.append(
-            f"{who} must remain recognisably the same {'characters' if len(chars) > 1 else 'character'} "
+            f"{who} must remain recognisably the same {'characters' if len(pictured) > 1 else 'character'} "
             f"as in their reference images: keep each face's structure, eye shape and spacing, nose, "
-            f"mouth, jawline, hairline, hair colour and hair texture, and their apparent age. The "
-            f"rendering changes how they are drawn; it never changes who they are."
+            f"mouth, jawline, hairline, hair colour and hair texture, and their apparent age; and "
+            f"their clothes and shoes as in their references unless the scene says otherwise; anything they "
+            f"hold or carry (a bag, a flute, a weapon) only as this scene says, never because a reference "
+            f"shows it or their description mentions it; where the scene says they no longer have "
+            f"something, it is gone. Each "
+            f"appears exactly once. The "
+            f"rendering changes how they are drawn; it never changes who they are, and where the style "
+            f"description names a feature (an eye or hair colour) that differs from a character's own, "
+            f"the character's own wins. Their expression, gaze and pose come from this scene, never from "
+            f"their reference images or description."
         )
 
     # A place erodes the same way a face does, and for the same reason: nothing in the
@@ -512,14 +554,20 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
         # underperform. Every slot is assigned instead, so there is nothing left for the
         # style refs to fill. The named medium is the verbal reinforcement.
         medium = style_medium(style_pack)
-        as_medium = f"as a {medium}" if medium else "in the style of the style-reference images"
+        as_medium = f"as a {medium.strip().rstrip('.')}" if medium else "in the style of the style-reference images"
         n_content = n          # n counts content images only; style images come after
         span = "image 1" if n_content == 1 else f"images 1 to {n_content}"
         parts.append(
             f"Render the entire final image {as_medium}, matching the style pack's line quality, "
             f"colour palette, shading, texture and level of abstraction throughout, including the "
             f"background. The final image shows only the scene described above; its subject, "
-            f"composition and setting come entirely from {span}."
+            + (f"composition and setting come entirely from {span}." if n_content else
+               "composition and setting come entirely from the scene described, not from the style images.")
+            # A look's sample person turned up as a cast member (the student came out as the
+            # red-haired woman of the look's character plate, Dec 2026): name who the people are.
+            + " The people in the style-reference images are not in this story and never appear: every "
+              "person in the final image is a character named in the scene, drawn from their own "
+              "reference images, or an unnamed passer-by the scene asks for."
         )
     elif spec.get("defaults", {}).get("register"):
         parts.append(spec["defaults"]["register"])

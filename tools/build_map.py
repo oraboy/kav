@@ -2,10 +2,10 @@
 """Render a story's Story Tool: one page with a tab for each part of the work.
 
 Tabs: Story (the author's story as Kav understands it: summary, the curve, intention and
-obstacle, Kav's review with two fixes per issue), Storyboard (each chapter's scenes, links
-and panel splits), Style, Cast & Places, Panels (chapters and the playground), Produce
+obstacle, Kav's review and the changes it made), Storyboard (each chapter's scenes, links
+and panel splits), Style, Cast & Places, Panels (chapters and the playground), Production, Cost
 (brief, readers, trailer, Instagram) and Notes (the pitch inbox, plus a box to pin a new
-one). A playground has no Storyboard or Produce tab. Open a tab directly with #story,
+one). A playground has no Storyboard or Production tab. Open a tab directly with #story,
 #storyboard, #style, #cast, #panels, #produce or #notes (#ideas and #overview still work).
 
 On the Style, Cast & Places and Panels tabs a square shows a piece and its name, green
@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import html
 import json
+import time
 import re
 import subprocess
 import sys
@@ -33,7 +34,7 @@ from build_ideas import COPY_ICON, cmdbox, ideas_section  # noqa: E402
 import story_page  # noqa: E402
 
 IMG = (".png", ".jpg", ".jpeg", ".webp")
-SHOTS = ("front", "three-quarter", "smile", "full-body")
+SHOTS = ("face", "front", "three-quarter", "side", "smile", "full-body")  # the sheet, then 2.0-beta leftovers
 IMAGES, DESCRIPTION, PENDING = "Reference images missing", "Description missing", "Kav processing pending"
 _thumbs, _hashes = {}, {}
 
@@ -183,6 +184,29 @@ def cast_row(sd, briefs, pack):
     for k in chars:
         if k not in claimed and k not in stems:
             out.append(cast_piece(sd, k, "", [k], chars, pack, sd / "briefs.json"))
+    # the protagonist first, then main and recurring characters, then the rest
+    prot = (field(read(sd / "story.md"), "Protagonist") or "").strip().lower()
+    def rank(p):
+        t = p["text"]
+        if prot and (p["name"].strip().lower() == prot or p["id"] == f"cast-{prot}"):
+            return 0
+        return 1 if re.search(r"role:\**\s*main|class:\**\s*principal", t, re.I) else (
+            2 if re.search(r"role:\**\s*recurring", t, re.I) else 3)
+    return sorted(out, key=rank)
+
+
+def done(folder):
+    """An approved sheet in this look: its face close-up, or an older set's front."""
+    return (folder / "face.png").is_file() or (folder / "front.png").is_file()
+
+
+def change_extras(c, has_picture, prompt, pron):
+    """How to change a character's or place's picture, said plainly, each with what to type."""
+    out = [("Upload a photo: copy this into the chat, then drop the photo in", c)]
+    if has_picture:
+        out.append((f"Change the picture you have: say what to change", f"{c} change: <what to change, e.g. older, shorter hair>"))
+    out.append((f"Start over from a new description: Kav draws {pron} again from it",
+                f"{c} new prompt: <how {pron} should look>"))
     return out
 
 
@@ -198,6 +222,23 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
         gens += [d / f"{s}.png" for s in SHOTS if (d / f"{s}.png").is_file()]
     refs += [sd / r for r in re.findall(r"cast/images/[\w.\-]+", text) if (sd / r).is_file()]
     refs, gens = unique(refs), unique(gens)
+    # A sheet Kav drew and the author hasn't approved yet: shown first, with Kav's own notes on it.
+    drafts = [sd / "cast" / k / pack / "draft" / f"{s}.png" for k in keys or [stem] for s in SHOTS
+              if pack and (sd / "cast" / k / pack / "draft" / f"{s}.png").is_file()
+              and not done(sd / "cast" / k / pack)]
+    draft_notes = "\n".join(read(sd / "cast" / k / pack / "draft" / "notes.md").strip() for k in keys or [stem] if pack)
+    gens = drafts + gens
+    # sheets in the story's other looks (an added look keeps its own sheet beside the main one)
+    try:
+        added_looks = (json.loads(read(sd / "briefs.json") or "{}").get("defaults") or {}).get("extra_style_packs") or []
+    except ValueError:
+        added_looks = []
+    other = []
+    for k in keys or [stem]:
+        d = sd / "cast" / k
+        for sub in sorted(d.iterdir()) if d.is_dir() else []:
+            if sub.is_dir() and sub.name in added_looks and sub.name != pack and (sub / "front.png").is_file():
+                other.append((sub.name, [sub / f"{x}.png" for x in SHOTS if (sub / f"{x}.png").is_file()]))
 
     name = heading(text, stem)
     one_liner = field(text, "Who they are") or field(text, "What they are") or field(text, "Bio")
@@ -207,7 +248,13 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
     c = f"/kav-cast {name}"
     skip = ("To skip this step", f"{c} complete as is")
     needs = []
-    if not refs:
+    prompt = field(text, "Prompt (from the read)")
+    if drafts and draft_notes.strip():
+        about.append(("Kav's notes on the sheet", clean(draft_notes)))
+    if not refs and not drafts and not gens and prompt:
+        needs.append(need(IMAGES, "No picture yet. Kav draws their sheet in the story's look from the prompt" if pack
+                          else "No picture yet. Let Kav draw them from the prompt", f"{c} use the prompt"))
+    elif not refs and not drafts and not gens:
         needs.append(need(IMAGES, "To complete this character, run this and drop a few photos in the chat, or any picture that shows the look", c))
     if not as_is:
         if not one_liner and (text or not look):
@@ -215,17 +262,27 @@ def cast_piece(sd, stem, text, keys, chars, pack, src):
                               f"{c} <who they are, in one line>", skip))
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set them up for drawing", c))
-    elif principal and pack and keys and not all((sd / "cast" / k / pack / "front.png").is_file() for k in keys):
-        needs.append(need(PENDING, f"Kav still has to build their portraits in the {pack} style", f"/kav-style {pack} lock"))
+    elif pack and drafts:
+        needs.insert(0, need(PENDING, f"Waiting for your approval: their character sheet in the {pack} look: a face close-up "
+                             "and three poses (front, mid angle, side). Approving makes "
+                             "this their fixed look in every panel. Approve it, or change it (below)", f"{c} approve"))
+    elif principal and pack and keys and refs and not all(done(sd / "cast" / k / pack) for k in keys):
+        needs.append(need(PENDING, "Next: Kav draws their sheet in the story's look", c))
     elif principal and refs and not pack and not gens:
         # portraits are drawn in the story's style, so they wait for one
         needs.append(need(PENDING, "Kav draws their portraits once the story has a visual style. Choose the style next",
                           "/kav-style <name>"))
-    extras = []
-    face = next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
-        next((g for g in gens if g.name == "front.png"), None)
+    extras = change_extras(c, bool(refs or gens), prompt, "them")
+    face = next((g for g in drafts + gens if g.name == "face.png"), None) or \
+        next((g for g in gens if g.name == "front.png" and pack and g.parent.name == pack), None) or \
+        next((g for g in drafts + gens if g.name == "front.png"), None)
+    drawn_from = "" if refs or not (prompt or look) else (
+        f'<h4>Drawn from this prompt</h4><p class="prompt" dir="auto">{esc(prompt or clean(look))}</p>')
+    looks = "".join(f'<h4>In the {esc(look.replace("-", " ").title())} look</h4><div class="imgs">'
+                    + "".join(f'<img alt="{esc(name)}, {esc(look)} look" src="{thumb(f, 260)}">' for f in fs) + "</div>"
+                    for look, fs in other)
     return piece("cast", f"cast-{stem}", name, needs=needs, refs=refs, gens=gens, face=face, text=text, source=src,
-                 about=about, extras=extras, draft_cmd=None)
+                 about=about, extras=extras, draft_cmd=None, extra=drawn_from + looks)
 
 
 # --- locations and objects -------------------------------------------------------
@@ -268,7 +325,10 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
     loc = section_key == "locations"
     c = f"/kav-cast {name}"
     needs = []
-    if not refs:
+    prompt = field(text, "Prompt (from the read)")
+    if not refs and prompt:
+        needs.append(need(IMAGES, "No picture yet. Let Kav draw it from its prompt", f"{c} use the prompt"))
+    elif not refs:
         needs.append(need(IMAGES, "To complete this place, run this and drop its photos in the chat" if loc
                           else "To complete this object, run this and drop a photo of it, alone, in the chat", c))
     if not (text or what) and not as_is:
@@ -277,18 +337,21 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
     if refs and not keys:
         needs.append(need(PENDING, "Kav still has to set it up for drawing", c))
     row = "location" if loc else "object"
-    return piece(row, f"{row}-{stem}", name, needs=needs, refs=refs, gens=gens, face=refs[0] if refs else None,
-                 text=text, source=src, about=[("", clean(what)), ("Whose turf", turf)])
+    extras = change_extras(c, bool(refs or gens), prompt, "it")
+    return piece(row, f"{row}-{stem}", name, needs=needs, refs=refs, gens=gens, face=refs[0] if refs else None, extras=extras,
+                 text=text, source=src, about=[("", clean(what)), ("Whose turf", turf), ("Kav's prompt", prompt)])
 
 
 # --- styles ----------------------------------------------------------------------
 
 def shipped(repo):
+    """The built-in looks (looks/<pack>/), copied into styles/ when missing."""
     try:
-        out = subprocess.run(["git", "-C", str(repo), "ls-files", "styles"], capture_output=True, text=True, timeout=10).stdout
+        import looks
+        looks.install(repo, quiet=True)
+        return set(looks.builtin(repo))
     except Exception:
         return set()
-    return {Path(line).parts[1] for line in out.splitlines() if len(Path(line).parts) > 2}
 
 
 def style_row(sd, repo, briefs, principals, playground=False):
@@ -302,13 +365,36 @@ def style_row(sd, repo, briefs, principals, playground=False):
                 if p.is_dir() and images(p):
                     packs.setdefault(p.name, p)
     out = []
-    for name, p in sorted(packs.items(), key=lambda kv: (kv[0] != active, kv[0] in builtin, kv[0])):
+    added = [x for x in (briefs.get("defaults", {}) or {}).get("extra_style_packs", []) or [] if x != active]
+    for gone in [x for x in [active] + added if x and x not in packs]:
+        # the story names a look that is not on this machine (an update or a move removed it)
+        out.append(piece("style", f"style-{gone}", gone.replace("-", " ").capitalize(), placeholder="!",
+                         needs=[need(IMAGES, f"This story's look \u201c{gone}\u201d is missing from your looks "
+                                     f"folder, so Kav can't draw in it. Put its pictures back in styles/{gone}/, "
+                                     f"or pick another look", "/kav-style")],
+                         tile_text="Missing"))
+    for name, p in sorted(packs.items(), key=lambda kv: (kv[0] != active, kv[0] not in added, kv[0] in builtin, kv[0])):
         refs = images(p)
         kind = "built in" if name in builtin else "custom"
+        readme = read(p / "README.md")
+        title = re.match(r"#\s+(.+)", readme)
+        maker = re.search(r"Pocket Kav's gallery, made by (.+?)\.", readme)
+        if maker:
+            kind = "Pocket Kav" if maker.group(1) == "Pocket Kav" else f"by {maker.group(1)}"
+        label = title.group(1).strip() if title else name
         medium = read(p / "medium.txt").strip()
+        if name in added:
+            missing = [k for k in principals if not done(sd / "cast" / k / name)]
+            needs = [need(PENDING, f"Character sheets still to draw in this look: {', '.join(missing)}", "/kav-cast")] if missing else []
+            out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, text=medium, source=p / "medium.txt",
+                             about=[("", medium), ("Used for", "the panels Kav marks for this look; the main look for the rest")],
+                             tile_text=f"✓ Added · {kind}"))
+            continue
         if name != active:
-            out.append(piece("style", f"style-{name}", name, state="available", refs=refs, text=medium, source=p / "medium.txt",
-                             about=[("", medium)], tile_text=kind))
+            out.append(piece("style", f"style-{name}", label, state="available",
+                             extra=pick_buttons([("use this look", "style", name, f"/kav-style {name}"),
+                                                 ("add this look", "style", f"add {name}", f"/kav-style {name} add")]),
+                             refs=refs, text=medium, source=p / "medium.txt", about=[("", medium)], tile_text=kind))
             continue
         samples = [s for s in images(sd / "style" / "samples") if "old" not in s.stem]
         needs = []
@@ -317,22 +403,22 @@ def style_row(sd, repo, briefs, principals, playground=False):
         head = style.lower()[:600]
         locked = bool(re.search(r"^\**locked\b", style, re.I | re.M)) or (
             "locked" in head and not re.search(r"not (yet )?locked|unlocked", head))
-        approve = ("Already happy with this look?", f"/kav-style {name} approved")
         if not locked and playground:
-            needs.append(need(PENDING, "Tell Kav when you are happy with this look", approve[1]))
+            needs.append(need(PENDING, "Tell Kav when you are happy with this look", f"/kav-style {name} approved"))
         elif not locked:
-            needs.append(need(PENDING, "The look hasn't been tested and locked yet", f"/kav-style {name} lock", approve))
-        missing = [k for k in principals if not (sd / "cast" / k / name / "front.png").is_file()]
-        if missing:
-            needs.append(need(PENDING, f"Portraits in this style still to build: {', '.join(missing)}",
-                              "/kav-cast <name>" if playground else f"/kav-style {name} lock"))
+            needs.append(need(PENDING, "Next, the cast: Kav draws your first character in this look, and you decide "
+                              "from there (change them, try another style, or go on)", "/kav-cast",
+                              ("Want to see a sample scene in this look first?", f"/kav-style {name} sample")))
+        missing = [k for k in principals if not done(sd / "cast" / k / name)]
+        if missing and locked:
+            needs.append(need(PENDING, f"Characters still to draw in this look: {', '.join(missing)}", "/kav-cast"))
         look = field(style, "The look") or medium
-        out.append(piece("style", f"style-{name}", name, needs=needs, refs=refs, gens=samples,
+        out.append(piece("style", f"style-{name}", label, needs=needs, refs=refs, gens=samples,
                          face=samples[0] if samples else (refs[0] if refs else None), text=style,
-                         source=sd / "style" / "style.md", about=[("", clean(look))], tile_text=f"{kind} · in use"))
+                         source=sd / "style" / "style.md", about=[("", clean(look))], tile_text=f"✓ Selected · {kind}"))
     if not out:
         out.append(piece("style", "style-none", "Style",
-                         needs=[need(IMAGES, "Pick a style, or add 2–5 images of the look you want", "/kav-style <name>")]))
+                         needs=[need(IMAGES, "Pick one of Pocket Kav's looks, or add 2–5 images of your own", "/kav-style")]))
     return out
 
 
@@ -371,9 +457,7 @@ def storyboard_html(sd, story, ch_ids):
         title = m.group(1).strip() if m else ""
         art = chapter_face(sd, ch)
         src = thumb(art, 480) if art else None
-        rows = [("Point on the curve", field(card, "Point on the curve")) if "Point on the curve" in card else
-                ("Question", field(card, "Chapter question")),
-                ("Intention and obstacle", field(card, "Chapter I/O")), ("Synopsis", field(card, "Synopsis"))]
+        rows = [("Intention", field(card, "Intention") or field(card, "Chapter I/O")), ("Obstacle", field(card, "Obstacle"))]
         body = "".join(f'<p dir="auto"><b>{k}:</b> {esc(v)}</p>' if v else f'<p class="missing">{k}: not written yet</p>'
                        for k, v in rows)
         img = f'<img alt="" loading="lazy" src="{src}">' if src else '<p class="missing">No concept art yet</p>'
@@ -387,27 +471,27 @@ def story_row(sd, slug, ch_ids, playground=False, cast_names=(), pack=""):
     story = read(sd / "story.md")
     state_md = state_text(sd)
     concept_text = story.split("## Pitch")[0]
-    line = pitch_line(story)
-    synopsis = section(concept_text, "Synopsis") or field(concept_text, "Synopsis")
+    line = pitch_line(story) or field(story, "Intention")
+    synopsis = section(concept_text, "Synopsis") or field(concept_text, "Synopsis") or field(story, "Obstacle")
     k = f"/kav-story {slug}"
     if playground:
         # A playground has no pitch, storyboard or chapters: say what it is, and nothing is missing.
         who = ", ".join(cast_names) or "your photos"
         what = clean(line or synopsis) or f"A Kav playground: comics from photos of {who}" + (f" in the {pack} style." if pack else ".")
-        return [piece("story", "concept", "Concept", text=concept_text, source=(sd / "story.md") if story else None,
+        return [piece("story", "concept", "Story", text=concept_text, source=(sd / "story.md") if story else None,
                       about=[("", what), ("", "This is a playground, so there is no storyboard to develop. "
                                               "Every panel you make is in the Playground row.")], tile_text=what)]
     needs = []
     if not line and not synopsis:
         needs.append(need(DESCRIPTION, "Tell Kav the story in a line, and roughly what happens", k))
-    elif not (re.search(r"\*\*Status:\*\*\s*accepted", story, re.I) or
+    elif not (re.search(r"\*\*Status:\*\*\s*(accepted|reviewed)", story, re.I) or
               re.search(r"locked", story.split("## Pitch", 1)[1][:600] if "## Pitch" in story else "", re.I)):
         needs.append(need("In progress", "The story's shape isn't settled yet", k))
     brief = [("brief", u) for _, u in links_in(state_md, r"brief")][-1:]
     cover = sd / "package" / "cover.png"
-    out = [piece("story", "concept", "Concept", needs=needs, gens=[cover] if cover.is_file() else [], face=None,
+    out = [piece("story", "concept", "Story", needs=needs, gens=[cover] if cover.is_file() else [], face=None,
                  text=concept_text, source=sd / "story.md", links=brief,
-                 about=[("", clean(line)), ("Synopsis", clean(synopsis))], tile_text=clean(line or synopsis))]
+                 about=[("", clean(line)), ("", clean(synopsis))], tile_text=clean(line or synopsis))]
 
     cards = sorted((sd / "storyboard").glob("ch[0-9]*.md"))
     missing = [c for c in ch_ids if not (sd / "storyboard" / f"{c}.md").is_file()]
@@ -449,13 +533,15 @@ def chapter_row(sd, n_hint):
         if readers and pages:
             needs = []
         elif pages:
-            needs = [need(PENDING, "Pages are drawn; Kav still has to build the reader", "/kav-publish")]
+            needs = [need(PENDING, "Pages are drawn; Kav still has to build the reader", "/kav-produce readers")]
         elif drawn:
-            needs = [need("Being drawn", "Pictures are being picked and lettered", c)]
+            needs = [need("Being drawn", "Panel by panel: pick each one, or say \"run with it\" for the rest", c)]
         elif planned:
             needs = [need("Being written", "Scenes are planned; drawing hasn't started", c)]
+        elif card and re.search(r"\*\*Status:\*\*\s*approved", card, re.I):
+            needs = [need("Not started", "The storyboard is approved. Next: panel 1 in two options, for you to pick", c)]
         elif card:
-            needs = [need("Not started", "Planned on the storyboard; not written yet", c)]
+            needs = [need("Not started", "The storyboard is waiting for your approval", f"/kav-story {sd.name} {ch}")]
         else:
             needs = [need("Not started", "Not planned yet", f"/kav-story {sd.name} {ch}")]
         m = re.search(r"^#\s*Ch\s*\d+\s*[—–-]\s*(.+)$", card, re.M)
@@ -468,31 +554,43 @@ def chapter_row(sd, n_hint):
         out.append(piece("chapter", ch, ch[2:], needs=needs, pages=pages, face=face,
                          gens=[face] if face and face not in pages else [], text=card,
                          source=(sd / "storyboard" / f"{ch}.md") if card else None, links=links,
-                         about=[("", m.group(1).strip() if m else ""), ("Synopsis", field(card, "Synopsis"))],
+                         about=[("", m.group(1).strip() if m else ""), ("Intention", field(card, "Intention") or field(card, "Synopsis"))],
                          placeholder=ch[2:]))
     return out, ids
 
 
-def play_row(sd):
-    """Panels made outside a chapter (chapters/play/panels/): one square per panel."""
-    d = sd / "chapters" / "play" / "panels"
+def panel_pieces(d, row, prefix, cmd, ch_num=None):
+    """One square per panel in a panels/ folder, in reading order, from its batches, candidates
+    and picks. A panel drawn and not picked shows its takes (A and B, named) waiting for the
+    author, with one-tap answers: everything Kav waits on is on the Story Tool, not only in chat."""
     if not d.is_dir():
         return []
-    lines, picked = {}, {}
-    for b in sorted(d.glob("batch-*.json")):
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from panel_batch import option_of
+    except Exception:  # pragma: no cover
+        def option_of(panel, k):
+            return ("A" if k % 2 else "B") if panel.get("line_b") else None
+    spec_of, order, picked = {}, [], {}
+    for bf in sorted(d.glob("batch-*.json"), key=lambda f: f.stat().st_mtime):
         try:
-            spec = json.loads(read(b) or "{}")
+            spec = json.loads(read(bf) or "{}")
         except ValueError:
             continue
-        for p in spec.get("panels", []):
-            lines[p["id"]] = (p.get("line", ""), p.get("text", ""))
-            if p.get("picked"):
-                picked[p["id"]] = str(p["picked"])
+        for pn in spec.get("panels", []):
+            if pn["id"] not in spec_of:
+                order.append(pn["id"])
+            if spec.get("mode") == "run":
+                pn = {**pn, "_run": True}
+            spec_of[pn["id"]] = {**spec_of.get(pn["id"], {}), **pn}
+            if pn.get("picked"):
+                picked[pn["id"]] = str(pn["picked"])
     for r in sorted((d / "reviews").glob("*.json")) if (d / "reviews").is_dir() else []:
         try:
-            for pid, s in (json.loads(read(r) or "{}").get("panels") or {}).items():
-                if s.get("pick") and not s.get("reroll"):
-                    picked.setdefault(pid, str(s["pick"]))
+            for pid, st in (json.loads(read(r) or "{}").get("panels") or {}).items():
+                if st.get("pick") and not st.get("reroll"):
+                    picked[pid] = str(st["pick"])
         except (ValueError, AttributeError):
             continue
     takes = {}
@@ -500,33 +598,554 @@ def play_row(sd):
         pid, _, k = f.stem.rpartition("-")
         if k.isdigit():
             takes.setdefault(pid, []).append(f)
-    done = {f.stem: f for f in d.glob("*.png") if not f.stem.endswith(".phone")}
+    done = {f.stem: f for f in d.glob("*.png") if not f.stem.endswith(".phone") and "-" not in f.stem[-3:]}
+
+    def key(pid):  # s1p2 -> (1, 2): reading order
+        m = re.match(r"s(\d+)p(\d+)", pid)
+        return (int(m.group(1)), int(m.group(2))) if m else (999, 0)
+
+    def letter(pn, f):
+        k = int(f.stem.rsplit("-", 1)[1])
+        return option_of(pn, k) or str(k)
+
     out = []
-    for pid in sorted(set(takes) | set(done) | set(lines)):
+    drawing_marked = False
+    ids = sorted(set(order) | set(takes) | set(done), key=key)
+    for pid in ids:
+        pn = spec_of.get(pid, {})
         final = done.get(pid)
-        pick = next((f for f in takes.get(pid, []) if f.stem.rsplit("-", 1)[1] == picked.get(pid)), None)
+        tk = takes.get(pid, [])
+        pk = picked.get(pid)
+        pick = next((f for f in tk if f.stem.rsplit("-", 1)[1] == pk or letter(pn, f) == pk), None)
+        where = f"ch{ch_num} " if ch_num else ""
+        extra, tile_text = "", ""
         if final:
-            needs = []
+            needs, gens = [], [final]
         elif pick:
-            needs = [need(PENDING, "Picked. Kav still has to add the text", "/kav-panels panel")]
-        elif takes.get(pid):
-            needs = [need("Waiting for your pick", "Pick a take, or ask for a new one", "/kav-panels")]
+            needs = [need(PENDING, f"Picked {letter(pn, pick)}. Kav still has to add the text", cmd)]
+            gens = [pick]
+        elif tk and pn.get("_run"):
+            # run with it: one image per panel, Kav's own; the other option on request
+            needs, gens = [], tk
+            extra = pick_buttons([("Draw the other option", "panel", f"{where}{pid} other", f"{cmd} other option for {pid}")])
+        elif tk:
+            needs = [need("Waiting for your pick", f"Pick {' or '.join(letter(pn, f) for f in tk)}, or tell Kav what "
+                          f"to change. Then: next panel, or run with it and Kav draws the rest", f"{cmd} pick {pid} A")]
+            gens = tk
+            tile_text = "Waiting for your pick"
+            btns = [(f"Pick {letter(pn, f)}", "panel", f"{where}{pid} {letter(pn, f)}", f"{cmd} pick {pid} {letter(pn, f)}")
+                    for f in tk]
+            if ch_num:
+                btns += [("Next panel", "panel", f"{where}next", f"{cmd} next panel"),
+                         ("Run with it", "panel", f"{where}run", f"{cmd} run with it")]
+            extra = pick_buttons(btns)
+        elif pn.get("_run") and not drawing_marked:
+            # run with it: the first panel not drawn yet is the one being drawn now
+            drawing_marked = True
+            needs, gens = [need("Being drawn now", "Kav is drawing this panel now. It shows here when it's ready", None)], []
+            tile_text = "Drawing now…"
         else:
-            needs = [need("Not drawn", "Not drawn yet", "/kav-panels panel")]
-        line, text = lines.get(pid, ("", ""))
-        gens = [final] if final else ([pick] if pick else takes.get(pid, []))
-        out.append(piece("play", f"play-{pid}", pid, needs=needs, gens=gens, about=[("", text), ("Scene", line)],
-                         placeholder=pid))
+            needs, gens = [need("Not drawn", "Not drawn yet" + (", next in the run" if pn.get("_run") else ""), cmd)], []
+        caption = re.sub(r"(?im)^\s*caption\s*:\s*", "", pn.get("text", "")).strip()
+        about = [("Caption", caption), ("Option A", pn.get("idea_a", "")),
+                 ("Option B", pn.get("idea_b", "")), ("Scene", pn.get("line", "") if not pn.get("idea_a") else "")]
+        pc = piece(row, f"{prefix}{pid}", pid, needs=needs, gens=gens, about=about, extra=extra,
+                   tile_text=tile_text, placeholder=pid)
+        if tile_text:  # the two options, labelled under each picture
+            pc["labels"] = [f"{letter(pn, f)}" + (f" · {pn.get('idea_' + letter(pn, f).lower())}"
+                                                  if pn.get('idea_' + letter(pn, f).lower()) else "") for f in tk]
+        out.append(pc)
     return out
 
 
+def play_row(sd):
+    """Panels made outside a chapter (chapters/play/panels/): one square per panel."""
+    return panel_pieces(sd / "chapters" / "play" / "panels", "play", "play-", "/kav-panels panel")
+
+
+def _short(line, n=110):
+    line = re.sub(r"\{([^}]+)\}", r"\1", line or "").strip()
+    first = re.split(r"(?<=[.;])\s", line)[0]
+    return (first[: n - 1] + "…") if len(first) > n else first
+
+
+CELLS = {"4:5": 1, "8:5": 2, "12:5": 3}
+SPARK = ('<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5.2 3.3 7.8 8.5 8.5'
+         '-5.2.7-7.8 3.3-8.5 8.5-.7-5.2-3.3-7.8-8.5-8.5 5.2-.7 7.8-3.3 8.5-8.5z" fill="currentColor"/></svg>')
+
+
+def storyboard_plan(d):
+    """The chapter's panels as the approved storyboard plans them, before anything is drawn:
+    {plan id: {"cells", "caption", "see"}} in reading order. Scene S<n> with N panels gives
+    s<n>p1..p<N>; a one-panel scene marked wide (two or three cells) keeps that shape."""
+    sb = d.parent.parent / "storyboard" / f"{d.name[:4]}.md"
+    out = {}
+    for m in re.finditer(r"(?ms)^###\s*S(\d+)\b(.*?)(?=^###\s|^##\s|\Z)", read(sb)):
+        n, body = int(m.group(1)), m.group(2)
+        field = lambda k: (re.search(rf"(?m)^\*\*{k}:\*\*\s*(.+)$", body) or [None, ""])[1].strip()  # noqa: E731
+        pl = field("Panels")
+        cnt = int((re.match(r"\d+", pl) or [1])[0]) if pl else 1
+        cells = 1
+        if cnt == 1 and re.search(r"three cells|שלושה תאים|panoram|פנורמ", pl, re.I):
+            cells = 3
+        elif cnt == 1 and re.search(r"wide|two cells|רחב|שני תאים", pl, re.I):
+            cells = 2
+        for k in range(1, max(cnt, 1) + 1):
+            out[f"s{n}p{k}"] = {"cells": cells, "caption": field("Caption"), "see": field("What we see")}
+    return out
+
+
+def chapter_model(d):
+    """A chapter's panels as the comic: pages of rows of (panel, cells), every panel tied to its
+    plan id, its takes, the chosen take and its lettered file.
+
+    One source of truth, in this order: the page layout (pages/layout.json) gives the reading
+    order and the shapes; each lettered panel is tied to its plan id by its lettering spec ("plan",
+    else the sNpM-K in its "panel" path), else by panels/manifest.md, else by position. Panels of
+    the plan not yet on a page follow, shaped by their batch "ar". Before any layout, the plan
+    alone is laid out in rows of three cells."""
+    pdir = d / "panels"
+    try:
+        from panel_batch import option_of
+    except Exception:  # pragma: no cover
+        def option_of(panel, k):
+            return ("A" if k % 2 else "B") if panel.get("line_b") else None
+    spec_of, order, picked, run = {}, [], {}, set()
+    for bf in sorted(pdir.glob("batch-*.json"), key=lambda f: f.stat().st_mtime) if pdir.is_dir() else []:
+        try:
+            spec = json.loads(read(bf) or "{}")
+        except ValueError:
+            continue
+        for pn in spec.get("panels", []):
+            pid = pn.get("id")
+            if not pid:
+                continue
+            if pid not in spec_of:
+                order.append(pid)
+            spec_of[pid] = {**spec_of.get(pid, {}), **{k: v for k, v in pn.items() if v not in (None, "")}}
+            if pn.get("picked"):
+                picked[pid] = str(pn["picked"])
+            if spec.get("mode") == "run" and not pn.get("picked"):
+                run.add(pid)
+    for r in sorted((pdir / "reviews").glob("*.json")) if (pdir / "reviews").is_dir() else []:
+        try:
+            for pid, st in (json.loads(read(r) or "{}").get("panels") or {}).items():
+                if st.get("pick") and not st.get("reroll"):
+                    picked[pid] = str(st["pick"])
+        except (ValueError, AttributeError):
+            continue
+    takes = {}
+    for f in sorted((pdir / "candidates").glob("*-*.png")) if (pdir / "candidates").is_dir() else []:
+        m = re.fullmatch(r"(s\d+p\d+)-(\d+)", f.stem)
+        if m:
+            takes.setdefault(m.group(1), {})[int(m.group(2))] = f
+    # the pages, as laid out
+    lay = d / "pages" / "layout.json"
+    pages, rtl = [], True
+    try:
+        lj = json.loads(read(lay) or "{}")
+        rtl = lj.get("dir", "rtl") != "ltr"
+        for pg in lj.get("pages", []):
+            pages.append([[(c[0], int(c[1])) for c in row] for row in pg.get("rows", [])])
+    except (ValueError, AttributeError, IndexError, TypeError):
+        pages = []
+    # lettered stem -> (plan id, take)
+    link = {}
+    for js in sorted((pdir / "lettering").glob("*.json")) if (pdir / "lettering").is_dir() else []:
+        try:
+            spec = json.loads(read(js) or "{}")
+        except ValueError:
+            continue
+        m = re.search(r"(s\d+p\d+)-(\d+)", str(spec.get("panel", "")))
+        plan = spec.get("plan") or (m.group(1) if m else None)
+        if plan:
+            link[js.stem] = (plan, int(m.group(2)) if m and m.group(1) == plan else None)
+    manifest = read(pdir / "manifest.md")
+    for stem in [c[0] for pg in pages for row in pg for c in row]:
+        if stem in link:
+            continue
+        for line in manifest.splitlines():
+            if re.search(rf"\b{re.escape(stem)}\b", line):
+                m = re.search(r"\b(s\d+p\d+)\b", line)
+                if m:
+                    m2 = re.search(rf"{m.group(1)}-(\d+)", line)
+                    link[stem] = (m.group(1), int(m2.group(1)) if m2 else None)
+                    break
+
+    def key(pid):
+        m = re.match(r"s(\d+)p(\d+)", pid)
+        return (int(m.group(1)), int(m.group(2))) if m else (999, 0)
+
+    plan_ids = sorted(set(order) | set(takes), key=key)
+    # last resort: laid-out panels with no link take the unlinked plan ids in reading order
+    linked = {v[0] for v in link.values()}
+    spare = [i for i in plan_ids if i not in linked]
+    for stem in [c[0] for pg in pages for row in pg for c in row]:
+        if stem not in link and spare and (pdir / f"{stem}.png").is_file():
+            link[stem] = (spare.pop(0), None)
+
+    plan = storyboard_plan(d)
+    plan_ids += [i for i in plan if i not in plan_ids]  # still to come: from the storyboard
+    plan_ids.sort(key=key)
+
+    def panel(pid, stem=None, cells=None):
+        pn = spec_of.get(pid, {})
+        if pid in plan:
+            pn = {**{"_caption": plan[pid]["caption"], "_see": plan[pid]["see"]}, **pn}
+            if pid not in spec_of and not cells:
+                cells = plan[pid]["cells"]
+        tk = takes.get(pid, {})
+        letter = lambda k: option_of(pn, k) or "A"  # noqa: E731
+        cur = link.get(stem, (None, None))[1] if stem else None
+        if cur is None and pid in picked:
+            pk = picked[pid]
+            cur = int(pk) if pk.isdigit() else next((k for k in tk if letter(k) == pk.upper()), None)
+        if cur is None and pid in run and tk:
+            cur = min(tk)
+        if cur is None and stem and tk and len(tk) == 1:
+            cur = min(tk)
+        lettered = pdir / f"{stem}.png" if stem and (pdir / f"{stem}.png").is_file() else None
+        state = "done" if (lettered or (cur is not None and cur in tk)) else "pick" if tk else "todo"
+        return {"pid": pid or stem, "state": state, "stem": stem, "pn": pn, "takes": tk, "cur": cur, "lettered": lettered,
+                "cells": cells or CELLS.get(pn.get("ar", "4:5"), 1), "run": pid in run, "letter": letter}
+
+    out_pages, seen = [], set()
+    for pg in pages:
+        rows_ = []
+        for row in pg:
+            cells_ = []
+            for stem, n in row:
+                pid = link.get(stem, (None, None))[0] or stem
+                seen.add(pid)
+                cells_.append(panel(pid, stem, n))
+            rows_.append(cells_)
+        out_pages.append(rows_)
+    rest = [panel(pid) for pid in plan_ids if pid not in seen]
+    for p in [p for pg in out_pages for row in pg for p in row] + rest:
+        if p["run"] and p["state"] == "todo":
+            p["state"] = "drawing"
+            break
+    if rest:  # not on a page yet: rows of three cells, in reading order
+        rows_, row, w = [], [], 0
+        for p in rest:
+            if w + p["cells"] > 3 and row:
+                rows_.append(row)
+                row, w = [], 0
+            row.append(p)
+            w += p["cells"]
+        if row:
+            rows_.append(row)
+        out_pages.append(rows_)
+    return out_pages, rtl
+
+
+def panel_detail(p, idx, total, ids, ch, n):
+    """The drill-down for one panel: large, lettering on/off, previous/next, the other option, re-roll."""
+    pn, tk, cur, letter = p["pn"], p["takes"], p["cur"], p["letter"]
+    pid = p["pid"]
+    cmd = f"/kav-panels {n}"
+    where = f"{n} {pid}"
+    name = f"Panel {idx + 1}"
+    cur_img = tk.get(cur) if cur else None
+    cur_opt = letter(cur) if cur else None
+    two = bool(pn.get("line_b"))
+    alt_opt = ("B" if cur_opt == "A" else "A") if cur_opt and two else None
+    alt_k = next((k for k in sorted(tk) if k != cur and letter(k) == alt_opt), None) if alt_opt else None
+    alt_img = tk.get(alt_k) if alt_k else None
+    idea = lambda o: pn.get(f"idea_{o.lower()}") or _short(pn.get("line" if o == "A" else "line_b", ""))  # noqa: E731
+    prev_id = f"{ch}-{ids[idx - 1]}" if idx > 0 else ""
+    next_id = f"{ch}-{ids[idx + 1]}" if idx + 1 < total else ""
+    nav = ('<div class="pvnav">'
+           + (f'<button type="button" class="pvgo" data-go="{esc(prev_id)}">‹ Previous</button>' if prev_id else "<span></span>")
+           + f'<span>{esc(name)} of {total}</span>'
+           + (f'<button type="button" class="pvgo" data-go="{esc(next_id)}">Next ›</button>' if next_id else "<span></span>")
+           + "</div>")
+    needs, face, extra = [], p["lettered"] or cur_img, ""
+    look_line = (f'<p class="meta">Look: {esc(str(pn.get("style") or "main").replace("-", " ").title())}'
+                 + (f' · lettering: {esc(pn["lettering_style"])}' if pn.get("lettering_style") else "") + "</p>"
+                 if pn.get("style") or pn.get("lettering_style") else "")
+    nav = nav + look_line
+    if p["lettered"] or cur_img:
+        if not p["lettered"]:
+            needs = [need(PENDING, "Chosen. Kav still has to add the text", None)]
+        main_l = thumb(p["lettered"], DETAIL_PX) if p["lettered"] else None
+        main_c = thumb(cur_img, DETAIL_PX) if cur_img else None
+        where_txt = f"{name} of {total}, chapter {int(n)}"
+        imgs = (f'<img class="pvl" alt="{esc(where_txt)}, lettered" src="{main_l}">' if main_l else "") + \
+               (f'<img class="pvc" alt="{esc(where_txt)}, without lettering" src="{main_c}"{" hidden" if main_l else ""}>' if main_c else "")
+        toggle = ('<label class="pvtog"><input type="checkbox" class="pvtoggle" checked> Show the lettering</label>'
+                  if main_l and main_c else "")
+        alt = ""
+        if alt_img:
+            alt = (f'<h4>The other option</h4><div class="pvalt"><img alt="The other option" src="{thumb(alt_img, 260)}">'
+                   f'<div><p dir="auto"><b>Option {esc(alt_opt)}:</b> {esc(idea(alt_opt))}</p>'
+                   + pick_buttons([("use the other option", "panel", f"{where} use {alt_opt}", f"{cmd} use {alt_opt} for {pid}")])
+                   + "</div></div>")
+        elif alt_opt and idea(alt_opt):
+            alt = (f'<h4>The other option</h4><p dir="auto"><b>Alternative option:</b> {esc(idea(alt_opt))}</p>'
+                   + pick_buttons([("draw the other option", "panel", f"{where} draw {alt_opt}", f"{cmd} draw the other option for {pid}")]))
+        reroll = '<p class="howto">\U0001F4AC To draw it again, comment on the picture with the change, e.g. \u201ccloser on his face\u201d.</p>'
+        extra = nav + f'<div class="imgs pvbig">{imgs}</div>{toggle}' + alt + reroll
+    elif tk:
+        face = tk[min(tk)]
+        needs = [need("Waiting for your pick", "Pick A or B, or tell Kav what to change. Then: next panel, or run with it", None)]
+        figs = "".join(f'<figure class="opt"><img alt="" src="{thumb(f, DETAIL_PX // 2 + 40)}"><figcaption dir="auto">'
+                       f'{esc(letter(k))} · {esc(idea(letter(k)))}</figcaption></figure>' for k, f in sorted(tk.items()))
+        btns = [(f"Pick {letter(k)}", "panel", f"{where} {letter(k)}", f"{cmd} pick {pid} {letter(k)}") for k in sorted(tk)]
+        btns += [("Next panel", "panel", f"{n} next", f"{cmd} next panel"),
+                 ("Run with it: one option each", "panel", f"{n} run one", f"{cmd} run with it, one option"),
+                 ("Run with it: two options, Kav picks", "panel", f"{n} run two", f"{cmd} run with it, two options")]
+        extra = nav + f'<div class="imgs">{figs}</div>' + pick_buttons(btns)
+    else:
+        drawing = p.get("state") == "drawing"
+        needs = [need("Being drawn now" if drawing else "Not drawn",
+                      "Kav is drawing this panel now. It shows here when it's ready" if drawing
+                      else "Still to come. Kav draws it in reading order", None)]
+        coming = ""
+        if pn.get("_caption"):
+            coming += f'<h4>Caption</h4><p dir="auto">{esc(pn["_caption"])}</p>'
+        see = pn.get("_see") or idea("A")
+        if see:
+            coming += f'<h4>What we see</h4><p dir="auto">{esc(see)}</p>'
+        extra = nav + (f'<div class="coming">{coming}</div>' if coming else "")
+    return piece(f"panels-{ch}", f"{ch}-{pid}", name, needs=needs, face=face, extra=extra, placeholder=str(idx + 1))
+
+
+def chapter_view(sd, ch_piece):
+    """One chapter on the Panels tab: the comic as its pages (rows and cell widths from the layout,
+    right to left for an RTL book), each panel a clickable cell with no text on or under it."""
+    ch = ch_piece["id"]
+    n = ch[2:]
+    d = sd / "chapters" / ch
+    if not d.is_dir():
+        d = next((x for x in (sd / "chapters").glob(f"{ch}*") if x.is_dir()), d) if (sd / "chapters").is_dir() else d
+    pages, rtl = chapter_model(d) if d.is_dir() else ([], True)
+    flat = [p for pg in pages for row in pg for p in row]
+    ids = [p["pid"] for p in flat]
+    pieces = [panel_detail(p, i, len(flat), ids, ch, n) for i, p in enumerate(flat)]
+    by_id = {pc["id"]: pc for pc in pieces}
+    title = ch_piece["about"][0][1] if ch_piece["about"] and not ch_piece["about"][0][0] else ""
+    status = ""
+    if ch_piece["needs"]:
+        nd = ch_piece["needs"][0]
+        status = f'<p class="meta">{esc(nd["text"])}</p>'
+    reads = "".join(f'<a class="rd" href="{esc(u)}" target="_blank" rel="noopener">{esc(READ_LABELS.get(l, l))}</a>'
+                    for l, u in ch_piece["links"])
+    drawn = sum(1 for p in flat if p.get("state") == "done")
+    count = f'<span class="count">{drawn} of {len(flat)} panels drawn</span>' if flat else ""
+    html_ = [f'<section class="chap"><h2>Chapter {int(n)}{" · " if title else ""}<span dir="auto">{esc(title)}</span>{count}</h2>'
+             + status + (f'<p class="reads">{reads}</p>' if reads else "")]
+    for pg in pages:
+        rows_html = []
+        for row in pg:
+            cells = []
+            for p in row:
+                pc = by_id[f"{ch}-{p['pid']}"]
+                src = thumb(pc["face"], 900) if pc["face"] else None
+                num = flat.index(p) + 1
+                inner = (f'<img alt="Panel {num} of {len(flat)}, chapter {int(n)}" src="{src}">' if src
+                         else f'<span class="num" aria-hidden="true">{num}</span>')
+                wait = pc["needs"] and pc["needs"][0]["reason"] == "Waiting for your pick"
+                drawing = p.get("state") == "drawing" and not src
+                badge = ('<span class="dot"></span><span class="tag" dir="ltr">Your pick</span>' if wait else
+                         f'<span class="tag live" dir="ltr">{SPARK}Drawing…</span>' if drawing else "")
+                cls = "pcell" + (" wait" if wait else "") + (" empty" if not src else "") + (" drawing" if drawing else "")
+                cells.append(f'<button class="{cls}" type="button" data-id="{esc(pc["id"])}" data-num="{num}" '
+                             f'style="grid-column:span {p["cells"]}" '
+                             f'aria-label="{esc(pc["name"])}">{inner}{badge}</button>')
+            # A row of fewer than three cells is stretched to the full width, as the page is: never a hole.
+            span = sum(p["cells"] for p in row)
+            # (taller, at the panels' own shape, as assemble.py lays the page: never a cropped panel)
+            fill = (f' style="grid-template-columns:repeat({span},1fr);aspect-ratio:{span * 0.8:.2f}/1"'
+                    if 0 < span < 3 else "")
+            rows_html.append(f'<div class="crow"{fill}>{"".join(cells)}</div>')
+        html_.append(f'<div class="cpage" dir="{"rtl" if rtl else "ltr"}">{"".join(rows_html)}</div>')
+    if not pages:
+        html_.append('<p class="none">No panels yet.</p>')
+    html_.append("</section>")
+    return "".join(html_), pieces
+
+
+def cost_tab(sd):
+    """The Cost tab: what this story has cost so far, from ledger.jsonl (every paid generation is
+    recorded the moment it is requested: redraws, touch-ups and takes nobody picked included)."""
+    rows_ = []
+    for line in read(sd / "ledger.jsonl").splitlines():
+        try:
+            rows_.append(json.loads(line))
+        except ValueError:
+            continue
+    ok = [r for r in rows_ if r.get("outcome") == "ok"]
+    if not ok:
+        return ('<section><h2>Cost</h2><p class="none">Nothing paid for yet. Every image Kav draws for this story '
+                'is counted here as it is made.</p></section>')
+
+    def step(stage):
+        st = stage or ""
+        if st.startswith(("mugshots:", "touch-up:")):
+            return "Cast"
+        if st.startswith(("locations:", "objects:", "plate:")):
+            return "Places & objects"
+        m = re.match(r"ch(\d+)", st)
+        if m:
+            return f"Panels · chapter {int(m.group(1))}"
+        if st.startswith(("style", "sample", "welcome")):
+            return "Style"
+        if st.startswith("playground"):
+            return "Playground"
+        return "Other"
+
+    def item(stage):
+        parts = (stage or "").split(":")
+        return parts[1] if len(parts) > 1 else (parts[0] or "?")
+
+    def money(x):
+        return f"${x:,.2f}"
+
+    total = sum(r.get("price") or 0 for r in ok)
+    by_step, by_item, by_model = {}, {}, {}
+    for r in ok:
+        pr = r.get("price") or 0
+        st = step(r.get("stage"))
+        for d, k in ((by_step, st), (by_item, (st, item(r.get("stage")))),
+                     (by_model, r.get("lane") or "?")):
+            e = d.setdefault(k, [0, 0.0])
+            e[0] += 1
+            e[1] += pr
+
+    def table(head, data, label):
+        body = "".join(f'<tr><td dir="auto">{esc(label(k))}</td><td>{n}</td><td>{money(c)}</td></tr>'
+                       for k, (n, c) in sorted(data.items(), key=lambda kv: -kv[1][1]))
+        return (f'<h3>{head}</h3><table class="cost"><thead><tr><th></th><th>Images</th><th>Cost</th></tr></thead>'
+                f'<tbody>{body}</tbody></table>')
+
+    names = {"seedream": "Seedream 4.5", "nanobanana": "Nano Banana Pro"}
+    latest = "".join(
+        f'<tr><td>{time.strftime("%d %b %H:%M", time.localtime(r.get("at", 0)))}</td><td dir="auto">{esc(step(r.get("stage")))}'
+        f' · {esc(item(r.get("stage")))}{(" · " + esc(r["line"])) if r.get("line") and len(r["line"]) < 30 else ""}</td>'
+        f'<td>{money(r.get("price") or 0)}</td></tr>' for r in sorted(ok, key=lambda r: -r.get("at", 0))[:15])
+    unpriced = sum(1 for r in ok if not r.get("price"))
+    failed = len(rows_) - len(ok)
+    notes = []
+    if unpriced:
+        notes.append(f"{unpriced} image(s) came from a tool with no known price and count as $0.")
+    if failed:
+        notes.append(f"{failed} request(s) failed and are not counted.")
+    return (f'<section><h2>Cost</h2><div class="kpis"><div class="kpi"><span class="kv">{money(total)}</span><span class="kl">Spent so far</span></div>'
+            f'<div class="kpi"><span class="kv">{len(ok)}</span><span class="kl">Images</span></div>'
+            f'<div class="kpi"><span class="kv">{money(total / len(ok))}</span><span class="kl">Average per image</span></div></div>'
+            + (f'<p class="hint">{" ".join(notes)}</p>' if notes else "")
+            + table("By step", by_step, lambda k: k)
+            + table("By item", by_item, lambda k: f"{k[0]} · {k[1]}")
+            + table("By model", by_model, lambda k: names.get(k, k))
+            + f'<h3>Latest</h3><table class="cost latest"><tbody>{latest}</tbody></table></section>')
+
+
 # --- page ----------------------------------------------------------------------
+
+def lettering_row(sd, slug):
+    """The Style tab's lettering: one tile per lettering style, its thumbnail a close-up sample.
+
+    The tile picture (style/lettering-<name>-tile.png) is made by tools/lettering_style.py; one
+    that is missing is made here, once, when this machine can render (no picture otherwise)."""
+    try:
+        data = json.loads(read(sd / "style" / "lettering.json") or "{}")
+    except ValueError:
+        data = {}
+    # Kav's own lettering is always a tile of its own; the author's styles sit beside it, each
+    # under its own name (an older story may still hold one named "default": shown as it is).
+    styles = {"default": (data.get("styles") or {}).get("default", {})}
+    styles.update({k: v for k, v in (data.get("styles") or {}).items() if k != "default"})
+    active = data.get("active") or "default"
+    strat = {"mix": "Captions and balloons", "captions": "Captions only", "balloons": "Balloons only"}
+    shape = {"classic": "classic balloons with a pointer", "oval": "oval balloons, no pointer",
+             "box": "plain boxes, no pointer"}
+    out = []
+    for name, st in styles.items():
+        t = sd / "style" / f"lettering-{name}-tile.png"
+        if not t.is_file():
+            try:
+                subprocess.run([sys.executable, str(Path(__file__).with_name("lettering_style.py")), slug, "tile", name],
+                               capture_output=True, timeout=90)
+            except Exception:
+                pass
+        smp = sd / "style" / f"lettering-{name}-sample.png"
+        ref = [f for f in sorted((sd / "style").glob(f"lettering-{name}-ref*")) if f.suffix.lower() in IMG]
+        on = name == active
+        label = "Kav\u2019s default" if name == "default" and not (data.get("styles") or {}).get("default") else name
+        cap = st.get("caption") or {}
+        what = (f'{strat.get(st.get("strategy", "mix"), "Captions and balloons")}, '
+                f'{shape.get(st.get("balloon", "classic"), "classic balloons with a pointer")}'
+                + ("; compact captions" if cap.get("layout") == "compact" else "")
+                + (f'; {cap["ornament"]}s on the corners' if cap.get("ornament") not in (None, "none") else "") + ".")
+        out.append(piece("lettering", f"lettering-{name}", label, state="ready" if on else "available", refs=ref,
+                         gens=[smp] if smp.is_file() else [], face=t if t.is_file() else (smp if smp.is_file() else None),
+                         about=[("", what), ("", st.get("note", ""))],
+                         tile_text="\u2713 In use" if on else ("Available" if name == "default" else "For some panels"),
+                         placeholder="Aa"))
+    return out
+
+
+def lettering_section(pieces):
+    return f'<section><h2>Lettering</h2><div class="grid">{"".join(tile(p) for p in pieces)}</div></section>'
+
+
+def tips_html(items, title="What you can ask Kav here"):
+    """A folded list of what the author can say to Kav: (what it does, what to write)."""
+    rows = "".join(f'<li><span>{esc(t)}</span>{cmdbox(c) if c else ""}</li>' for t, c in items)
+    return f'<details class="tips"><summary>{esc(title)}</summary><ul>{rows}</ul></details>'
+
+
+STEP = {"story": "Your story, and Kav's read of it: the curve, who wants what, and the review.",
+        "storyboard": "Each chapter as scenes, one panel each.",
+        "style": "The look of the book, and how the lettering looks.",
+        "cast": "The characters, places and objects, each with the pictures that keep them the same in every panel.",
+        "panels": "The comic itself, page by page. Click a panel to see it large.",
+        "produce": "Package and share your story here.",
+        "cost": "A log of all image generations for this story.",
+        "notes": "Ideas for later, by you or Kav."}
+
+
+def tab_tips(k, slug):
+    T = {
+        "story": [("Start or change the story", f"/kav-story {slug}"),
+                  ("Take back one of Kav's edits", "undo R003"),
+                  ("See the other way to fix it", "other option for R003"),
+                  ("Change any line: comment on it, or say it", "change the intention to …")],
+        "storyboard": [("Approve the board and go on", "approve"),
+                       ("Change a scene: comment on it, or say it", "scene 3: make it night"),
+                       ("Let Kav draw the whole chapter without stopping", "run with it"),
+                       ("Storyboard the next chapter", f"/kav-story {slug} ch02")],
+        "style": [("Pick or add a look (Kav asks: add it, or replace the old one)", "/kav-style <name>"),
+                  ("Use a look you see here: comment on it", "use this look"),
+                  ("Set the lettering: captions, balloons, colours, borders", "/kav-lettering <how it should look>"),
+                  ("See a sample scene in the look", "/kav-style <name> sample")],
+        "cast": [("Add someone, a place or an object", "/kav-cast <name>"),
+                 ("Change a picture: comment on it, or say it", "/kav-cast <name> change: older, shorter hair"),
+                 ("Draw them again from a new description", "/kav-cast <name> new prompt: …"),
+                 ("Approve a character sheet", "/kav-cast <name> approve")],
+        "panels": [("Draw a chapter", "/kav-panels <NN>"),
+                   ("Pick an option: comment on the picture", "A or B"),
+                   ("Go on panel by panel, or let Kav finish the chapter", "next panel · run with it"),
+                   ("Draw a panel again: comment on it with the change", "re-roll: closer on his face"),
+                   ("Switch to the other option, or draw it", "use the other option · draw the other option"),
+                   ("Change the lettering style", "/kav-lettering <how it should look>")],
+        "produce": [("Make or remake the readers", "/kav-produce readers"),
+                    ("Change the trailer", "trailer: use panel 7, a shorter line"),
+                    ("Make the book as a PDF", "/kav-produce pdf"),
+                    ("Post to Instagram", "/kav-produce post"),
+                    ("See how the posts did", "/kav-produce numbers")],
+        "cost": [("Ask about the spend", "how much did chapter 1 cost?")],
+        "notes": [("Add an idea", "/kav-note <idea>")],
+    }
+    return tips_html(T.get(k, [])) if k in T else ""
+
 
 def hints(slug):
     return {"cast": ("To add someone", "/kav-cast <name>"),
             "location": ("To add a place", "/kav-cast <place>"),
             "object": ("To add an object", "/kav-cast <object>"),
-            "style": ("To add a look, with 2–5 images", "/kav-style <name>"),
+            "style": ("To add a new look", "/kav-style <name>"),
             "story": ("To change the story", f"/kav-story {slug}"),
             "chapter": ("To draw the next chapter", "/kav-panels <NN>"),
             "play": ("To make another panel", "/kav-panels panel")}
@@ -556,6 +1175,69 @@ h1{font-family:var(--display);font-size:clamp(40px,7vw,64px);line-height:.95;mar
 section{margin-bottom:26px}
 h2{font-family:var(--display);font-size:30px;line-height:1;margin:0;color:var(--soft)}
 .hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 12px;font-size:12.5px;color:var(--soft)}
+#panel h4.sub{margin-top:14px}
+.sheet{background:#fffdf8;border:1px solid var(--line,#ddd);border-radius:10px;padding:12px;margin-bottom:12px}
+.sheet .sec+.sec{margin-top:10px}
+.sheet .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+#panel .sheet .imgs{display:flex;gap:8px;flex-wrap:wrap}
+.sheet figure{margin:0;text-align:center}
+.sheet figcaption{font-size:12px;color:var(--soft);margin-top:2px}
+#panel .sheet .face img{width:150px;height:150px;object-fit:cover}
+#panel .sheet .poses img{width:110px;height:196px;object-fit:cover}
+.pickbtn{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:0;background:var(--ink,#1c2230);color:#fff;cursor:pointer}
+.pickbtn:disabled{opacity:.6}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px}
+#panel:has(.pvbig){width:min(900px,100%)}
+.pvnav{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;gap:8px}
+.pvgo{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+#panel .imgs.pvbig{display:block}#panel .pvbig img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.pvtog{display:block;margin:8px 0}
+.pvcap{font-size:1.05em;margin:8px 0}
+.pvalt{display:flex;gap:12px;align-items:flex-start}.pvalt img{width:130px;height:auto;border-radius:6px}
+.pickin{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;background:var(--surface);color:var(--ink)}
+.chap{margin-bottom:34px}.chap .reads{margin:4px 0 10px}.chap .rd{margin-inline-end:14px}
+.cpage{max-width:760px;background:#11151c;padding:10px;border-radius:6px;display:flex;flex-direction:column;gap:10px;margin:10px 0 18px}
+.crow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;aspect-ratio:2.4/1}
+.pcell{position:relative;padding:0;border:0;background:#2a2f38;cursor:pointer;overflow:hidden;border-radius:2px;min-height:0}
+.pcell img{width:100%;height:100%;object-fit:cover;display:block}
+.pcell.empty{background:transparent;border:2px dashed #4a505c}
+.pcell:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pcell .dot{position:absolute;top:8px;inset-inline-start:8px;width:14px;height:14px;border-radius:50%;background:#f0b429;box-shadow:0 0 0 3px #11151c}
+.pcell .req{position:absolute;bottom:8px;inset-inline-end:8px;background:#f0b429;color:#1d2330;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px}
+#panel{z-index:30}
+.livebar{position:sticky;top:0;z-index:1;background:#1d2a44;color:#e8eefc;border-radius:10px;padding:10px 14px;margin:10px 0 4px;box-shadow:0 2px 10px #0003}
+.livebar.waiting{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a}
+.livebar.redo{background:#3a2a1a;color:#fbe3c4}
+.livebar .now{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:600}
+.livebar .now small{font-weight:400;opacity:.7}
+.livebar .log{margin-top:6px;font-size:13.5px}
+.livebar .log summary{cursor:pointer;opacity:.8}
+.livebar .log ol{margin:6px 0 0;padding-inline-start:20px;opacity:.85}
+.spark{width:16px;height:16px;flex:none;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+.pcell .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:46px;color:#5b6270}
+.pcell.drawing,.pcell.livedraw{border:2px solid #6ea8ff;animation:pulse 1.6s ease-in-out infinite}
+.pcell .tag{position:absolute;top:8px;inset-inline-end:8px;display:flex;align-items:center;gap:5px;background:#11151cdd;color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px}
+.pcell .tag.live{background:#2b5fd9}
+.pcell .tag .spark{width:13px;height:13px}
+.chap h2 .count{font-family:var(--body);font-size:14px;font-weight:400;color:var(--soft);margin-inline-start:12px}
+.coming p{font-size:15px;line-height:1.55;margin:6px 0}
+.howto{font-size:14px;color:var(--soft);margin:8px 0;unicode-bidi:plaintext}
+.steplead{font-size:17px;margin:4px 0 8px;color:var(--ink)}
+details.tips{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:6px 0 16px}
+details.tips summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--soft);font-family:var(--body)}
+details.tips ul{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:6px}
+details.tips li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
+.reqs{background:#fff4d6;color:#5a4300;border-radius:8px;padding:8px 14px;margin:0 0 12px}.reqs h4{color:#5a4300}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0 -6px;font-size:13px;color:var(--soft)}
+.spent::after{content:"·";margin-inline-start:10px}
+.refresh{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.refresh:disabled{opacity:.6}
+.cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;min-width:170px;display:flex;flex-direction:column;gap:4px}.kv{font-family:var(--display);font-size:3em;line-height:1;font-weight:700}.kl{color:var(--soft);font-size:.95em}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
+.opt{margin:0}.opt figcaption{font-weight:600;padding:6px 2px;font-size:.95em}
+.pickmsg{font-size:13px;color:var(--soft);margin:8px 0 0}
 .hint .cmd{display:inline-block}
 .hint .cmd code{padding-block:3px;font-size:12px}
 .cell{position:relative}
@@ -581,7 +1263,9 @@ border-radius:6px;background:rgba(255,255,255,.92);color:#1d2330;box-shadow:0 1p
 .tile:hover{transform:translateY(-2px)}
 .tile:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:10px}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
-.tile:not(.ready):not(.available) img{filter:grayscale(1) opacity(.7)}
+.tile:not(.ready):not(.available):not(.selected) img{filter:grayscale(1) opacity(.7)}
+.tile.selected .sq{box-shadow:0 0 0 4px var(--ink,#1c2230)}
+.tile.selected .kind{color:var(--ink,#1c2230);font-weight:600}
 .tile .ph{width:100%;height:100%;display:grid;place-items:center;font-family:var(--display);font-size:44px;color:var(--wait)}
 .tile .txt{position:absolute;inset:0;padding:12px;font-size:13px;line-height:1.45;color:var(--ink);unicode-bidi:plaintext;text-align:start;
 display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
@@ -648,12 +1332,67 @@ font-size:40px;line-height:1;color:#fff;border-radius:8px;background:rgba(255,25
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
 """
 
+LIVE_JS = """
+// Who can see each reader and the trailer: Kav checks the sharing of every link each turn and
+// writes it to the db's `access` collection ({url, access}); the labels follow at once.
+(async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+  const names={public:'Public',shared:'Shared',private:'Private'};
+  db.collection('access').onSnapshot(sn=>{sn.docs.forEach(d=>{const v=d.data()||{};if(!v.url||!names[v.access])return;
+    document.querySelectorAll('.acc[data-link]').forEach(el=>{if(el.dataset.link!==v.url)return;
+      el.textContent=names[v.access];el.className='acc '+v.access;
+      const h=el.closest('figcaption')&&el.closest('figcaption').querySelector('.sharehint');if(h)h.hidden=v.access==='public'})})},()=>{})}catch(e){}})();
+// What Kav is doing now: the latest status lines, from the build (status.jsonl) and live from the
+// db's `status` collection, which Kav writes as it works (tools/status.py). The panel being drawn
+// shows "Drawing…" on its square; a panel that just landed says so until the page is refreshed.
+(function(){
+  const bar=document.getElementById('livebar');if(!bar)return;
+  const now=bar.querySelector('.now'),log=bar.querySelector('ol');
+  let lines=[];try{lines=JSON.parse(document.getElementById('statusdata').textContent)||[]}catch(e){}
+  const built=Date.parse(document.querySelector('.stamp[data-built]')?.dataset.built||'')||0;
+  const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+'s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'};
+  const spark='<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5.2 3.3 7.8 8.5 8.5-5.2.7-7.8 3.3-8.5 8.5-.7-5.2-3.3-7.8-8.5-8.5 5.2-.7 7.8-3.3 8.5-8.5z" fill="currentColor"/></svg>';
+  function paint(){
+    const L=lines.filter(x=>x&&x.say&&x.at).map(x=>({...x,t:Date.parse(x.at)})).filter(x=>x.t).sort((a,b)=>a.t-b.t);
+    const last=L[L.length-1];
+    document.querySelectorAll('.pcell.livedraw').forEach(c=>{c.classList.remove('livedraw');c.querySelector('.tag.livetag')?.remove()});
+    if(!last||last.state==='idle'||Date.now()-last.t>45*60*1000){bar.hidden=true;return}
+    bar.hidden=false;bar.className='livebar '+(last.state||'step');
+    now.textContent='';
+    if(last.state!=='waiting'&&last.state!=='idle'){now.insertAdjacentHTML('beforeend',spark)}
+    const s=document.createElement('span');s.dir='auto';s.textContent=last.say;now.append(s);
+    const w=document.createElement('small');w.dataset.t=last.t;w.textContent=' · '+ago(last.t);now.append(w);
+    // the cost so far, kept small: the newest status line carries it (tools/status.py)
+    const sp=[...L].reverse().find(x=>x.spent);
+    if(sp){const e=document.getElementById('spent');if(e){e.textContent=sp.spent;e.hidden=false}
+      const c=document.createElement('small');c.textContent=' · '+sp.spent.replace(/^Spent so far: /,'')+' so far';now.append(c)}
+    log.textContent='';
+    L.slice(-12,-1).reverse().forEach(x=>{const li=document.createElement('li');li.dir='auto';li.textContent=x.say+' · '+ago(x.t);log.append(li)});
+    bar.querySelector('.log').hidden=L.length<2;
+    // squares: the one being drawn, and panels that landed after this page was built
+    const drawing=last.state==='drawing'&&last.panel?last.panel:null;
+    if(drawing){document.querySelectorAll('.pcell.drawing').forEach(c=>{if(c.dataset.id!==drawing){c.classList.remove('drawing');c.querySelector('.tag.live')?.remove()}})}
+    const landed=new Set(L.filter(x=>x.state==='done'&&x.panel&&x.t>built).map(x=>x.panel));
+    document.querySelectorAll('.pcell').forEach(c=>{
+      const id=c.dataset.id;let tag=null;
+      if(id===drawing&&!c.querySelector('img')&&!c.classList.contains('drawing')){tag=spark+'Drawing…'}
+      else if(landed.has(id)&&c.classList.contains('empty')){tag='Drawn'}
+      if(tag){c.classList.add('livedraw');c.insertAdjacentHTML('beforeend','<span class="tag live livetag" dir="ltr">'+tag+'</span>')}
+    });
+  }
+  paint();setInterval(()=>{bar.querySelectorAll('small[data-t]').forEach(w=>w.textContent=' · '+ago(+w.dataset.t))},15000);
+  (async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+    db.collection('status').onSnapshot(sn=>{const seen=new Set(lines.map(x=>x.at+'|'+x.say));
+      sn.docs.forEach(d=>{const v=d.data()||{};if(!seen.has(v.at+'|'+v.say))lines.push(v)});paint()},()=>{})}catch(e){}})();
+})();
+"""
+
+
 JS = """
 const panel=document.getElementById('panel'),body=document.getElementById('panel-body');let last=null;
-document.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('d-'+b.dataset.id);if(!s)return;
+document.querySelectorAll('.tile,.pcell').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('d-'+b.dataset.id);if(!s)return;
 last=b;body.innerHTML=s.innerHTML;panel.hidden=false;panel.scrollTop=0;
 const a=body.querySelector('.about'),m=body.querySelector('.more');if(a&&m)m.hidden=a.scrollHeight<=a.clientHeight+2;
-panel.querySelector('.close').focus()}));
+panel.querySelector('.close').focus();if(typeof showWaiting==='function')showWaiting()}));
 function closePanel(){panel.hidden=true;if(last)last.focus()}
 const lb=document.getElementById('lb');let lbSet=[],lbAt=0;
 function showLb(i){lbAt=(i+lbSet.length)%lbSet.length;const im=lbSet[lbAt];lb.querySelector('img').src=im.src;
@@ -674,14 +1413,77 @@ if(lbSet.length>1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;s
 panel.addEventListener('click',e=>{
   const im=e.target.closest('.imgs img,.card img');if(im){openLb(im);return}
   if(e.target.closest('.close')){closePanel();return}
+  const pb=e.target.closest('.pickbtn');if(pb){pickIt(pb);return}
+  const go=e.target.closest('.pvgo');if(go){goPanel(go.dataset.go);return}
   const more=e.target.closest('.more');if(more){const a=body.querySelector('.about');const open=a.classList.toggle('open');more.textContent=open?'Show less':'Read more'}
 });
+async function pickIt(b){
+  const box=b.closest('.pickbox'),msg=box.querySelector('.pickmsg'),inp=box.querySelector('.pickin');
+  let cmd=b.dataset.cmd,value=b.dataset.value;
+  if(inp){const t=inp.value.trim();if(!t){msg.textContent='Say what to change first.';inp.focus();return}cmd+=' '+t;value+=' '+t}
+  b.disabled=true;
+  const copy=async()=>{try{await navigator.clipboard.writeText(cmd);msg.textContent='Copied "'+cmd+'". Paste it into the chat with Kav.'}
+    catch(e){msg.textContent='Type this in the chat with Kav: '+cmd}};
+  try{
+    const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+    if(!db){await copy();return}
+    await db.collection('picks').add({kind:b.dataset.kind,value:value,created:new Date().toISOString(),done:false});
+    msg.textContent='Picked. Kav sets it up next time you write in the chat, even just "go".';
+  }catch(e){await copy()}
+  finally{b.disabled=false}
+}
+// Requests the author sent from the Story Tool and Kav hasn't collected yet: shown on the panel
+// and in its drill-down, so the author sees they were received.
+let waiting={};
+function paintWaiting(){
+  document.querySelectorAll('.pcell .req').forEach(x=>x.remove());
+  const total=Object.values(waiting).reduce((a,b)=>a+b.length,0);
+  const ban=document.getElementById('reqbanner');
+  if(ban){ban.hidden=!total;ban.textContent=total?(total===1?'1 request is':total+' requests are')+' waiting for Kav. Kav picks them up on your next message in the chat, even just "go".':''}
+  for(const id in waiting){const c=document.querySelector('.pcell[data-id="'+id+'"]');
+    if(c){const r=document.createElement('span');r.className='req';r.textContent='Sent to Kav';c.append(r)}}
+  showWaiting();
+}
+function showWaiting(){
+  if(panel.hidden||!last)return;const id=last.dataset.id,box=body.querySelector('.reqs');if(box)box.remove();
+  const w=waiting[id];if(!w||!w.length)return;
+  const d=document.createElement('div');d.className='reqs';const h=document.createElement('h4');h.textContent='Sent to Kav, waiting';d.append(h);
+  w.forEach(t=>{const p=document.createElement('p');p.dir='auto';p.textContent=t;d.append(p)});
+  const n=document.createElement('p');n.className='alt';n.textContent='Kav picks this up on your next message in the chat.';d.append(n);
+  const nav=body.querySelector('.pvnav');(nav?nav.after(d):body.prepend(d));
+}
+(async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+  db.collection('picks').onSnapshot(s=>{waiting={};s.docs.forEach(d=>{const v=d.data()||{};if(v.done||v.kind!=='panel')return;
+    const m=String(v.value||'').match(/^(?:ch)?(\\d+)\\s+(s\\d+p\\d+)\\s*(.*)$/);if(!m)return;
+    const id='ch'+m[1].padStart(2,'0')+'-'+m[2];const what=m[3].replace(/^reroll:\\s*/,'Re-roll: ').replace(/^use ([AB])$/,'Use option $1').replace(/^draw ([AB])$/,'Draw option $1').replace(/^([AB])$/,'Pick $1');
+    (waiting[id]=waiting[id]||[]).push(what)});paintWaiting()},()=>{});
+}catch(e){}})();
+// Refresh: load the latest published version now, and ask Kav to rebuild from the story files
+// on its next turn (a picks doc, shown as waiting until Kav marks it done).
+(function(){const b=document.getElementById('refresh'),m=document.getElementById('refreshmsg');if(!b)return;
+  let open=false;
+  (async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;
+    db.collection('picks').onSnapshot(s=>{open=s.docs.some(d=>{const v=d.data()||{};return v.kind==='refresh'&&!v.done});
+      if(open&&!m.textContent)m.textContent='Rebuild sent to Kav: it happens on your next message.';if(!open&&m.textContent.startsWith('Rebuild sent'))m.textContent=''},()=>{})}catch(e){}})();
+  b.addEventListener('click',async()=>{b.disabled=true;
+    try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+      if(db&&!open){await db.collection('picks').add({kind:'refresh',value:'rebuild',created:new Date().toISOString(),done:false});}
+      m.textContent=db?'Rebuild sent to Kav: it happens on your next message. Loading the latest version…':'Loading the latest version…';}
+    catch(e){m.textContent='Loading the latest version…'}
+    setTimeout(()=>{try{sessionStorage.setItem('kav-tab-before-refresh',location.hash)}catch(e){}location.reload()},700);});
+})();
+function goPanel(id){const t=document.querySelector('.pcell[data-id="'+id+'"],.tile[data-id="'+id+'"]');if(t)t.click()}
+panel.addEventListener('change',e=>{const t=e.target.closest('.pvtoggle');if(!t)return;
+  const v=body.querySelector('.pvbig');v.querySelector('.pvl').hidden=!t.checked;v.querySelector('.pvc').hidden=t.checked});
 document.addEventListener('keydown',e=>{
+  if(lb.hidden&&!panel.hidden&&!e.target.closest('input[type=text]')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    const gs=[...body.querySelectorAll('.pvgo')];const g=gs.find(x=>x.textContent.includes(e.key==='ArrowRight'?'Next':'Previous'));
+    if(g){goPanel(g.dataset.go);return}}
   if(!lb.hidden){if(e.key==='ArrowRight'){showLb(lbAt+1);return}if(e.key==='ArrowLeft'){showLb(lbAt-1);return}}
   if(e.key!=='Escape')return;if(!lb.hidden){closeLb();return}if(!panel.hidden)closePanel()});
 const tabs=document.querySelectorAll('.tabs button');
 const ids=[...tabs].map(t=>t.dataset.tab);
-const alias={ideas:'notes',overview:'story',map:'story',cast:'cast',places:'cast',locations:'cast',chapters:'panels',publish:'produce'};
+const alias={ideas:'notes',overview:'story',map:'story',cast:'cast',places:'cast',locations:'cast',chapters:'panels',publish:'produce',production:'produce',costs:'cost',spend:'cost'};
 function pick(x){x=(x||'').replace('#','');x=alias[x]&&ids.includes(alias[x])?alias[x]:x;return ids.includes(x)?x:null}
 function show(id,push){tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);document.getElementById('tab-'+t.dataset.tab).hidden=!on});
 panel.hidden=true;try{localStorage.setItem('kav-tab',id)}catch(e){}if(push)history.replaceState(null,'','#'+id)}
@@ -696,8 +1498,25 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def pick_buttons(items, field=None):
+    """What the author can tell Kav here. No buttons: the author comments on the picture (Claude's
+    artifact comments), which reaches Kav with the spot it was made on. items: (label, kind, value,
+    cmd); only the labels are shown, as examples of what to write."""
+    ex = [lbl for lbl, *_ in items if lbl]
+    say = " or ".join(f"\u201c{esc(x)}\u201d" for x in ex[:3])
+    if field:
+        say = (say + ", " if say else "") + "or say what should change"
+    return f'<p class="howto">\U0001F4AC Comment on the picture to tell Kav{": " + say if say else ""}.</p>'
+
+
+def pick_button(kind, value, cmd, label="Use this look"):
+    return pick_buttons([(label, kind, value, cmd)])
+
+
 def tile(p):
     cls = "ready" if p["state"] == "ready" else ("available" if p["state"] == "available" else "")
+    if (p["row"] == "style" and p["tile_text"].startswith("✓ Selected")) or (p["row"] == "lettering" and p["state"] == "ready"):
+        cls += " selected"  # the story's look: marked, in full colour, whatever its progress
     why = {"ready": "ready", "available": "available, not used in this story"}.get(p["state"], p["state"])
     src = thumb(p["face"], 320) if p["face"] else None
     if p["id"] == "concept" and p["tile_text"]:
@@ -707,13 +1526,10 @@ def tile(p):
         inner = f'<img alt="" src="{src}">'
     else:
         inner = f'<span class="ph" aria-hidden="true">{esc(p["placeholder"])}</span>'
-    n_gen = len(p["gens"]) + len(p["pages"])
-    counts = (f'<span class="r">{len(p["refs"])}</span>' if p["refs"] else "") + \
-             (f'<span class="g">{n_gen}</span>' if n_gen else "")
-    tip = f'{p["name"]} · {why}' + (f' · {len(p["refs"])} reference, {n_gen} made by Kav' if p["refs"] or n_gen else "")
-    kind = f'<span class="kind">{esc(p["tile_text"])}</span>' if p["row"] == "style" and p["tile_text"] else ""
+    tip = f'{p["name"]} · {why}'
+    kind = (f'<span class="kind">{esc(p["tile_text"])}</span>'
+            if p["tile_text"] and (p["row"] in ("style", "play", "lettering") or p["row"].startswith("panels-")) else "")
     button = (f'<button class="tile {cls}" data-id="{esc(p["id"])}" title="{esc(tip)}" aria-label="{esc(tip)}"><span class="sq">{inner}'
-              + (f'<span class="counts">{counts}</span>' if counts and p["id"] != "concept" else "")
               + (f'<span class="ok">{CHECK}</span>' if p["state"] == "ready" else "")
               + f'</span><span class="name" dir="auto">{esc(p["name"])}{kind}</span></button>')
     main = main_link(p)
@@ -741,15 +1557,49 @@ DETAIL_PX = 760
 PAGE_BUDGET = 14_000_000  # artifacts cap at 16 MB; step the detail images down until the page fits under this
 
 
-def image_grid(items, title):
+def image_grid(items, title, labels=None):
     figs = []
-    for i in items:
+    for n, i in enumerate(items):
         u = thumb(i, DETAIL_PX)
         if not u:
             continue
         line, prompt = made_from(_SD, i)
-        figs.append(f'<img alt="" loading="lazy" src="{u}" data-line="{esc(line[:600])}" data-prompt="{esc(prompt[:4000])}">')
+        img = f'<img alt="" loading="lazy" src="{u}" data-line="{esc(line[:600])}" data-prompt="{esc(prompt[:4000])}">'
+        if labels and n < len(labels) and labels[n]:
+            img = f'<figure class="opt">{img}<figcaption dir="auto">{esc(labels[n])}</figcaption></figure>'
+        figs.append(img)
     return f'<h4>{title}</h4><div class="imgs">{"".join(figs)}</div>' if figs else ""
+
+
+POSE_LABELS = {"front": "Front", "three-quarter": "Mid angle", "side": "Side"}
+
+
+def sheet_html(items, title):
+    """A character sheet laid out as one sheet, in labelled sections, as in the Kav workshop deck."""
+    def fig(i, label):
+        u = thumb(i, DETAIL_PX)
+        if not u:
+            return ""
+        line, prompt = made_from(_SD, i)
+        return (f'<figure><img alt="{esc(label)}" loading="lazy" src="{u}" data-line="{esc(line[:600])}" '
+                f'data-prompt="{esc(prompt[:4000])}"><figcaption>{esc(label)}</figcaption></figure>')
+    by = {}
+    for i in items:
+        by.setdefault(Path(i).stem, i)
+    face = fig(by["face"], "Face") if "face" in by else ""
+    poses = "".join(fig(by[k], v) for k, v in POSE_LABELS.items() if k in by)
+    other = "".join(fig(i, Path(i).stem.replace("-", " ").capitalize()) for i in items
+                    if Path(i).stem not in ("face", *POSE_LABELS))
+    if not (face or poses or other):
+        return ""
+    body = ""
+    if face:
+        body += f'<div class="sec"><p class="lbl">Face close-up</p><div class="imgs face">{face}</div></div>'
+    if poses:
+        body += f'<div class="sec"><p class="lbl">Poses</p><div class="imgs poses">{poses}</div></div>'
+    if other:
+        body += f'<div class="sec"><p class="lbl">Other views</p><div class="imgs">{other}</div></div>'
+    return f'<h4>{title}</h4><div class="sheet">{body}</div>'
 
 
 def detail(p):
@@ -759,26 +1609,40 @@ def detail(p):
             f'<span><a href="{esc(u)}" target="_blank" rel="noopener">{esc(READ_LABELS.get(lbl, lbl.capitalize()))} ↗</a>'
             f'<button class="cp" type="button" data-copy="{esc(u)}" title="Copy link" aria-label="Copy link">{COPY_ICON}</button></span>'
             for lbl, u in p["links"]) + "</div>")
-    if p["state"] == "ready":
+    if p["row"] == "lettering":
+        parts.append('<p class="ok-line">✓ In use</p>' if p["state"] == "ready" else
+                     f'<p class="ok-line" style="color:var(--soft)">{esc(p["tile_text"])}</p>')
+    elif p["state"] == "ready":
         parts.append('<p class="ok-line">✓ Ready</p>')
     elif p["state"] == "available":
         parts.append('<p class="ok-line" style="color:var(--soft)">Available, not used in this story</p>')
     if p["about"]:
         rows = "".join(f'<p dir="auto">{f"<b>{esc(k)}:</b> " if k else ""}{esc(v)}</p>' for k, v in p["about"])
-        parts.append(f'<h4>What we know</h4><div class="about">{rows}</div><button class="more" type="button">Read more</button>')
+        parts.append(f'<h4>Description</h4><div class="about">{rows}</div><button class="more" type="button">Read more</button>')
     if p["needs"] or p["extras"]:
         todo = []
+        cmds = []
         for n in p["needs"]:
-            todo.append(f'<p dir="auto">{esc(n["text"])}</p>' + (cmdbox(n["cmd"]) if n["cmd"] else ""))
-            for alt in n["alts"]:
-                if alt:
-                    todo.append(f'<p class="alt">{esc(alt[0])}</p>' + (cmdbox(alt[1]) if alt[1] else ""))
-        for text, cmd in p["extras"]:
-            todo.append(f'<p class="alt">{esc(text)}</p>' + cmdbox(cmd))
-        parts.append(f'<div class="todo"><h4>{"To do" if p["needs"] else "Optional"}</h4>{"".join(todo)}</div>')
-    grids = "".join(image_grid(items, title) for items, title in
-                    ((p["refs"], "Reference images"), (p["gens"], "Made by Kav"), (p["pages"], "Pages")))
-    parts += [p["extra"], grids] if p["extra"] else [grids]
+            todo.append(f'<p dir="auto">{esc(n["text"])}</p>')
+            if n["cmd"]:
+                cmds.append((n["text"].split(".")[0], n["cmd"]))
+            cmds += [alt for alt in n["alts"] if alt and alt[1]]
+        cmds += list(p["extras"])
+        if p["needs"]:
+            parts.append(f'<div class="todo"><h4>To do</h4>{"".join(todo)}</div>')
+        if cmds:
+            parts.append(tips_html(cmds, "What you can ask Kav"))
+    panel_row = p["row"] == "play" or p["row"].startswith("panels-")
+    gens_title = ("Waiting for your pick" if p.get("labels") else "The panel") if panel_row else ("Sample" if p["row"] == "lettering" else "Made by Kav")
+    order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
+             ((p["refs"], "Your reference" if p["row"] == "lettering" else "Reference images"), (p["gens"], gens_title))) + ((p["pages"], "Pages"),)
+    grids = "".join(sheet_html(items, title) if title == "Character sheet" else
+                    image_grid(items, title, p.get("labels") if items is p["gens"] else None)
+                    for items, title in order)
+    if p["row"] == "cast" or panel_row:  # the pictures first, then the ways to answer
+        parts += [grids, p["extra"]]
+    else:
+        parts += [p["extra"], grids] if p["extra"] else [grids]
     if p["source"] and (p["text"].strip() or Path(p["source"]).is_file()):
         body = p["text"].strip() or read(p["source"]).strip()
         parts.append(f'<details><summary>{esc(p["source"])}</summary><pre dir="auto">{esc(body[:5000])}</pre></details>')
@@ -807,6 +1671,9 @@ def main():
     pack = (briefs.get("defaults", {}) or {}).get("style_pack", "")
     m = re.search(r"(\d+)\s*chapters", story_md + state_text(sd))
     n_hint = int(m.group(1)) if m else 0
+    shape = re.search(r"^## Shape\s*\n(.*?)(?=^## |\Z)", story_md, re.S | re.M)
+    if shape:  # the Shape table has one row per chapter
+        n_hint = max(n_hint, len(re.findall(r"^\|\s*(?:ch)?\d+\s*\|", shape.group(1), re.M | re.I)))
 
     cast = cast_row(sd, briefs, pack)
     principals = [p["id"].split("-", 1)[1] for p in cast
@@ -820,7 +1687,7 @@ def main():
             "object": place_row(sd, briefs, "objects", "objects"),
             "style": style_row(sd, repo, briefs, principals, playground),
             "story": story_row(sd, slug, ch_ids, playground, [p["name"] for p in cast], pack),
-            "chapter": [] if playground else chapters, "play": play}
+            "chapter": [] if playground else chapters, "play": play, "lettering": lettering_row(sd, slug)}
     order = [r for r in ROWS if not (playground and r[0] == "chapter")]
     if playground or play:
         order.insert([r[0] for r in order].index("story") + 1, ("play", "Playground"))
@@ -831,25 +1698,41 @@ def main():
     labels = dict(ROWS + [("play", "Playground")])
 
     def section(k, label=None):
-        return (f'<section><h2>{label or labels[k]}</h2><div class="hint"><span>{esc(hint[k][0])}</span>{cmdbox(hint[k][1])}</div>'
+        return (f'<section><h2>{label or labels[k]}</h2>'
                 + (f'<div class="grid">{"".join(tile(p) for p in rows[k])}</div>' if rows[k] else '<p class="none">None yet</p>')
                 + "</section>")
 
-    panels = "" if playground else section("chapter")
+    panels = '<p id="reqbanner" class="reqbanner" role="status" hidden></p>'
+    if not playground:
+        for chp in chapters:
+            h, pcs = chapter_view(sd, chp)
+            rows[f"panels-{chp['id']}"] = pcs
+            panels += h
     if playground or play:
         panels += section("play")
-    tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground)
+    lang = story_page.story_lang(sd)
+    tl = {}  # tab names stay in English whatever the story's language
+    tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground, pick_buttons)
              + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
             ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
-            ("style", "Style", section("style")),
+            ("style", "Style", section("style") + lettering_section(rows["lettering"])),
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
-            ("produce", "Produce", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in))]
-    tabs = [t for t in tabs if t[2] is not None]
+            ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons, thumb)),
+            ("cost", "Cost", cost_tab(sd))]
+    tabs = [(k, tl.get(k, lbl), f'<p class="steplead">{esc(STEP.get(k, ""))}</p>{tab_tips(k, slug)}' + body)
+            for k, lbl, body in tabs if body is not None]
     ideas_html, ideas_css, ideas_js, n_ideas = ideas_section(sd, a.suggest)
     global DETAIL_PX
+    status_lines = []
+    for line in read(sd / "status.jsonl").splitlines()[-12:]:
+        try:
+            status_lines.append(json.loads(line))
+        except ValueError:
+            continue
+    status_json = json.dumps(status_lines, ensure_ascii=False).replace("<", "\\u003c")
     for DETAIL_PX in (760, 600, 460, 340):
-        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas)
+        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang, status_json, spent_line(slug))
         if len(page.encode("utf-8")) < PAGE_BUDGET:
             break
     if a.standalone:
@@ -863,27 +1746,46 @@ def main():
     finish(out, sd, rows, page)
 
 
-def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas):
+def spent_line(slug):
+    """The story's cost so far, small: "Spent so far: $1.44 (36 images)". Empty with no images yet."""
+    try:
+        import ledger
+        s = ledger.summarise(slug)
+    except Exception:
+        return ""
+    n = s.get("images") or 0
+    return f"Spent so far: ${s.get('documented_minimum_usd', 0):.2f} ({n} image{'s' if n != 1 else ''})" if n else ""
+
+
+def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en", status_json="[]", spent=""):
     nav = "".join(f'<button role="tab" data-tab="{k}" aria-selected="false">{lbl}</button>' for k, lbl, _ in tabs)
     nav += (f'<button role="tab" data-tab="notes" aria-selected="false">Notes'
             f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
-    panes = "".join(f'<div id="tab-{k}" role="tabpanel" hidden>{body}</div>' for k, _, body in tabs)
-    panes += f'<div id="tab-notes" role="tabpanel" hidden>{ideas_html}</div>'
+    d = ""  # the interface reads left to right; story text carries its own direction (dir="auto")
+    panes = "".join(f'<div id="tab-{k}" class="tabpanel" role="tabpanel"{d if k in ("story", "storyboard") else ""} hidden>{body}</div>' for k, _, body in tabs)
+    panes += (f'<div id="tab-notes" role="tabpanel" hidden><p class="steplead">{esc(STEP["notes"])}</p>'
+              f'{tab_tips("notes", "")}{ideas_html}</div>')
     details = "".join(detail(p) for ps in rows.values() for p in ps)
     return f"""<meta charset="utf-8">
 <title>{esc(title)} · Story Tool</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">
 <style>{CSS}{story_page.CSS}{ideas_css}</style>
-<!--body--><div class="wrap"><h1 dir="auto">{esc(title)}</h1>
-<nav class="tabs" role="tablist">{nav}</nav>
+<!--body--><div class="wrap"><div class="topbar"><span class="spent" id="spent"{"" if spent else " hidden"}>{esc(spent)}</span><span class="stamp" data-built="{time.strftime('%Y-%m-%dT%H:%M:%S%z')}">Updated {time.strftime('%d %b, %H:%M')}</span>
+</div>
+<div id="livebar" class="livebar" role="status" aria-live="polite" hidden><div class="now"></div><details class="log"><summary>What Kav did so far</summary><ol></ol></details></div>
+<h1 dir="auto">{esc(title)}</h1>
+<nav class="tabs" role="tablist"{d}>{nav}</nav>
 {panes}</div>
 <aside id="panel" hidden><div id="panel-body"></div></aside>
 <div id="lb" hidden role="dialog" aria-label="Image"><button class="x" aria-label="Close">×</button>
 <button class="nav prev" aria-label="Previous image">‹</button><img alt="" draggable="false"><button class="nav next" aria-label="Next image">›</button>
 <span class="count" aria-live="polite"></span><div class="t"></div></div>
 {details}
+<script id="statusdata" type="application/json">{status_json}</script>
 <script>{JS}</script>
+<script>{LIVE_JS}</script>
 <script>{ideas_js}</script>
+<script>{story_page.JS}</script>
 """
 
 

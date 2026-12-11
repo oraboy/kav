@@ -33,6 +33,6 @@ A pack you register lives in `styles/<pack>/` on your machine. Git ignores it, s
 
 ## Packs that ship with Kav
 
-None yet. A pack ships with Kav when its folder is in the repository, and the Story Tool then shows it as *built in*.
+**Kav's built-in looks** come from Pocket Kav's gallery and ship in `looks/` (two pictures, the medium line unchanged, a README naming who made it). Kav copies each one here only when this folder has no pack of that name, and never writes into a pack that is here: this folder is yours, and an update never changes it. The Story Tool shows those looks as *built in*.
 
 To propose one of yours for every Kav user, ask Kav (`/kav-style <pack> propose`). It opens a pull request with only the pack in it. The images must be your own work, or work you have the right to share. Kav's maintainer decides what ships.

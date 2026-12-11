@@ -26,7 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kav_env import REPO, resolve  # noqa: E402
 from kav_refs import set_story  # noqa: E402
 
-FONT_CANDIDATES = ["/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf",
+# Fonts with Hebrew and Arabic glyphs first: idea names are in the story's language, and
+# Helvetica drew Hebrew as empty boxes (Dec 2026).
+FONT_CANDIDATES = ["/System/Library/Fonts/Supplemental/Arial Unicode.ttf", "/Library/Fonts/Arial Unicode.ttf",
+                   "/System/Library/Fonts/Supplemental/Arial.ttf",
+                   "/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf",
                    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf",
                    "DejaVuSans.ttf", "Arial.ttf"]
 
@@ -84,11 +88,33 @@ def line_for(panel, k):
 
 def takes(panel, n, mode=None):
     """How many takes a panel gets: one on "run with it", two for a two-option panel by default."""
+    if mode == "run2":  # run with it, two options: Kav picks, the other stays as the alternative
+        return 2 if panel.get("line_b") else 1
     if mode == "run":
         return 1
     if "n" in panel:
         return int(panel["n"])
     return n if n is not None else 2
+
+
+def visual(text):
+    """Right-to-left runs in display order, for Pillow builds without text shaping (raqm)."""
+    import re as _re
+    if not _re.search(r"[\u0590-\u08FF]", text):
+        return text
+    try:
+        from PIL import features
+        if features.check("raqm"):
+            return text
+    except Exception:
+        pass
+    try:
+        from bidi.algorithm import get_display
+        return get_display(text)
+    except Exception:
+        # reverse each RTL run in place, and the run order within RTL stretches
+        parts = _re.split(r"(\s*[·:]\s*)", text)
+        return "".join(x[::-1] if _re.search(r"[\u0590-\u08FF]", x) else x for x in parts)
 
 
 def load_font(size):
@@ -160,9 +186,10 @@ def contact_sheet(out_dir, panels, n, name, mode=None):
     big = load_font(38)
     y = pad
     for p in panels:
-        head = (f"A: {p.get('idea_a') or p['line'][:50]}  ·  B: {p.get('idea_b') or p['line_b'][:50]}"
-                if p.get("line_b") and mode != "run" else p["line"][:110])
-        d.text((pad, y), f"{p['id']} · {p.get('ar', '9:16')} · {head}", fill=(240, 235, 220), font=font)
+        line = p.get("line") or p.get("idea_a") or ("picked earlier" if p.get("picked") else "")
+        head = (f"A: {p.get('idea_a') or line[:50]}  ·  B: {p.get('idea_b') or p['line_b'][:50]}"
+                if p.get("line_b") and mode != "run" else line[:110])
+        d.text((pad, y), visual(f"{p['id']} · {p.get('ar', '9:16')} · {head}"), fill=(240, 235, 220), font=font)
         y += 32
         x = pad
         for k in range(1, cols + 1):
@@ -189,6 +216,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("batch", help="path to the batch JSON")
     ap.add_argument("--sheet-only", action="store_true", help="rebuild the contact sheet, no generation")
+    ap.add_argument("--only", help="comma list of panel ids to draw from this batch (one at a time on a run: "
+                                   "draw each, show it, refresh the Story Tool, then the next)")
     ap.add_argument("--preflight", action="store_true",
                     help="resolve the first panel and stop: shows the style, the references and "
                          "the medium line that would be sent, without generating anything")
@@ -200,9 +229,11 @@ def main():
     lane = spec.get("lane", "seedream")
     n = int(spec["n"]) if "n" in spec else None
     mode = spec.get("mode")
+    if mode == "run" and int(spec.get("takes", 1)) == 2:
+        mode = "run2"
     out_dir = REPO / "stories" / story / "chapters" / chapter / "panels" / "candidates"
     out_dir.mkdir(parents=True, exist_ok=True)
-    only = set(spec.get("only", []))
+    only = set(spec.get("only", [])) | ({x.strip() for x in a.only.split(",") if x.strip()} if a.only else set())
     if only:
         panels = [p for p in spec["panels"] if p["id"] in only]
     else:

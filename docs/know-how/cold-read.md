@@ -1,6 +1,6 @@
 # Cold reads — what the reader actually gets
 
-`story-craft.md` Check 6 already says a chapter must be legible to someone opening it cold. Nothing enforced it, because every agent that writes a scene can see `story.md`, the chapter card and the brief. **A writer who can see the brief writes for a reader who can see the brief.** The reader can't. They get panels and balloons, in order, and nothing else.
+`story-craft.md` already asks that a chapter be legible to someone opening it cold. Nothing enforced it, because every agent that writes a scene can see `story.md`, the chapter card and the brief. **A writer who can see the brief writes for a reader who can see the brief.** The reader can't. They get panels and balloons, in order, and nothing else.
 
 This is not a style failure and it does not look like one, and the author's own guess at where it bites is unreliable. On *Last Light* the author and a reviewer both pointed at *"Finish it."* as the opaque line; two cold readers read straight through it. What actually cost both readers was something nobody had flagged: **they couldn't tell who the family were.** The mother is named once, in chapter 5; the father's name never appears on the page at all. Both readers invented a sister who doesn't exist. Every agent that wrote those pages knew the cast from the brief, so none of them could see that the page never said it.
 
@@ -44,7 +44,7 @@ The last two rows are the same ledger state and opposite verdicts, so the ledger
 
 **Paid means on the page.** A panel, a line, a flashback the reader can read with no other document open. The blurb is not payment. The chapter card is not payment. "It's clear from context" is not payment — if it were, the cold read would have got it.
 
-Seeded when the story review is accepted on `/kav-story` (every name and pre-story fact the story depends on, all rows OPEN), then filled chapter by chapter. Every storyboard's cold read updates it. A chapter never locks with an OPEN row the author hasn't seen.
+Seeded right after the story review on `/kav-story` (every name and pre-story fact the story depends on, all rows OPEN), then filled chapter by chapter. Every storyboard's cold read updates it. A chapter never locks with an OPEN row the author hasn't seen.
 
 ---
 
@@ -55,14 +55,14 @@ Seeded when the story review is accepted on `/kav-story` (every name and pre-sto
 **The reader gets exactly what a reader of the published book gets, and nothing else:**
 - **The book's title and each chapter's title, as text in the prompt.** They are on every reader's title screens, and the assembled page images don't include them. The story slug in the file paths is reader-facing too; say what it gave away, don't hide it.
 - After images and lettering: the **assembled pages**, `chapters/chNN/pages/pNN.png`, in order. That is what the comic reader shows, with reading order already laid out. Fall back to `panels/pNN-panelK.png` only for a chapter not yet assembled.
-- Before images exist: the scene list's per-scene description and its exact proposed text, and nothing from the writer's notes.
+- Before images exist: the storyboard's chapter intention and obstacle, then each scene's exact caption and its *what we see*, in order, with the link words; nothing from the writer's notes, hinges or review.
 - Every earlier chapter's pages, when the read covers more than one chapter.
 
 **Must not read:** `story.md`, `storyboard/`, `package/brief.md`, the index-page logline or trailer copy, `reader-ledger.md`, `story-state.md`, the writer's notes in `plan.md`, or this conversation. The logline is excluded on purpose even though a reader arriving through the index sees it: the book has to stand without its blurb, and a read that includes it can't tell you whether it does.
 
 **Check that isolation held, with a canary.** Before reading the results, pick one fact that is in the brief and *not* on the page — a name the page never says, a relationship only the pitch states — and see whether the reader knows it. On *Last Light* both readers called the father "never named" and couldn't place the mother, while the brief names both: isolation held. A reader who knows the canary has seen something it shouldn't; discard the read and say so.
 
-**Run it in a fresh context.** Claude Code: the Agent tool with an explicit allow-list of paths. Codex and others: a sub-agent where the tool has one. Where none exists, say so plainly to the author in one line, then do the next best thing — read the panels in order and answer before consulting anything else. A self-administered cold read is weaker evidence. Never present it as equivalent.
+**Run it in a fresh context.** Claude Code: the Agent tool with an explicit allow-list of paths. Codex and others: a sub-agent where the tool has one. Where none exists, do the next best thing, and mark it as a self-read where the read's result is shown (on the story page, in the Kav review's Notes; on Panels, in the cold-read line) — read the panels in order and answer before consulting anything else. A self-administered cold read is weaker evidence. Never present it as equivalent.
 
 **Output, verbatim shape:**
 
@@ -129,15 +129,15 @@ A good story leaves the reader asking for a long time. It does not leave them **
 
 **Diff in order of weight, not in page order.** Check first the things the storyboard says it may not lose: **each chapter's turn on the fortune curve**, then the **key story events**, then the contested object and its price, and only then the individual beats. On *Last Light* the curve's low point — David's signal vanishing, the "loses it" of Boy Meets Girl — was absent from both reconstructions, and neither reader noticed, because nobody misses a turn they never saw. That's the one to put first in front of the author, however quiet it is.
 
-**Some questions trace to the pitch, not the page.** When both readers carry a question that `story.md` itself can't answer consistently, the bug is in the pitch. *Last Light*'s pitch says David "steps ashore at fourteen, carrying only one night" — both readers asked why he sounds younger yet looks the same age, and the pitch has no answer to give them. No lettering pass fixes that; it goes to `/kav-kickoff` PITCH (§6).
+**Some questions trace to the pitch, not the page.** When both readers carry a question that `story.md` itself can't answer consistently, the bug is in the pitch. *Last Light*'s pitch says David "steps ashore at fourteen, carrying only one night" — both readers asked why he sounds younger yet looks the same age, and the pitch has no answer to give them. No lettering pass fixes that; it goes back to the story review (`/kav-story`), as an issue with two fixes.
 
 ### Declared confusion
 
-A story may deliberately keep the reader in the dark about a named subject, including at rung 3. That is a legitimate and sometimes excellent choice, and it is **a `story.md` decision, not a per-chapter excuse.** Declared in CONCEPT beside the telling register and the POV rules:
+A story may deliberately keep the reader in the dark about a named subject, including at rung 3. That is a legitimate and sometimes excellent choice, and it is **a `story.md` decision, not a per-chapter excuse.** Declared in `story.md` under Summary → **Declared unknowns** (a dismissed review issue counts as declared too):
 
 > **Declared unknowns:** the reader never learns why the two owners stopped speaking (Part 1). Rung 1 by design — the dog narrating cannot know, so neither can the reader.
 
-Once declared, cold reads stop reporting it. Undeclared, a rung-3 question is raised every time, however confident anyone is that it was intentional. The difference between a withhold and an oversight is whether it was written down before the chapter was drawn.
+Once declared or dismissed, cold reads stop reporting it. Undeclared, a rung-3 question is raised every time, however confident anyone is that it was intentional. The difference between a withhold and an oversight is whether it was written down before the chapter was drawn.
 
 ### When it is a bug, it is one of
 
@@ -162,9 +162,9 @@ Once declared, cold reads stop reporting it. Undeclared, a rung-3 question is ra
 
 **Therefore/but is sharp and narrow.** It catches a chapter that repeats a loop or drifts, and it will happily pass a chapter whose causality is perfect and whose nouns mean nothing to the reader. Run it alongside the antecedent check, never instead of it.
 
-### Findings become review issues, with two fixes
+### Findings become review issues, fixed by Kav and listed
 
-The readers report; they never fix. After you have classified what came back (§3), each finding the author needs to see becomes a **review issue** in the same format as the story review (`docs/know-how/story-craft.md`, *The shape of a review*): one line on what the reader didn't get and where, then **Fix A** (the smallest change) and **Fix B** (another way). Tag the lens as `cold read` and name the goal from the table above. The author picks, edits or dismisses, exactly as on the Story tab, and a picked fix is then made as one pass with one goal.
+The readers report; they never fix. After you have classified what came back (§3), each finding the author needs to see becomes a **review issue** in the same format as the story review (`docs/know-how/story-craft.md`, *The shape of a review*): one line on what the reader didn't get and where, then **Fix A** (the smallest change) and **Fix B** (another way). Tag the lens as `cold read` and name the goal from the table above. Kav applies the fix it chooses, as one pass with one goal, and lists it to the author, exactly as on the Story tab; the author can undo it or ask for the other fix. On Panels, a fix that costs images is the exception: ask first (`/kav-panels`).
 
 Which findings become issues: every **rung 4** finding; every **rung 3** finding still open; any **both-reader** finding that cost the reader the page. Rungs 1–2 and one-reader findings are reported in a line as what's pulling the reader forward, not as issues. Never turn a deliberate withhold into an issue.
 

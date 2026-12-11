@@ -1,6 +1,6 @@
 # Instagram: posting and reading the numbers
 
-Kav posts lettered panels to the author's own Instagram account and reads back how each post did. Both go through `tools/instagram.py`, which talks to the Instagram API with Instagram Login (`graph.instagram.com`). The commands are `/kav-post` and `/kav-readers`.
+Kav posts lettered panels to the author's own Instagram account and reads back how each post did. Both go through `tools/instagram.py`, which talks to the Instagram API with Instagram Login (`graph.instagram.com`). The commands are `/kav-produce post` and `/kav-produce numbers`.
 
 ## 1 · What it needs
 

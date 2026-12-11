@@ -2,23 +2,45 @@
 
 Kav's version is in `VERSION`, and `/kav-start` prints it. Tell us which version you were on when something goes wrong — it's the fastest way to work out what happened.
 
-## Unreleased
+## 2.0.0
 
-**Kav 2.0, in progress (the `v2` branch).** The author brings the story; Kav reviews it, breaks it down and draws it. Foundation so far:
+**Kav 2.0.** The author brings the story; Kav reviews it, breaks it down and draws it, as an apprentice: it does the technical work, gives honest feedback, keeps things consistent and offers options.
+
+**Coming from 1.x.** Eight commands now, one per tab of the story page, plus notes and updates: `/kav-start`, `/kav-story`, `/kav-style`, `/kav-cast`, `/kav-panels`, `/kav-produce`, `/kav-note`, `/kav-update`. The old names still work in plain words, and Kav says the new one:
+
+| 1.x | 2.0 |
+|---|---|
+| `/kav-kickoff` | `/kav-story` |
+| `/kav-chapter`, `/kav-panel`, `/kav-review`, `/kav-coldread` | `/kav-panels` |
+| `/kav-character`, `/kav-location`, `/kav-object` | `/kav-cast` |
+| `/kav-visual-style-lock` | `/kav-style` |
+| `/kav-publish`, `/kav-trailer`, `/kav-post`, `/kav-readers` | `/kav-produce readers`, `trailer`, `post`, `numbers` |
+| `/kav-view`, `/kav-report` | `/kav-start view`, `/kav-start report` |
+
+Stories started in 1.x still open, but Kav 2.0 doesn't migrate them: character DNA is ignored, and a 1.x chapter card shows with no scenes until it is storyboarded again. Start new work with `/kav-story`. In Codex, run `/kav-update` so the retired prompts are removed.
+
+What changed:
 - **The apprentice.** Kav does the technical work, gives honest feedback, keeps things consistent and offers options. It takes no credit and no longer calls itself a co-writer.
 - **Story > Chapter > Scene > Panel** (`docs/craft/story-hierarchy.md`): the fortune curve at story level with chapters as points on it, intention and obstacle for the story and each chapter, three ways to start (full story, outline then chapter 1, chapter 1 only), a playground and a "write me a story" side door.
 - **The process follows the story page's tabs:** Story, Storyboard, Style, Cast & Places, Panels, Produce, plus Notes (`docs/process.md`).
 - **No more character DNA.** A character card is a 1–2 line summary, a look, wardrobe, hard traits and references. `docs/craft/cast-dna.md` is gone; old DNA sections in existing stories are ignored.
-- **`/kav-story` replaces `/kav-kickoff`.** The author brings the story (full, outline then chapter 1, or chapter 1 only); Kav saves it untouched as `source-story.md`, reads it back into `story.md`, and reviews it with Sorkin, Vonnegut and South Park lenses. Every issue comes with two fixes; nothing changes until the author picks. Then one storyboard per chapter: scenes with therefore/but/then/cut links and hinges, added scenes flagged, panel splits explained only when a scene gets more than one panel, a cold read before the author sees it, and "Run with it". Side doors: a playground, and "write me a story" reviewed by a fresh reader.
+- **`/kav-story` replaces `/kav-kickoff`.** The author brings the story (full, outline then chapter 1, or chapter 1 only); Kav saves it untouched as `source-story.md`, reads it back into `story.md`, and reviews it with Sorkin, Vonnegut and South Park lenses. Kav tightens it and lists every change (see below). Then one storyboard per chapter: scenes with therefore/but/then/cut links and hinges, added scenes flagged, panel splits explained only when a scene gets more than one panel, a cold read before the author sees it, and "Run with it". Side doors: a playground, and "write me a story" reviewed by a fresh reader.
 - **`story-state.md`** replaces `kickoff-state.md` and `chapter-state.md` for new stories (tools still read the old files). `/kav-chapter` now draws from the approved storyboard instead of writing its own outline.
-- **Cold-read findings become review issues** with two fixes each.
+- **Cold-read findings become review issues**, fixed by Kav and listed.
 - **`/kav-panels` — two options per panel.** Before drawing, every panel gets option A (the plain reading) and option B (a bolder one that differs in at least three of: whose panel, what's in frame, distance, point of view, instant, light), each with a short name in the story's language. The author tweaks, then both are drawn. Batches carry `line_b`, `idea_a`, `idea_b`; `tools/panel_batch.py` draws A from `line` and B from `line_b`, and `"mode": "run"` draws one take per panel for **Run with it**. The review page shows both ideas above the pictures. `/kav-panels` replaces `/kav-chapter`, `/kav-panel`, `/kav-review` and `/kav-coldread` (the cold-read loop and the picking procedure move to `docs/know-how/cold-read-run.md` and `docs/know-how/picking.md`).
 - **`/kav-cast`** replaces `/kav-character`, `/kav-location` and `/kav-object`. **`/kav-style`** absorbs `/kav-visual-style-lock`, and the lock is now two stages: lettered samples, then production reference shots.
 - **The Story Tool is the story page, one tab per part of the work:** Story (summary, the fortune curve with a dot per chapter, I/O, Kav's review with both fixes per issue), Storyboard (scenes, links, hinges, panel splits), Style, Cast & Places, Panels, Produce (brief, readers, trailer, Instagram) and Notes (was Ideas). Every command opens the page on its tab with `#story`, `#storyboard`, `#style`, `#cast`, `#panels`, `#produce` or `#notes`; `#ideas` and `#overview` still work. A playground has no Storyboard or Produce tab. New `tools/story_page.py`.
+- **`/kav-produce`** is the Produce tab: readers and the brief, closing the book, the trailer, posting to Instagram and reading how the posts did, in one command (`readers`, `brief`, `trailer`, `post`, `numbers`).
+- **`/kav-start view` and `/kav-start report`** replace `/kav-view` and `/kav-report`.
+- **Pocket Kav's looks are the defaults.** The Style step brings in every look from Pocket Kav's gallery (pictures and descriptions unchanged, free), beside "Use my own style".
+- **Aligned with Pocket Kav's examples.** One panel per scene; the protagonist's thought on its own line; key lines quoted word for word; the intention says why it matters, the obstacle never gives away the ending; checks link to the idea behind them; the fortune curve reads right to left on Hebrew stories.
+- **Kav makes the review calls.** After the first user test: the story review is short (the story, the curve, what Kav changed), Kav applies its own fix for each issue and lists it, and goes straight on to the chapter 1 storyboard. "Undo R002" puts Kav's first version back, "other option for R002" shows the second fix. Kav edits only its own read-out; the author's text is never changed and shows folded under the storyboard. Board cold-read fixes work the same way; on Panels, a fix that costs images still waits for the author.
+- **`tools/new_story.py`** sets up a new story's folder in one step.
+- **The Story Tool declares its saved data** right after the first publish, so the notes box works without a separate step from the author.
 
 **Instagram, both ways** (`tools/instagram.py`, `docs/know-how/instagram.md`).
-- **`/kav-post`** posts a single panel or a carousel of up to 10 to the author's own account, with a drafted caption, mentions, optional photo tags and a configurable Kav credit.
-- **`/kav-readers`** reads likes, comments, views, reach, saves and shares for recorded posts.
+- **`/kav-produce post`** (was `/kav-post`) posts a single panel or a carousel of up to 10 to the author's own account, with a drafted caption, mentions, optional photo tags and a configurable Kav credit.
+- **`/kav-produce numbers`** (was `/kav-readers`) reads likes, comments, views, reach, saves and shares for recorded posts.
 - The setup guide covers professional accounts, the Meta app, token renewal and safe account matching.
 
 ## 1.0.0-rc2 — 2026-10-08

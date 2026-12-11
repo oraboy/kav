@@ -27,17 +27,29 @@ FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
 RTL_LANGS = {"he", "ar", "fa", "ur", "yi"}
 
 
+CH_WORD = {"he": "פרק", "ar": "الفصل", "fa": "فصل", "en": "Chapter", "fr": "Chapitre", "es": "Capítulo", "de": "Kapitel"}
+STAY = {"he": "המשך יבוא: פרק {n}", "en": "Stay tuned for chapter {n}"}
+
+
 def chapter_title(story, ch, label=""):
+    """The chapter's own name, from the storyboard heading, without any "Ch 01 —" in front
+    (the label is shown on its own line, in the book's language, so an English "Ch01" never sits
+    inside a Hebrew title)."""
     card = REPO / "stories" / story / "storyboard" / f"{ch}.md"
     if card.exists():
         lines = card.read_text(encoding="utf-8").splitlines()
         m = re.match(r"#\s*(.+)", lines[0]) if lines else None
         if m:
-            t = m.group(1).strip()
-            if label:
-                t = re.sub(r"^Ch(?:apter)?\s*0?", label + " ", t).strip()
-            return t
+            t = re.sub(r"^(?:Ch(?:apter)?|פרק)\s*\d+\s*[—–:·.-]?\s*", "", m.group(1).strip(), flags=re.I).strip()
+            return t or ch
     return ch
+
+
+def chapter_plan(story):
+    """single or series (story_page.chapter_plan: the **Chapters:** line, else the start style);
+    series when only the author could say."""
+    import story_page
+    return story_page.chapter_plan(REPO / "stories" / story) or "series"
 
 
 def page_files(pages_dir):
@@ -60,7 +72,10 @@ def main():
     ap.add_argument("--home-url", default="", help="link back to the story's trailer or home page")
     ap.add_argument("--home-label", default="Home")
     ap.add_argument("--chapter-label", default="",
-                    help="word replacing a leading 'Ch'/'Chapter' in storyboard headings")
+                    help="the word for 'Chapter' (default: in the book's language)")
+    ap.add_argument("--plan", choices=["single", "series"],
+                    help="single: one-chapter story, no chapter labels; series: chapter 1 of more, ends on "
+                         "'stay tuned' (default: story-state.md **Chapters:**)")
     ap.add_argument("--end-mark", default="", help="small line (e.g. an emoji) above the final slide text")
     ap.add_argument("--dir", choices=["rtl", "ltr"], help="text direction (default from story.json)")
     ap.add_argument("--footer", default="")
@@ -73,6 +88,12 @@ def main():
     meta = story_meta(a.story)
     brand = a.brand if a.brand is not None else meta.get("title", "")
     direction = a.dir or meta.get("dir") or ("rtl" if meta.get("lang") in RTL_LANGS else "ltr")
+    lang = meta.get("lang", "en")
+    plan = a.plan or chapter_plan(a.story)
+    word = a.chapter_label or CH_WORD.get(lang, "Chapter")
+    if plan == "series" and not a.next and not a.next_story_url:
+        last = max(int(re.sub(r"\D", "", c) or 0) for c in a.chapters)
+        a.next = STAY.get(lang, STAY["en"]).format(n=last + 1)
     out = Path(a.out) if Path(a.out).is_absolute() else REPO / a.out
     out.mkdir(parents=True, exist_ok=True)
 
@@ -94,13 +115,17 @@ def main():
         pages_dir = REPO / "stories" / a.story / "chapters" / ch / "pages"
         if not pages_dir.is_dir():
             sys.exit(f"No pages for {ch}: run assemble.py first ({pages_dir})")
-        title = chapter_title(a.story, ch, a.chapter_label)
-        classic_parts.append(f'<h2 class="chead">{H.escape(title)}</h2>')
+        title = chapter_title(a.story, ch)
+        num = int(re.sub(r"\D", "", ch) or 0)
+        label = f'<p class="chlabel" dir="auto">{H.escape(word)} {num}</p>' if plan == "series" else ""
+        if plan == "series":
+            classic_parts.append(f'<div class="chead">{label}'
+                                 + (f'<h2 dir="auto">{H.escape(title)}</h2>' if title != a.title else "") + '</div>')
         for p in page_files(pages_dir):
             classic_parts.append(f'<img class="page" src="{jpeg_data_uri(p, a.page_px, 80)}" alt="">')
         slides.append(f'''
-<section class="slide divider"><div class="txt center"><p class="brand">{H.escape(brand)}</p>
-<h2>{H.escape(title)}</h2>{home}</div></section>''')
+<section class="slide divider"><div class="txt center"><p class="brand" dir="auto">{H.escape(brand)}</p>
+{label}{f'<h2 dir="auto">{H.escape(title)}</h2>' if title != brand else ""}{home}</div></section>''')
         for c in sorted((pages_dir / "carousel").glob("*.jpg")):
             slides.append(f'<section class="slide"><div class="frame">'
                           f'<img src="{jpeg_data_uri(c, a.slide_px, a.slide_q)}" alt=""></div>'
@@ -123,8 +148,10 @@ body{{margin:0;background:var(--ink);color:var(--cream);
 header{{text-align:center;padding:44px 20px 10px}}
 h1{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(56px,10vw,96px);
    line-height:.9;margin:0}}
-.chead{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(34px,6vw,52px);
-       text-align:center;color:var(--accent);margin:52px 0 6px}}
+.chead{{text-align:center;margin:52px 0 6px}}
+.chead h2{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(34px,6vw,52px);color:var(--accent);margin:0}}
+.chlabel{{font-size:15px;letter-spacing:.08em;color:var(--sand);margin:0 0 6px}}
+.endcard{{text-align:center;font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(34px,7vw,60px);color:var(--accent);margin:40px 0 0}}
 .pages{{max-width:1100px;margin:0 auto;padding:10px 12px 80px;display:flex;
        flex-direction:column;gap:26px}}
 .page{{width:100%;height:auto;display:block;border-radius:6px;
@@ -136,8 +163,8 @@ h1{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(56px,10vw
         color:var(--ink);font-size:17px;font-weight:700;text-decoration:none}}
 footer{{text-align:center;color:var(--sand);font-size:13px;padding:0 0 50px}}
 </style>
-<header><h1>{H.escape(a.title)}</h1>{home}</header>
-<div class="pages">{''.join(classic_parts)}{onward_classic}<div class="onwrap">{home}</div></div>
+<header><h1 dir="auto">{H.escape(a.title)}</h1>{home}</header>
+<div class="pages">{''.join(classic_parts)}{f'<p class="endcard" dir="auto">{H.escape(a.next)}</p>' if a.next else ""}{onward_classic}<div class="onwrap">{home}</div></div>
 <footer>{H.escape(footer)}</footer>
 '''
     (out / "reader-comic.html").write_text(classic, encoding="utf-8")
@@ -177,7 +204,9 @@ h2{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(30px,6.4v
 .brand{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(22px,4.4vw,40px);
        line-height:1;margin:0 0 10px;color:var(--accent);white-space:nowrap;letter-spacing:.01em}}
 .divider{{background:var(--ink)}}
+.chlabel{{font-size:17px;letter-spacing:.08em;color:var(--sand);margin:0 0 8px}}
 .paw{{font-size:60px;margin:0 0 8px}}
+.opener .sub{{font-family:'Karantina',sans-serif;font-weight:700;font-size:clamp(34px,8vw,64px);line-height:1;color:var(--accent);max-width:none}}
 .sub{{font-size:17px;line-height:1.65;color:var(--sand);margin:0;max-width:34ch;min-height:1em}}
 .slide:not(.opener):not(.divider) .sub{{position:absolute;bottom:56px}}
 .dots{{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;display:flex;

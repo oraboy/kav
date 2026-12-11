@@ -14,19 +14,19 @@ slug: <slug> · start: <full story | outline then chapter 1 | chapter 1 only | p
 
 ## Progress
 *(docs/know-how/progress.md — read first, written last)*
-Tab: <Story | Storyboard | Style | Cast & Places | Panels | Produce> · <where inside it, e.g. "Panels · ch02 · picks">
+Tab: <Story | Storyboard | Style | Cast & Places | Panels | Production | Cost> · <where inside it, e.g. "Panels · ch02 · picks">
 Chapters: <ch01 published · ch02 picks · ch03 storyboard approved · ch04–06 not written yet>
 Next gate: <the decision the author owes>
 
 ## Tabs
 | Tab | Status | Notes / open questions |
 |---|---|---|
-| Story | empty · reading · in review · accepted <date> · stale | <n> issues open |
+| Story | empty · reading · reviewed <date> · stale | <n> changes made, <n> undone |
 | Storyboard | see Chapters | |
 | Style | empty · samples · locked <date> · stale | |
 | Cast & Places | <n> of <m> characters ready · <n> places | |
 | Panels | see Chapters | |
-| Produce | <brief published · trailer · readers ch01–02> | |
+| Production | <brief published · trailer · readers ch01–02> | |
 
 ## Chapters
 | Ch | Storyboard | Cold read · scenes | Panels | Lettering | Cold read · pages | Pages + readers | Run with it | Stale — why |
@@ -73,7 +73,7 @@ Next gate: <the decision the author owes>
 
 ## source-story.md
 
-The author's text, exactly as given: pasted, uploaded or typed. **Never edited by Kav.** When the author picks a fix, the change is made here by the author's choice and logged in `story.md` under the issue. An outline and the chapters written later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
+The author's text, exactly as given: pasted, uploaded or typed. **Kav never changes it.** Kav's edits go into its own read-out (the intention and obstacle, the curve, the storyboard's captions, links and scenes), never into this file; the Storyboard tab shows it folded at the bottom as "The original story". Only the author changes it, by writing a new version. A story pasted whole is saved as given. An outline and chapters that arrive later are appended as the author gives them, each under a heading (`## Outline`, `## Chapter 1`, …). A "write me a story" draft is saved here too, marked `*Drafted by Kav from the author's lines on <date>; edited by the author.*`
 
 ---
 
@@ -87,6 +87,7 @@ One template for every character, main or background. The summary is for the aut
 
 **Who they are:** <1–2 lines, in the story's language: who this person is in the story. The author's own words where they gave them, verbatim>
 **Role:** <main | recurring | background>
+**Prompt (from the read):** <English, 1–2 sentences on what the eye sees, written by Kav from the story; used for the first round when there is no photo>
 **Look (ref canon):** <1–2 sentences on what the images show> · reference set: `cast/<name>/` <or: images still to come — needed before Panels>
 **Hard traits:** <the few things that carry identity and must never drift — eye colour, a scar, an ear shape, **apparent age in years**. Mirrored in briefs.json, and fixed across the whole approved set when one changes. At least one must survive a costume change: a signature garment is not an identity>
 **Named on the page as:** <what the reader will call them — a name, or a role like "Mom" — and the scene that first says it>
@@ -103,6 +104,7 @@ Same `<name>` as the photo folder `locations/<name>/` and the `briefs.json` entr
 
 ```markdown
 # <Location name>
+**Prompt (from the read):** <English; what the place looks like, no people in it>
 **What it is:** · **Whose turf:** <every location has an owner; power tilts toward them there>
 **Dramatic affordances:** <what scenes it stages well — chance encounter / private confession / public collision / the defining event>
 **Visual notes:** <light, texture, best time of day; generation guidance>
@@ -126,53 +128,94 @@ Same `<name>` as the photo folder `locations/<name>/` and the `briefs.json` entr
 
 ## story.md (the Story tab)
 
+Everything Kav writes here is in the **story's language** (a Hebrew story gets Hebrew intention, obstacle, beats, review lines), except the field labels.
+
 ```markdown
 # <Story name> (<slug>)
-**Start:** <full story | outline then chapter 1 | chapter 1 only> · **Drafted by:** <the author | Kav, from the author's lines (side door)>
-**Status:** <reading | in review | accepted <date>>
+**Start:** <full story | outline then chapter 1 | chapter 1 only> · **Language:** <he | en | …> · **Drafted by:** <the author | Kav, from the author's lines (side door)>
+**Status:** <reading | reviewed <date>>
+**Interim:** <only when the story is not all written yet (chapter 1 only, or an outline): one line in the story's language, e.g. "So far we only have chapter 1, so the full scope of the story isn't known. Take this as an interim read.">
 
-## Summary
-**Pitch line:** <one sentence>
-**Synopsis:** <a paragraph, from the author's text>
-**Main character:** <name — who they are, one line>
-**Format:** <chapters × pages · panel format · story language · telling register · POV rules>
-**World & era:** <where/when · the clock>
-**Declared unknowns:** <what the reader is deliberately never told, and whose understanding is missing: shared with the main character (free), or withheld about them (expensive, only on purpose). Undeclared, a cold read raises it every time.>
+## Story
+**Protagonist:** <the name, as the story spells it>
+**Intention:** <one back-cover sentence: the protagonist, the want underneath, why it matters to them and what is lost if they fail, taken from the author's text>
+**Obstacle:** <"The obstacle is: …" (Hebrew: "המכשול הוא: …"), what blocks it and how as the story opens, ≤20 words; never the ending's lesson>
+**Declared unknowns:** <optional: what the reader is deliberately never told>
 
-## Shape
-The story uses <Man in a Hole | Boy Meets Girl | Cinderella | From Bad to Worse | no named shape> as its fortune curve. Down: <event>. Up: <event>.
-**Bigger curve:** <none — this story is the whole arc | this story is <the fall> of a larger <Man in a Hole> | don't know yet>
+## Curve
+**Shape:** <Man in a Hole | Boy Meets Girl | Cinderella | From Bad to Worse | none> — <one sentence: "Down: …. Up: …." or what is missing>
+**Bigger curve:** <optional: none · this story is the fall of a larger Man in a Hole · don't know yet>
 
-| Ch | Point (0–100) | The turn, in a line |
+| Point | Fortune | Beat |
 |---|---|---|
-| 01 | <score> | <what happens to the main character's fortune, and why> |
+| S1 | <0–100> | <≤8 words: what happens to the protagonist's fortune here> |
 
-## I/O
-**Intention:** <one back-cover sentence: the main character and the want underneath>
-**Obstacle:** The obstacle is: <what blocks it and how, ≤20 words>
-**Strands:** <ensembles only: other characters' intention | obstacle | curve; braid mechanisms the story uses>
+(A story with one chapter, or only chapter 1 so far, plots its **scenes** (S1, S2, …). A story with several chapters plots one point per **chapter** (ch01, ch02, …).)
 
 ## Chapters
 | Ch | Title | In a line | Written by the author? |
 |---|---|---|---|
 | 01 | <title> | <one line> | yes · outline only · not yet |
 
-## Review
-### What holds
-- <specific, 2–4 lines>
+## Kav review
+### Checks
+- ✓ io: <a check that passes, in one line: "The protagonist's intention and obstacle are clear and dramatic">
+- ✓ flow: <"Good scene flow: scenes follow with therefore or but">
+- ✓ moment: <"Each scene is one moment one picture can show">
+- ✓ captions: <"The captions alone tell the story">
+- ✓ curve: <"The curve follows Man in a Hole">
+(The key before the colon stays in English; the page drops it and adds the video behind io, flow and curve. Leave out a check that fails: it goes under Notes.)
 
-### Issues
-#### R001 · <Sorkin | Vonnegut | South Park | cold read> · <the issue in a line>   `[open | fixed: A | fixed: B | fixed: edited | dismissed] <date>`
-<one or two sentences, pointing at the place in the author's text>
-- **Fix A:** <the smallest change that solves it>
-- **Fix B:** <a different way to solve it>
+### Edits I made
+#### R001 · <ch01 · S3 | story> · <what I changed, in one line>   `[applied: A | applied: B | edited | undone] <date>`
+<why, one sentence>
+- **Fix A:** <the change that was made>
+- **Fix B:** <the other way, shown only on request>
+
+### Notes
+- <a warning Kav did not fix, one line, with where it is>
+```
+
+Every finding lives here, the story's and every chapter's (the storyboard's own cold read included), so the author reads one review in one place.
+
+---
+
+## storyboard/chNN.md (the chapter's storyboard)
+
+In the story's language, except the field labels.
+
+```markdown
+# Ch <NN> — <title>
+**Status:** <draft | approved <date> | stale> · **Run with it:** <no | yes <date>>
+**Intention:** <the protagonist's want in this chapter; for a one-chapter story, the story's own>
+**Obstacle:** <"The obstacle is: …", what blocks it in this chapter>
+
+## Scenes
+
+### S1 · <short title>
+**Caption:** <the narrator line lettered on the scene, 1–2 short sentences; read in order, the captions alone tell the story. Quote a character's key line word for word from the author's text>
+**Thought:** <optional: the protagonist's thought or realisation, a full sentence on its own line ("והוא חושב ש…")>
+**What we see:** <the instant one picture shows: place, who is there, what each does, expression>
+**Panels:** 1
+
+### S2 · <short title>
+**Link:** <therefore | but | then | cut>
+**Hinge:** <therefore/but only: the exact words of S1's caption this follows from or goes against>
+**Caption:** …
+**What we see:** <the instant>
+**Panels:** 1
+**Added:** <only for a scene not in the author's text: the gap it closes>
+
+## Guns
+| Planted here | Pays off (ch) | · | Paid off here | Planted (ch) |
+|---|---|---|---|---|
 ```
 
 ---
 
 ## reader-ledger.md
 
-What the reader has actually been told, and where. Seeded when the story review is accepted (every name and pre-story fact the story leans on, all rows OPEN), filled chapter by chapter, checked by every cold read. Rules: `docs/know-how/cold-read.md`.
+What the reader has actually been told, and where. Seeded right after the story review (every name and pre-story fact the story leans on, all rows OPEN), filled chapter by chapter, checked by every cold read. Rules: `docs/know-how/cold-read.md`.
 
 **OPEN is a neutral state, not a defect.** The ledger is a composition tool: one table showing what the reader is carrying unresolved. A book with no OPEN rows has no questions in it. Only a cold read can say whether a given gap is pulling the reader forward or pushing them out.
 
@@ -205,41 +248,6 @@ updated: <date>
 ## Deliberate withholds
 *Gaps the author has decided to keep, plus gaps a cold reader carried forward without turning back. Not bugs; cold reads stop reporting them. A rung-3 withhold must also be in `story.md` **Declared unknowns** — otherwise it gets raised every read, however obviously intentional it seems.*
 - <fact> — withheld until <chNN | Part 2 | never>, decided <date>
-```
-
----
-
-## storyboard/chNN.md (the chapter's storyboard)
-
-```markdown
-# Ch <NN> — <title>
-**Status:** <draft | approved <date> | stale> · **Run with it:** <no | yes <date>>
-**Point on the curve:** <0–100> · <the turn: where fortune moves inside this chapter>
-**Chapter I/O:** <Main character> intends to <X>, but <Y>.
-**Synopsis:** <1–3 lines>
-
-## Scenes
-
-### S1 · <short title>
-**Where / who:** <place, time> · <who is there>
-**What happens:** <the event, in the story's language>
-**Text:** <captions, balloons, thoughts, sounds, as they will be lettered; the author's words, proposed wording marked (proposed)>
-**Panels:** 1
-
-### S2 · <short title>
-**Link:** <therefore | but | then | cut> · **Hinge:** "<exact words of S1 this follows from or goes against; therefore/but only>"
-**Where / who:** …
-**What happens:** …
-**Text:** …
-**Added:** <only for a scene not in the author's text: which gap it closes, in one line>
-**Panels:** 3 — <instant> → <instant> → <instant>. *Why:* <one line, only when more than one panel>
-
-## Guns
-| Planted here | Pays off (ch) | · | Paid off here | Planted (ch) |
-|---|---|---|---|---|
-
-## Review
-<storyboard and cold-read issues for this chapter, same format as story.md, numbered in the story's sequence>
 ```
 
 ---
