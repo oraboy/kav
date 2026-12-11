@@ -345,11 +345,13 @@ def place_piece(sd, section_key, stem, text, keys, reg, reg_photos, own, src):
 # --- styles ----------------------------------------------------------------------
 
 def shipped(repo):
+    """The built-in looks (looks/<pack>/), copied into styles/ when missing."""
     try:
-        out = subprocess.run(["git", "-C", str(repo), "ls-files", "styles"], capture_output=True, text=True, timeout=10).stdout
+        import looks
+        looks.install(repo, quiet=True)
+        return set(looks.builtin(repo))
     except Exception:
         return set()
-    return {Path(line).parts[1] for line in out.splitlines() if len(Path(line).parts) > 2}
 
 
 def style_row(sd, repo, briefs, principals, playground=False):

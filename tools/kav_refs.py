@@ -58,8 +58,20 @@ def scenes_path():
 
 def styles_dir():
     """Style packs are the one shared thing: a look is reusable across stories.
-    Everything else (cast, locations, spec, generated output) is story-local."""
+    Everything else (cast, locations, spec, generated output) is story-local.
+    Built-in looks are copied in from looks/ when missing, never over an existing pack."""
+    global _looks_done
+    if not _looks_done:
+        _looks_done = True
+        try:
+            import looks
+            looks.install(REPO, quiet=True)
+        except Exception as e:  # a missing built-in look must never stop a run
+            print(f"  (built-in looks not copied: {e})")
     return REPO / "styles"
+
+
+_looks_done = False
 
 
 def _spec_json():

@@ -25,9 +25,6 @@ stories/*
 # style packs are the author's own (except the README)
 styles/*
 !styles/README.md
-# the looks that ship with Kav (from Pocket Kav's gallery)
-!styles/bold-linocut-engraving/
-!styles/ink-and-watercolour/
-!styles/psychedelic-retro-anime/
-!styles/bold-comic/
-!styles/textured-gouache-folk/
+# Nothing else under styles/ is ever tracked: git overwrites ignored files without asking,
+# so a tracked look there once wrote over an author's own pack (Dec 2026). Built-in looks
+# live in looks/ and tools/looks.py copies one into styles/ only when it is missing.

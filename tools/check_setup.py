@@ -159,7 +159,15 @@ def main():
         for line in import_keys(a.import_from, a.overwrite):
             print(line)
         return
+    try:  # built-in looks into styles/, only where missing; never over the author's packs
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import looks
+        copied = looks.install(quiet=True)
+    except Exception:
+        copied = []
     rows = checks()
+    if copied and not a.json:
+        print("Built-in looks added to styles/: " + ", ".join(copied))
     if a.json:
         print(json.dumps({"version": version(), "checks": rows, "image_lane": cheapest_lane(),
                           "models": models_table()}, indent=2))
