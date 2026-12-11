@@ -560,6 +560,11 @@ def build_prompt(brief, spec, style_pack=None, max_refs=None):
             f"background. The final image shows only the scene described above; its subject, "
             + (f"composition and setting come entirely from {span}." if n_content else
                "composition and setting come entirely from the scene described, not from the style images.")
+            # A look's sample person turned up as a cast member (the student came out as the
+            # red-haired woman of the look's character plate, Dec 2026): name who the people are.
+            + " The people in the style-reference images are not in this story and never appear: every "
+              "person in the final image is a character named in the scene, drawn from their own "
+              "reference images, or an unnamed passer-by the scene asks for."
         )
     elif spec.get("defaults", {}).get("register"):
         parts.append(spec["defaults"]["register"])
