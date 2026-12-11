@@ -34,13 +34,13 @@ SHOTS = {
     # sections of their own.
     "face": ("a close-up of the face and neck only, facing the camera straight on, eyes on the "
              "lens, neutral relaxed expression, mouth closed", "1:1"),
-    "front": ("full body, head to shoes, standing facing the camera straight on, arms relaxed at "
+    "front": ("full body, head to feet, standing facing the camera straight on, arms relaxed at "
               "the sides, both feet visible on the ground, clear empty space above the head and "
               "below the feet, nothing cropped; an animal stands naturally, whole body visible", "9:16"),
-    "three-quarter": ("full body, head to shoes, standing turned about 45 degrees from the camera, "
+    "three-quarter": ("full body, head to feet, standing turned about 45 degrees from the camera, "
                       "arms relaxed, both feet visible, nothing cropped; an animal stands at the same "
                       "angle, whole body visible", "9:16"),
-    "side": ("full body, head to shoes, seen exactly from the side in profile, standing, arms "
+    "side": ("full body, head to feet, seen exactly from the side in profile, standing, arms "
              "relaxed, both feet visible, nothing cropped; an animal in full side view", "9:16"),
 }
 
