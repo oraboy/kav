@@ -15,7 +15,8 @@ The author describes the lettering in their own words; Kav turns it into a named
 |---|---|
 | **Strategy** | `mix` (default): narration in captions, speech and thought in balloons · `captions`: everything in captions, dialogue quoted inside them · `balloons`: no captions, the story told by what characters say and think |
 | **Balloons** | `classic`: oval talk balloon and cloud thought balloon, each with a pointer to the speaker · `oval`: the same oval and cloud with no pointer, beside the speaker · `box`: a plain box beside the speaker, no pointer |
-| **Captions** | `layout`: `band` (default, across the panel, text to the reading side) or `compact` (a box just around the words, centred on the panel, text centred) |
+| **Captions** | `layout`: `band` (default, across the panel, text to the reading side) or `compact` (a box just around the words, text centred, placed per panel where the picture is quiet; the author moves one by commenting on the panel) |
+| **Compact balloons** | `"fit": true` on `speech` / `thought` (with `oval` or `box`): each balloon hugs its words, one to three centred lines, as in a hand-lettered book. Smaller type (`"size": 40` or so) and a thin border (`"stroke_w": 3`) give the tight look |
 | **Corner ornaments** (captions) | `ornament`: `flower`, `leaf`, `star` or `dot` on the four corners, in `ornament_color` (default: the border colour). Simple shapes only: an intricate ornament from a reference (a vine, a crest) is matched by the nearest of these, and Kav says so |
 | **Caption, talk, thought, shout** | fill colour, border colour and width, corner radius, dashed border (`dash`), text colour, font (`serif`, `sans`, `round`, `comic`, or a CSS font family), size, weight, italic |
 

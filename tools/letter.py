@@ -14,8 +14,11 @@ color, size, weight, slant, radius, dash}, fonts [stylesheet URLs], lettering_st
 style from the story's style/lettering.json; default its active one, see lettering_style.py),
 overlays:
   {type: "balloon", kind: speech|thought|shout, cx, cy, rx, ry, tail: [x, y] (optional),
-   lang: he|en|..., lines: [...], size?, shape?: classic|box (default from the story's style)}
-  {type: "caption", y, lang, lines}   full-width band, 1.5x text, right-aligned for he
+   lang: he|en|..., lines: [...], size?, shape?: classic|oval|box (default from the story's style),
+   max_w?}  with "fit": true in the style, an oval or box balloon is sized to its words around cx, cy
+  {type: "caption", y, lang, lines}   full-width band, 1.5x text, right-aligned for he; with the
+   style's caption "layout": "compact", a box around the words, text centred, placed per panel by
+   x, y and anchor: left|center|right (which edge x is), max_w?
   {type: "text", x, y, w, h, lang, lines, color?, weight?, font?: "balloon"}  free text, no box
 """
 import argparse
@@ -221,7 +224,8 @@ def text_div(o, t):
     lines = "<br>".join(o["lines"])
     size = o.get("size", t["size"])
     if o["type"] == "caption":
-        size = round(size * CAPTION_SCALE)
+        # a compact caption box sits close to the balloons' size, as in the author's reference
+        size = round(size * (1.15 if (t.get("layout") == "compact" or o.get("layout") == "compact") else CAPTION_SCALE))
     font = t["font"]
     if o["type"] == "text" and o.get("font") == "balloon":
         font = BALLOON_STACK
@@ -257,10 +261,14 @@ def text_div(o, t):
         else:
             left, width = CAPTION_MARGIN, PANEL_W - 2 * CAPTION_MARGIN
         if t.get("layout") == "compact" or o.get("layout") == "compact":
-            # A compact box around the words, centred on the panel (or on o["x"]), text centred.
-            mid = o.get("x", left + width / 2)
-            place = (f"left:{mid:.0f}px;top:{o['y']}px;transform:translateX(-50%);width:max-content;"
-                     f"max-width:{width * 0.72:.0f}px;text-align:center;")
+            # A compact box around the words, text centred, placed per panel: o["x"], o["y"] and
+            # o["anchor"] (left: x is the box's left edge; right: its right edge; center, the
+            # default: its middle). With no x, the box is centred on the panel.
+            anchor = o.get("anchor", "center")
+            x = o.get("x", left if anchor == "left" else left + width if anchor == "right" else left + width / 2)
+            shift = {"left": "0", "right": "-100%"}.get(anchor, "-50%")
+            place = (f"left:{x:.0f}px;top:{o['y']}px;transform:translateX({shift});width:max-content;"
+                     f"max-width:{o.get('max_w', width * 0.72):.0f}px;text-align:center;")
         else:
             place = (f"left:{left:.0f}px;top:{o['y']}px;width:{width:.0f}px;"
                      f"text-align:{'right' if lang == 'he' else 'left'};")
@@ -273,6 +281,49 @@ def text_div(o, t):
         lines += corners(t, size)
     direction = ' dir="rtl"' if lang in ("he", "ar", "fa", "ur", "yi") else ""
     return f'<div class="ov"{direction} style="{style}">{lines}</div>'
+
+
+def fit_div(o, t, shape):
+    lang = o.get("lang", "en")
+    size = o.get("size", t["size"])
+    font = t["font"]
+    weight = o.get("weight", t["weight"])
+    lines = "<br>".join(o["lines"])
+    if font == BALLOON_STACK and re.search(r"[\u0590-\u05FF]", lines):
+        font = HEBREW_BALLOON_STACK
+        weight = 500 if weight == "normal" else weight
+    oval = shape == "oval"
+    # Kav breaks the lines itself, so they are kept as written. An oval is grown to just enclose
+    # the text block by the script in the page (FIT_JS); a box keeps a little padding.
+    pad = "0" if oval else f"{size * 0.3:.0f}px {size * 0.5:.0f}px"
+    style = (f"left:{o['cx']}px;top:{o['cy']}px;transform:translate(-50%,-50%);width:max-content;"
+             f"white-space:nowrap;box-sizing:border-box;padding:{pad};"
+             f"display:flex;align-items:center;justify-content:center;"
+             f"background:{t['fill']};border:{t['stroke_w']}px {'dashed' if t.get('dash') else 'solid'} {t['stroke']};"
+             f"border-radius:{'50%' if oval else str(t.get('radius', 18)) + 'px'};text-align:center;"
+             f"font-family:{font};font-size:{size}px;color:{o.get('color', t['color'])};font-weight:{weight};"
+             f"font-style:{t['slant']};line-height:1.2;")
+    direction = ' dir="rtl"' if lang in ("he", "ar", "fa", "ur", "yi") else ""
+    return f'<div class="ov{" fit" if oval else ""}"{direction} style="{style}"><span>{lines}</span></div>'
+
+
+# Grows each fitted oval to hug its text, as in the author's reference: the lines are centred, so
+# only the longest needs the full width; then keeps it inside the panel.
+FIT_JS = """<script>
+function kavFit() { for (const el of document.querySelectorAll('.ov.fit')) {
+  const s = el.firstElementChild.getBoundingClientRect();
+  const fs = parseFloat(getComputedStyle(el).fontSize);
+  el.style.width = Math.round(s.width * 1.2 + fs * 0.9) + 'px';
+  el.style.height = Math.round(s.height * 1.32 + fs * 0.7) + 'px';
+  // never past the panel's edge: slide the oval back inside, with a small margin
+  const r = el.getBoundingClientRect(), m = fs * 0.5, W = innerWidth, H = innerHeight;
+  const dx = r.left < m ? m - r.left : (r.right > W - m ? W - m - r.right : 0);
+  const dy = r.top < m ? m - r.top : (r.bottom > H - m ? H - m - r.bottom : 0);
+  if (dx || dy) el.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+} }
+kavFit();  // at once, then again when the web fonts have loaded
+if (document.fonts) document.fonts.ready.then(kavFit);
+</script>"""
 
 
 def panel_path(spec, spec_file):
@@ -313,6 +364,11 @@ def main():
                 shapes += (f'<rect x="{o["cx"] - o["rx"]}" y="{o["cy"] - o["ry"]}" width="{2 * o["rx"]}" '
                            f'height="{2 * o["ry"]}" rx="{r}" ry="{r}" {stroke_attrs(t)}/>')
                 texts += text_div({**o, "kind": "speech", "_box": True}, t)
+            elif t.get("fit") and balloon_shape(spec, o) in ("oval", "box"):
+                # Sized to its words, as a letterer does: the oval (or box) hugs the text with a
+                # little air, centred on cx, cy, no pointer. max_w (default a third of the panel)
+                # sets where lines break.
+                texts += fit_div(o, t, balloon_shape(spec, o))
             elif balloon_shape(spec, o) == "oval":
                 # the classic shapes with no pointer: placed beside its speaker
                 shapes += body_svg(o, t)
@@ -334,7 +390,7 @@ def main():
     <img src="{panel.as_uri()}">
     <svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">{shapes}</svg>
     {texts}
-    </div></body></html>"""
+    </div>{FIT_JS}</body></html>"""
 
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)

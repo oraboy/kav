@@ -19,6 +19,7 @@ A style (all keys optional; what is left out keeps Kav's default):
                  "size": 100, "weight": "bold", "radius": 0,
                  "layout": "band" (across the panel) | "compact" (a box around the words, centred),
                  "ornament": "flower" | "leaf" | "star" | "dot", "ornament_color": "#7a4a2a"},
+     "speech":  {"fit": true, "size": 44, ...}  fit: an oval or box balloon hugs its words
      "speech":  {...same keys...}, "thought": {..., "dash": "18 10"}, "shout": {...},
      "note": "one line, in the author's words, of what they asked for"}
 
@@ -103,7 +104,10 @@ def sample(slug, name, panel, lang):
     u = w / 1600
     ov = []
     if strat != "balloons":
-        ov.append({"type": "caption", "y": round(40 * u), "lang": lang, "lines": [words["caption"]]})
+        cap_ov = {"type": "caption", "y": round(40 * u), "lang": lang, "lines": [words["caption"]]}
+        if (style.get("caption") or {}).get("layout") == "compact":
+            cap_ov.update(x=round(48 * u), anchor="left") if lang not in ("he", "ar") else cap_ov.update(x=w - round(48 * u), anchor="right")
+        ov.append(cap_ov)
     if strat != "captions":
         low = 0.08 if ((style.get("caption") or {}).get("layout") == "compact" and strat != "balloons") else 0
         ov.append({"type": "balloon", "kind": "speech", "cx": round(w * .3), "cy": round(h * (.38 + low)), "rx": round(300 * u),
@@ -143,7 +147,10 @@ def tile(slug, name, lang):
     words = SAMPLE.get(lang, SAMPLE["en"])
     ov = []
     if strat != "balloons":
-        ov.append({"type": "caption", "y": 22, "lang": lang, "size": 46, "lines": [words["caption"]]})
+        cap_ov = {"type": "caption", "y": 22, "lang": lang, "size": 46, "lines": [words["caption"]]}
+        if (style.get("caption") or {}).get("layout") == "compact":
+            cap_ov.update(x=30, anchor="left") if lang not in ("he", "ar") else cap_ov.update(x=770, anchor="right")
+        ov.append(cap_ov)
     if strat == "captions":
         ov.append({"type": "caption", "y": 560, "lang": lang, "size": 52, "lines": [f"“{words['speech']}”"]})
     else:
