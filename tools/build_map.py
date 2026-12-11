@@ -1231,6 +1231,7 @@ details.tips li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size
 .reqbanner{background:#fff4d6;color:#5a4300;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:6px 0 14px}
 .reqs{background:#fff4d6;color:#5a4300;border-radius:8px;padding:8px 14px;margin:0 0 12px}.reqs h4{color:#5a4300}
 .topbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0 -6px;font-size:13px;color:var(--soft)}
+.spent::after{content:"·";margin-inline-start:10px}
 .refresh{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .refresh:disabled{opacity:.6}
 .cost{border-collapse:collapse;width:100%;max-width:640px;margin:6px 0 18px}.cost td,.cost th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.cost td:not(:first-child),.cost th:not(:first-child){text-align:right;white-space:nowrap}.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;min-width:170px;display:flex;flex-direction:column;gap:4px}.kv{font-family:var(--display);font-size:3em;line-height:1;font-weight:700}.kl{color:var(--soft);font-size:.95em}.cost.latest td:nth-child(2){text-align:left;white-space:normal}
@@ -1359,6 +1360,10 @@ LIVE_JS = """
     if(last.state!=='waiting'&&last.state!=='idle'){now.insertAdjacentHTML('beforeend',spark)}
     const s=document.createElement('span');s.dir='auto';s.textContent=last.say;now.append(s);
     const w=document.createElement('small');w.dataset.t=last.t;w.textContent=' · '+ago(last.t);now.append(w);
+    // the cost so far, kept small: the newest status line carries it (tools/status.py)
+    const sp=[...L].reverse().find(x=>x.spent);
+    if(sp){const e=document.getElementById('spent');if(e){e.textContent=sp.spent;e.hidden=false}
+      const c=document.createElement('small');c.textContent=' · '+sp.spent.replace(/^Spent so far: /,'')+' so far';now.append(c)}
     log.textContent='';
     L.slice(-12,-1).reverse().forEach(x=>{const li=document.createElement('li');li.dir='auto';li.textContent=x.say+' · '+ago(x.t);log.append(li)});
     bar.querySelector('.log').hidden=L.length<2;
@@ -1726,7 +1731,7 @@ def main():
             continue
     status_json = json.dumps(status_lines, ensure_ascii=False).replace("<", "\\u003c")
     for DETAIL_PX in (760, 600, 460, 340):
-        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang, status_json)
+        page = render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang, status_json, spent_line(slug))
         if len(page.encode("utf-8")) < PAGE_BUDGET:
             break
     if a.standalone:
@@ -1740,7 +1745,18 @@ def main():
     finish(out, sd, rows, page)
 
 
-def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en", status_json="[]"):
+def spent_line(slug):
+    """The story's cost so far, small: "Spent so far: $1.44 (36 images)". Empty with no images yet."""
+    try:
+        import ledger
+        s = ledger.summarise(slug)
+    except Exception:
+        return ""
+    n = s.get("images") or 0
+    return f"Spent so far: ${s.get('documented_minimum_usd', 0):.2f} ({n} image{'s' if n != 1 else ''})" if n else ""
+
+
+def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en", status_json="[]", spent=""):
     nav = "".join(f'<button role="tab" data-tab="{k}" aria-selected="false">{lbl}</button>' for k, lbl, _ in tabs)
     nav += (f'<button role="tab" data-tab="notes" aria-selected="false">Notes'
             f'<span class="n" id="ideas-count" data-n="{n_ideas}">{n_ideas}</span></button>')
@@ -1753,7 +1769,7 @@ def render(title, tabs, rows, ideas_html, ideas_css, ideas_js, n_ideas, lang="en
 <title>{esc(title)} · Story Tool</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Varela+Round&display=swap">
 <style>{CSS}{story_page.CSS}{ideas_css}</style>
-<!--body--><div class="wrap"><div class="topbar"><span class="stamp" data-built="{time.strftime('%Y-%m-%dT%H:%M:%S%z')}">Updated {time.strftime('%d %b, %H:%M')}</span>
+<!--body--><div class="wrap"><div class="topbar"><span class="spent" id="spent"{"" if spent else " hidden"}>{esc(spent)}</span><span class="stamp" data-built="{time.strftime('%Y-%m-%dT%H:%M:%S%z')}">Updated {time.strftime('%d %b, %H:%M')}</span>
 </div>
 <div id="livebar" class="livebar" role="status" aria-live="polite" hidden><div class="now"></div><details class="log"><summary>What Kav did so far</summary><ol></ol></details></div>
 <h1 dir="auto">{esc(title)}</h1>

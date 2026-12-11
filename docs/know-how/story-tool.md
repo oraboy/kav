@@ -90,7 +90,7 @@ The bar at the top of the Story Tool says what Kav is doing, live, without a rep
 Write a line at every step (AGENTS.md, "While Kav works"):
 
 ```
-python3 tools/status.py <slug> "Drawing panel 5 of 10: Guy on the porch" --state drawing --panel ch01-s5p1
+python3 tools/status.py <slug> 'Drawing panel 5 of 10: Guy on the porch' --state drawing --panel ch01-s5p1
 ```
 
 It appends the line to `stories/<slug>/status.jsonl` (shown when the page is next built) and prints a `db_write` call: in Claude, send those `ops` with the artifacts `db_write` tool to the Story Tool's slug, and the open page shows it at once. States: `drawing`, `done`, `redo` (say why), `step`, `waiting` (the author's turn: say what to do), `idle` (finished; the bar hides). The panel id is the Story Tool's: `chNN-sNpM`. Without a db (ChatGPT, local), the line still shows at the next rebuild. Delete old `status/` documents when a chapter is locked.
