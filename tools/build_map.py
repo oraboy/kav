@@ -953,7 +953,10 @@ def chapter_view(sd, ch_piece):
                 cells.append(f'<button class="{cls}" type="button" data-id="{esc(pc["id"])}" data-num="{num}" '
                              f'style="grid-column:span {p["cells"]}" '
                              f'aria-label="{esc(pc["name"])}">{inner}{badge}</button>')
-            rows_html.append(f'<div class="crow">{"".join(cells)}</div>')
+            # A row of fewer than three cells is stretched to the full width, as the page is: never a hole.
+            span = sum(p["cells"] for p in row)
+            fill = f' style="grid-template-columns:repeat({span},1fr)"' if 0 < span < 3 else ""
+            rows_html.append(f'<div class="crow"{fill}>{"".join(cells)}</div>')
         html_.append(f'<div class="cpage" dir="{"rtl" if rtl else "ltr"}">{"".join(rows_html)}</div>')
     if not pages:
         html_.append('<p class="none">No panels yet.</p>')

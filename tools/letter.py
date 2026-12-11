@@ -370,7 +370,10 @@ def main():
                 # sets where lines break.
                 texts += fit_div(o, t, balloon_shape(spec, o))
             elif balloon_shape(spec, o) == "oval":
-                # the classic shapes with no pointer: placed beside its speaker
+                # the classic shapes with no pointer, placed beside the speaker; a thought keeps its
+                # trail of small bubbles when the spec gives a tail, so it is clearly someone's thought
+                if o.get("kind") == "thought" and o.get("tail"):
+                    shapes += tail_svg(o, t)
                 shapes += body_svg(o, t)
                 texts += text_div(o, t)
             else:

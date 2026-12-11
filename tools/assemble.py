@@ -69,8 +69,12 @@ def main():
             # Right-to-left books: the first panel of a row sits at the right edge. Rows in
             # the layout are always listed in reading order.
             x = PW - G if rtl else G
+            # A row whose cells add up to less than three is stretched to the full width: a page
+            # never has a hole (11 panels in rows of three left an empty slot, Dec 2026).
+            total = sum(c for _, c in row)
+            room = PW - (len(row) + 1) * G
             for pid, cells in row:
-                w = cells * cw + (cells - 1) * G
+                w = cells * cw + (cells - 1) * G if total >= 3 else round(room * cells / total)
                 if rtl:
                     x -= w
                 src = Image.open(panels / f"{pid}.png").convert("RGB")
