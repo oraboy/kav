@@ -115,10 +115,50 @@ def sample(slug, name, panel, lang):
     return out
 
 
+def tile(slug, name, lang):
+    """A square close-up for the Story Tool's lettering tile: big enough to read at tile size.
+
+    The full sample is a whole 4:5 panel; shrunk to a tile its words are specks. This letters a
+    square crop of the same picture with one or two pieces, in large type."""
+    from PIL import Image
+    data = load(slug)
+    name = name or data.get("active") or "default"
+    sd = REPO / "stories" / slug
+    out_dir = sd / "style"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = pick_panel(slug) or out_dir / "lettering-sample-bg.png"
+    im = Image.open(src).convert("RGB") if Path(src).is_file() else Image.new("RGB", (800, 800), (196, 200, 208))
+    side = min(im.size)
+    im = im.crop(((im.width - side) // 2, 0, (im.width - side) // 2 + side, side)).resize((800, 800))
+    bg = out_dir / "lettering-tile-bg.png"
+    im.save(bg)
+    style = (data.get("styles") or {}).get(name, {})
+    strat = style.get("strategy", "mix")
+    words = SAMPLE.get(lang, SAMPLE["en"])
+    ov = []
+    if strat != "balloons":
+        ov.append({"type": "caption", "y": 22, "lang": lang, "size": 46, "lines": [words["caption"]]})
+    if strat == "captions":
+        ov.append({"type": "caption", "y": 560, "lang": lang, "size": 52, "lines": [f"“{words['speech']}”"]})
+    else:
+        top = 470 if strat == "mix" else 520
+        ov.append({"type": "balloon", "kind": "speech", "cx": 330, "cy": top, "rx": 250, "ry": 125,
+                   "tail": [400, 770], "lang": lang, "size": 64, "lines": [words["speech"]]})
+        if strat == "balloons":
+            ov.append({"type": "balloon", "kind": "thought", "cx": 560, "cy": 200, "rx": 220, "ry": 115,
+                       "tail": [470, 380], "lang": lang, "size": 52, "lines": [words["thought"]]})
+    spec = {"story": slug, "panel": str(bg.resolve()), "size": [800, 800], "lettering_style": name, "overlays": ov}
+    spec_f = out_dir / f"lettering-{name}-tile.json"
+    spec_f.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+    out = out_dir / f"lettering-{name}-tile.png"
+    subprocess.run([sys.executable, str(Path(__file__).with_name("letter.py")), str(spec_f), str(out)], check=True)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("slug")
-    ap.add_argument("action", choices=["show", "set", "use", "remove", "sample"])
+    ap.add_argument("action", choices=["show", "set", "use", "remove", "sample", "tile"])
     ap.add_argument("name", nargs="?")
     ap.add_argument("style", nargs="?", help="for set: the style as JSON (merged into the existing one)")
     ap.add_argument("--use", action="store_true", help="for set: make it the story's default style")
@@ -133,14 +173,16 @@ def main(argv=None):
     if a.action == "show":
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return
-    if a.action == "sample":
+    if a.action in ("sample", "tile"):
         lang = a.lang
         if not lang:
             try:
                 lang = json.loads((REPO / "stories" / a.slug / "story.json").read_text(encoding="utf-8")).get("lang", "en")
             except (OSError, ValueError):
                 lang = "en"
-        print(f"wrote {sample(a.slug, a.name, a.panel, lang)}")
+        if a.action == "sample":
+            print(f"wrote {sample(a.slug, a.name, a.panel, lang)}")
+        print(f"wrote {tile(a.slug, a.name, lang)}")
         return
     if not a.name:
         sys.exit("name the style")

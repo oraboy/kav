@@ -1031,29 +1031,41 @@ def cost_tab(sd):
 
 # --- page ----------------------------------------------------------------------
 
-def lettering_section(sd):
-    """The Style tab's lettering: each of the story's lettering styles with its sample."""
+def lettering_row(sd, slug):
+    """The Style tab's lettering: one tile per lettering style, its thumbnail a close-up sample.
+
+    The tile picture (style/lettering-<name>-tile.png) is made by tools/lettering_style.py; one
+    that is missing is made here, once, when this machine can render (no picture otherwise)."""
     try:
         data = json.loads(read(sd / "style" / "lettering.json") or "{}")
     except ValueError:
         data = {}
-    styles = data.get("styles") or {}
-    if not styles:
-        return ('<section><h2>Lettering</h2><p class="none">Kav\u2019s default: narration in captions, speech in '
-                'classic balloons.</p></section>')
+    styles = data.get("styles") or {"default": {}}
+    active = data.get("active") or "default"
     strat = {"mix": "Captions and balloons", "captions": "Captions only", "balloons": "Balloons only"}
     shape = {"classic": "classic balloons with a pointer", "box": "plain boxes, no pointer"}
-    cards = []
+    out = []
     for name, st in styles.items():
+        t = sd / "style" / f"lettering-{name}-tile.png"
+        if not t.is_file():
+            try:
+                subprocess.run([sys.executable, str(Path(__file__).with_name("lettering_style.py")), slug, "tile", name],
+                               capture_output=True, timeout=90)
+            except Exception:
+                pass
         smp = sd / "style" / f"lettering-{name}-sample.png"
-        img = f'<img alt="Lettering style {esc(name)}" src="{thumb(smp, 520)}">' if smp.is_file() else '<span class="noimg"></span>'
-        on = name == data.get("active")
-        cards.append(f'<figure class="prod">{img}<figcaption><b>{esc(name)}</b>'
-                     + ('<span class="acc public">In use</span>' if on else '<span class="acc">For some panels</span>')
-                     + f'<span class="meta">{strat.get(st.get("strategy", "mix"))}, {shape.get(st.get("balloon", "classic"))}.</span>'
-                     + (f'<span class="meta" dir="auto">{esc(st["note"])}</span>' if st.get("note") else "")
-                     + '</figcaption></figure>')
-    return f'<section><h2>Lettering</h2><div class="prods">{"".join(cards)}</div></section>'
+        on = name == active
+        label = "Kav\u2019s default" if name == "default" and not data.get("styles") else name
+        what = f'{strat.get(st.get("strategy", "mix"))}, {shape.get(st.get("balloon", "classic"))}.'
+        out.append(piece("lettering", f"lettering-{name}", label, state="ready" if on else "available",
+                         gens=[smp] if smp.is_file() else [], face=t if t.is_file() else (smp if smp.is_file() else None),
+                         about=[("", what), ("", st.get("note", ""))],
+                         tile_text="\u2713 In use" if on else "For some panels", placeholder="Aa"))
+    return out
+
+
+def lettering_section(pieces):
+    return f'<section><h2>Lettering</h2><div class="grid">{"".join(tile(p) for p in pieces)}</div></section>'
 
 
 def tips_html(items, title="What you can ask Kav here"):
@@ -1475,7 +1487,7 @@ def pick_button(kind, value, cmd, label="Use this look"):
 
 def tile(p):
     cls = "ready" if p["state"] == "ready" else ("available" if p["state"] == "available" else "")
-    if p["row"] == "style" and p["tile_text"].startswith("✓ Selected"):
+    if (p["row"] == "style" and p["tile_text"].startswith("✓ Selected")) or (p["row"] == "lettering" and p["state"] == "ready"):
         cls += " selected"  # the story's look: marked, in full colour, whatever its progress
     why = {"ready": "ready", "available": "available, not used in this story"}.get(p["state"], p["state"])
     src = thumb(p["face"], 320) if p["face"] else None
@@ -1488,7 +1500,7 @@ def tile(p):
         inner = f'<span class="ph" aria-hidden="true">{esc(p["placeholder"])}</span>'
     tip = f'{p["name"]} · {why}'
     kind = (f'<span class="kind">{esc(p["tile_text"])}</span>'
-            if p["tile_text"] and (p["row"] in ("style", "play") or p["row"].startswith("panels-")) else "")
+            if p["tile_text"] and (p["row"] in ("style", "play", "lettering") or p["row"].startswith("panels-")) else "")
     button = (f'<button class="tile {cls}" data-id="{esc(p["id"])}" title="{esc(tip)}" aria-label="{esc(tip)}"><span class="sq">{inner}'
               + (f'<span class="ok">{CHECK}</span>' if p["state"] == "ready" else "")
               + f'</span><span class="name" dir="auto">{esc(p["name"])}{kind}</span></button>')
@@ -1590,7 +1602,7 @@ def detail(p):
         if cmds:
             parts.append(tips_html(cmds, "What you can ask Kav"))
     panel_row = p["row"] == "play" or p["row"].startswith("panels-")
-    gens_title = ("Waiting for your pick" if p.get("labels") else "The panel") if panel_row else "Made by Kav"
+    gens_title = ("Waiting for your pick" if p.get("labels") else "The panel") if panel_row else ("Sample" if p["row"] == "lettering" else "Made by Kav")
     order = (((p["gens"], "Character sheet"), (p["refs"], "Drawn from this reference")) if p["row"] == "cast" else
              ((p["refs"], "Reference images"), (p["gens"], gens_title))) + ((p["pages"], "Pages"),)
     grids = "".join(sheet_html(items, title) if title == "Character sheet" else
@@ -1644,7 +1656,7 @@ def main():
             "object": place_row(sd, briefs, "objects", "objects"),
             "style": style_row(sd, repo, briefs, principals, playground),
             "story": story_row(sd, slug, ch_ids, playground, [p["name"] for p in cast], pack),
-            "chapter": [] if playground else chapters, "play": play}
+            "chapter": [] if playground else chapters, "play": play, "lettering": lettering_row(sd, slug)}
     order = [r for r in ROWS if not (playground and r[0] == "chapter")]
     if playground or play:
         order.insert([r[0] for r in order].index("story") + 1, ("play", "Playground"))
@@ -1672,7 +1684,7 @@ def main():
     tabs = [("story", "Story", story_page.story_tab(sd, slug, cmdbox, playground, pick_buttons)
              + (section("story", "Concept art") if any(p["refs"] or p["gens"] for p in rows["story"]) else "")),
             ("storyboard", "Storyboard", None if playground else story_page.storyboard_tab(sd, slug, cmdbox)),
-            ("style", "Style", section("style") + lettering_section(sd)),
+            ("style", "Style", section("style") + lettering_section(rows["lettering"])),
             ("cast", "Cast &amp; Places", section("cast") + section("location") + section("object")),
             ("panels", "Panels", panels),
             ("produce", "Production", None if playground else story_page.produce_tab(sd, slug, cmdbox, links_in, pick_buttons, thumb)),
