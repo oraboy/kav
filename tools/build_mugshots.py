@@ -170,25 +170,61 @@ def _clean_top(out):
         print(f"  (top-edge clean skipped: {e})")
 
 
-def _full_length(out):
-    """True when a face close-up came out as a whole figure.
+def _subject_rows(im):
+    """Per row, the leftmost and rightmost pixel that is not background (None for a blank row)."""
+    w, h = im.size
+    px = im.load()
+    # the background: the frame's side edges over the top 60%, which a sheet view leaves empty
+    # (one row alone misled when a stray band ran along the top)
+    edge = sorted(px[x, y] for y in range(0, max(1, int(h * 0.6)), max(1, h // 64)) for x in (0, 1, w - 2, w - 1))
+    bg = edge[len(edge) // 2]
+    step = max(1, w // 256)
+    rows = []
+    for y in range(h):
+        xs = [x for x in range(0, w, step) if sum(abs(a - b) for a, b in zip(px[x, y], bg)) > 40]
+        rows.append((xs[0], xs[-1]) if xs else None)
+    return rows
 
-    A close-up of the head and upper chest is cut by the bottom edge of the frame; a full-length
-    figure stands clear of it, so the bottom rows are background only. (Seen Dec 2026 when a
-    character was drawn from a description alone: the style images' whole figures won.)
+
+def _not_closeup(out):
+    """None when the face view is a real close-up; else a crop box (head and chest) to redraw from.
+
+    A close-up's head is big: a fifth of the frame down from the top of the hair, the figure is
+    still more than a fifth of the frame wide. A whole figure, or one cut at the knees (seen
+    Dec 2026 when the author's photo was a high-angle full-length shot), has a small head there.
+    Works on the plain background a sheet asks for; on anything else it stays quiet.
     """
     try:
         from PIL import Image
         im = Image.open(out).convert("RGB")
         w, h = im.size
-        bg = _bg_colour(im, int(h * 0.02))
-        step = max(1, w // 128)
-        for y in range(int(h * 0.97), h):
-            if any(sum(abs(a - b) for a, b in zip(im.getpixel((x, y)), bg)) > 40 for x in range(0, w, step)):
-                return False
-        return True
+        small = im.resize((256, max(1, round(256 * h / w)))) if w > 256 else im
+        sw, sh = small.size
+        rows = _subject_rows(small)
+        spx = small.load()
+
+        def flat(y):  # a stray band along the top is one flat colour edge to edge; a head is not
+            row = [spx[x, y] for x in range(0, sw, 2)]
+            mid = sorted(row)[len(row) // 2]
+            return all(sum(abs(a - b) for a, b in zip(p, mid)) <= 24 for p in row)
+
+        top = next((y for y, r in enumerate(rows) if r and r[1] - r[0] > sw * 0.03 and not flat(y)), None)
+        if top is None or top > sh * 0.5:
+            return None
+        probe = rows[min(sh - 1, top + int(sh * 0.06))]
+        if not probe:
+            return None
+        head_w = probe[1] - probe[0]
+        if head_w > sw * 0.22:
+            return None
+        cx = (probe[0] + probe[1]) / 2
+        side = min(sw, sh, max(head_w * 3.2, sw * 0.3))
+        x0 = max(0, min(sw - side, cx - side / 2))
+        y0 = max(0, min(sh - side, top - side * 0.12))
+        k = w / sw
+        return tuple(round(v * k) for v in (x0, y0, x0 + side, y0 + side))
     except Exception:
-        return False
+        return None
 
 
 def _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot):
@@ -395,13 +431,32 @@ def build_styled(name, style_pack, provider=None, describe=None, extra=None, for
                          "square frame and the bottom edge of the picture cuts across the chest. ")
                 prompt = frame + prompt
         failed += _gen(name, stage, prompt, images, lane, ratio, seed, provider, out, shot)
-        if shot == "face" and out.is_file() and _full_length(out):
-            # One more try, on another seed, and say so: about one more image's cost.
-            print("  face: came out full length, not a close-up; drawing it once more")
-            failed += _gen(name, stage, prompt + " Not a full-length figure: no waist, legs or feet in the picture.",
-                           images, lane, ratio, seed + 1, provider, out, shot)
-            if _full_length(out):
-                print("  face: still full length. Tell the author, and offer another try or a photo.")
+        if shot == "face" and out.is_file():
+            box = _not_closeup(out)
+            if box:
+                # Not a close-up (a whole figure, or cut at the knees). The figure is already in the
+                # look, so crop its head and chest and have it redrawn as a clean close-up from that
+                # crop: one more image, about $0.04. Retrying the same prompt kept the photo's framing.
+                from PIL import Image
+                crop = folder / "face-crop.png"
+                Image.open(out).convert("RGB").crop(box).save(crop)
+                print("  face: not a close-up (the head is small in the frame); redrawing it from a crop of its own head")
+                style = style_pack_images(style_pack, limit=2)
+                n = len(style) + 1
+                redo = (f"A close-up portrait from the upper chest up. "
+                        + ("Image 1 defines the art style. " if len(style) == 1 else
+                           f"Images 1 to {len(style)} define the art style. " if style else "")
+                        + f"Image {n} is this character, already drawn in that style, cropped from a larger "
+                        f"picture. Redraw image {n} as a clean, full-detail close-up: the very same character, "
+                        f"face, hair, skin, clothes and drawing style as image {n}; the head fills the upper half "
+                        f"of the square frame and the bottom edge cuts across the chest; camera exactly at eye "
+                        f"level, never from above; eyes on the viewer, calm, mouth closed. Plain flat empty "
+                        f"light-grey background. {alone} No border or frame line. No text, letters or labels anywhere.")
+                failed += _gen(name, stage, redo, style + [crop], lane, ratio, seed, provider, out, shot)
+                crop.unlink(missing_ok=True)
+                if _not_closeup(out):
+                    print("  face: still not a close-up. Tell the author, and offer another try or a "
+                          "head-and-shoulders photo.")
     return failed
 
 
