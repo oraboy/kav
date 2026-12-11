@@ -23,7 +23,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kav_env import REPO  # noqa: E402
-from pocket_styles import call  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+
+BASE = os.environ.get("KAV_POCKET_URL", "https://kav.ember.day")
+
+
+def call(path, body=None):
+    req = urllib.request.Request(BASE + path, data=None if body is None else json.dumps(body).encode(),
+                                 headers={"User-Agent": "kav-pocket-cast", "Content-Type": "application/json"},
+                                 method="GET" if body is None else "POST")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
 
 
 def key_of(x):

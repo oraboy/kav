@@ -33,6 +33,6 @@ A pack you register lives in `styles/<pack>/` on your machine. Git ignores it, s
 
 ## Packs that ship with Kav
 
-**Pocket Kav's looks are the defaults.** `python3 tools/pocket_styles.py` copies every look in Pocket Kav's gallery into `styles/<name>/` (its two pictures, its medium line unchanged and a README naming who made it); `/kav-style` runs it the first time an author picks a style. Any other pack ships with Kav when its folder is in the repository, and the Story Tool then shows it as *built in*.
+**Kav's built-in looks** come from Pocket Kav's gallery and ship in this folder (two pictures, the medium line unchanged, a README naming who made it). Any other pack ships with Kav when its folder is in the repository, and the Story Tool then shows it as *built in*.
 
 To propose one of yours for every Kav user, ask Kav (`/kav-style <pack> propose`). It opens a pull request with only the pack in it. The images must be your own work, or work you have the right to share. Kav's maintainer decides what ships.

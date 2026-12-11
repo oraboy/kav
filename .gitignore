@@ -25,4 +25,7 @@ stories/*
 # style packs are the author's own (except the README)
 styles/*
 !styles/README.md
-# Pocket Kav's looks, brought in by tools/pocket_styles.py, stay local like any pack
+# the looks that ship with Kav (from Pocket Kav's gallery)
+!styles/bold-linocut-engraving/
+!styles/ink-and-watercolour/
+!styles/psychedelic-retro-anime/

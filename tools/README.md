@@ -18,10 +18,6 @@ Today: `fal` (`seedream` recommended, `nanobanana` tested) · `magnific` (`seedr
 
 Browser renders use Chrome, Chromium or Edge, found automatically or set with `KAV_CHROME`. No tool calls an image API unless it says so below.
 
-## pocket_styles.py — Pocket Kav's looks as packs
-
-`python3 tools/pocket_styles.py` brings every look in Pocket Kav's gallery into `styles/` as a normal pack (two pictures, Pocket Kav's own medium line, a README with who made it). `--list` shows which are here. Free; needs internet. `--project <id>` reads through an existing Pocket Kav project instead of opening one.
-
 ## draw_place.py — a place or object from its prompt
 
 `python3 tools/draw_place.py --story <slug> --place <name>` (or `--object <name>`) draws it from the card's **Prompt (from the read)** in the story's look, with no people, saves it as `locations/<name>/<name>-NN.png` (objects: `objects/<name>/…`, alone on a plain ground) and registers it in `briefs.json`. `--prompt` draws from a new description; `--dry-run` shows the prompt.
